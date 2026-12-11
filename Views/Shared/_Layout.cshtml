@@ -1,4 +1,7 @@
-﻿@using System.Text.RegularExpressions
+﻿@using System.Text.Json
+@using System.Text.RegularExpressions
+@using EdWeb.Controllers
+@inject EdWeb.Services.ReportFiles ReportFiles
 @{
     // Every page is a Ren web report (see WebReportController), apart from the error page.
     var report = Model as WebReportModel;
@@ -8,6 +11,12 @@
     var settingsJson = report?.SettingsJson is null
         ? null
         : Regex.Replace(report.SettingsJson, "</(script)", "<\\/$1", RegexOptions.IgnoreCase);
+
+    // Ren's config.  Where the visitor may save settings (see ReportFiles.CanSave), Ctrl+S posts
+    // them to the save endpoint; elsewhere Ren leaves Ctrl+S to the browser.
+    var renConfig = ReportFiles.CanSave(Context)
+        ? (object)new { endpoints = new { saveDefaultReportSettings = WebReportController.SaveSettingsUrl } }
+        : new { featureFlags = new { saveShortcut = false } };
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -24,19 +33,21 @@
         window.imageUrl = (imagePath) =>
             /^(\/|[a-z]+:)/i.test(imagePath) ? imagePath : "/images/" + imagePath;
     </script>
+    <script class="js-ren-config" type="application/json">@Html.Raw(JsonSerializer.Serialize(renConfig))</script>
 </head>
-<body class="@(report?.IsSettingsOnly == true ? "js-ren-settings-based-report" : null)">
+@* The body is the report context, so that key presses anywhere on the page, such as Ctrl+S, are
+   the report's: Ren leaves those outside its report contexts to the browser. *@
+<body class="@(report is null ? null : "js-ren-report-context js-ren-report-context--on-page") @(report?.IsSettingsOnly == true ? "js-ren-settings-based-report" : null)"
+      data-report-name="@report?.ReportName">
     @if (report is not null)
     {
-        <div class="js-ren-report-context js-ren-report-context--on-page" data-report-name="@report.ReportName">
-            <div class="ren-web-report-page site-page">
-                @RenderBody()
-            </div>
-            @if (settingsJson is not null)
-            {
-                <script class="js-ren-report-settings" type="application/json">@Html.Raw(settingsJson)</script>
-            }
+        <div class="ren-web-report-page site-page">
+            @RenderBody()
         </div>
+        @if (settingsJson is not null)
+        {
+            <script class="js-ren-report-settings" type="application/json">@Html.Raw(settingsJson)</script>
+        }
     }
     else
     {
@@ -45,5 +56,6 @@
         </div>
     }
     <script src="/lib/ren/ren.min.js"></script>
+    <script src="/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

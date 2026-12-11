@@ -15,7 +15,7 @@ public class WebReportModel
     public string? SettingsJson { get; init; }
 
     /// <summary>
-    /// Whether the report has no view, so declares everything in its settings.
+    /// Gets a value indicating whether the report has no view, so declares everything in its settings.
     /// </summary>
     public bool IsSettingsOnly { get; init; }
 }

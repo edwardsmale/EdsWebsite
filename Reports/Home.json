@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026-12-11 00:00:00",
+    "lastUpdated": "2026-12-11 22:35:59",
     "lastUpdatedBy": "Ed",
     "settingsVersion": "Fox",
     "raiseReport": true,
@@ -14,7 +14,6 @@
             "heading": "Ed's Website",
             "showRowAndColumnHeadings": true,
             "showTabTitles": true,
-            "subheading": "pages",
             "suppressLoadingAnimation": true,
             "tabbedModuleTabId": null,
             "tabularDataTransformers": [],

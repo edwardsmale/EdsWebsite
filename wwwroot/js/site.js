@@ -1,4 +1,17 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿// Reports the outcome of saving a report's settings with Ctrl+S, which Ren posts to the save
+// endpoint named in the page's Ren config.  The server's reason for a failure is its { "Error": ... }
+// response, which Ren reads into errorDetails.error.
+Ren.Messages.Events.reportSettingsSaved.handle((success, _url, errorDetails) => {
 
-// Write your JavaScript code.
+    if (success) {
+
+        Ren.PopupSuccessMessage("Report saved", { centredYOffset: "-4rem" });
+    }
+    else {
+
+        Ren.PopupErrorMessage(
+            "The report couldn't be saved.\n\n" + Ren.HtmlUtils.escapeHtml(errorDetails?.error ?? ""),
+            { title: "Not saved" }
+        );
+    }
+});
