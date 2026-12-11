@@ -1,0 +1,28 @@
+{
+    "lastUpdated": "2026-12-11 00:00:00",
+    "lastUpdatedBy": "Ed",
+    "settingsVersion": "Fox",
+    "raiseReport": true,
+    "visualisations": [
+        {
+            "visualisationTypeName": "HtmlContent",
+            "reportContext": {
+                "reportContextGuid": "report-context-Ren",
+                "reportName": "Ren"
+            },
+            "clientSide": true,
+            "contentHtml": ```
+<h1>Ren</h1>
+<p>This page is the <strong>Ren</strong> web report.  Its content is placeholder text, kept in
+Reports/Ren.json.</p>
+```,
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "targetSelector": ".js-ren-content",
+            "visualisationId": "ren-content"
+        }
+    ]
+}

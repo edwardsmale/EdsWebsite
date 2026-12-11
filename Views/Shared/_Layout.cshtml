@@ -1,0 +1,49 @@
+﻿@using System.Text.RegularExpressions
+@{
+    // Every page is a Ren web report (see WebReportController), apart from the error page.
+    var report = Model as WebReportModel;
+    var title = ViewBag.Title as string ?? ViewData["Title"] as string ?? report?.ReportName ?? "Ed's Website";
+
+    // The settings go into a script element, which the first "</script" in them would end.
+    var settingsJson = report?.SettingsJson is null
+        ? null
+        : Regex.Replace(report.SettingsJson, "</(script)", "<\\/$1", RegexOptions.IgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title</title>
+    <link rel="stylesheet" href="/css/reset.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/lib/ren/ren.min.css" />
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+    <script type="importmap"></script>
+    <script>
+        // Link tiles name their images by file name, served from /images.
+        window.imageUrl = (imagePath) =>
+            /^(\/|[a-z]+:)/i.test(imagePath) ? imagePath : "/images/" + imagePath;
+    </script>
+</head>
+<body class="@(report?.IsSettingsOnly == true ? "js-ren-settings-based-report" : null)">
+    @if (report is not null)
+    {
+        <div class="js-ren-report-context js-ren-report-context--on-page" data-report-name="@report.ReportName">
+            <div class="ren-web-report-page site-page">
+                @RenderBody()
+            </div>
+            @if (settingsJson is not null)
+            {
+                <script class="js-ren-report-settings" type="application/json">@Html.Raw(settingsJson)</script>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="site-page">
+            @RenderBody()
+        </div>
+    }
+    <script src="/lib/ren/ren.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: sans-serif;
+}
+
+.site-page {
+  padding: 1rem 1.5rem;
+}
+
+.site-breadcrumb {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.site-breadcrumb a {
+  color: #3046b8;
+}
+
+.site-breadcrumb [aria-current="page"] {
+  color: #374151;
+  font-weight: bold;
+}
+
+.site-breadcrumb__separator {
+  margin: 0 0.4rem;
+}
+
+/* Spacing for the text of HtmlContent modules, whose margins the reset removes. */
+.ren-html-content :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.ren-html-content :is(p, ul, ol, table) {
+  margin-bottom: 0.75rem;
+}
+
+/* Tile group titles in ordinary case, not Ren's small capitals. */
+.ren-tile-group__title {
+  font-variant: normal;
+}

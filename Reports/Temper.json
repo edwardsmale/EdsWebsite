@@ -1,0 +1,28 @@
+{
+    "lastUpdated": "2026-12-11 00:00:00",
+    "lastUpdatedBy": "Ed",
+    "settingsVersion": "Fox",
+    "raiseReport": true,
+    "visualisations": [
+        {
+            "visualisationTypeName": "HtmlContent",
+            "reportContext": {
+                "reportContextGuid": "report-context-Temper",
+                "reportName": "Temper"
+            },
+            "clientSide": true,
+            "contentHtml": ```
+<h1>Temper</h1>
+<p>This page is the <strong>Temper</strong> web report.  Its content is placeholder text, kept in
+Reports/Temper.json.</p>
+```,
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "targetSelector": ".js-temper-content",
+            "visualisationId": "temper-content"
+        }
+    ]
+}

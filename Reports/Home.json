@@ -1,0 +1,79 @@
+{
+    "lastUpdated": "2026-12-11 00:00:00",
+    "lastUpdatedBy": "Ed",
+    "settingsVersion": "Fox",
+    "raiseReport": true,
+    "visualisations": [
+        {
+            "visualisationTypeName": "TileGroup",
+            "reportContext": {
+                "reportContextGuid": "report-context-Home",
+                "reportName": "Home"
+            },
+            "clientSide": true,
+            "heading": "Ed's Website",
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "subheading": "pages",
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "targetSelector": ".js-home-menu",
+            "visualisationId": "home-menu"
+        },
+        {
+            "visualisationTypeName": "LinkTile",
+            "reportContext": {
+                "reportContextGuid": "report-context-Home",
+                "reportName": "Home"
+            },
+            "clientSide": true,
+            "containerOrder": 1,
+            "containerVisualisationId": "home-menu",
+            "imageUrl": "ren-icon.svg",
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "title": "Ren",
+            "url": "/Ren"
+        },
+        {
+            "visualisationTypeName": "LinkTile",
+            "reportContext": {
+                "reportContextGuid": "report-context-Home",
+                "reportName": "Home"
+            },
+            "clientSide": true,
+            "containerOrder": 2,
+            "containerVisualisationId": "home-menu",
+            "imageUrl": "temper-icon.svg",
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "title": "Temper",
+            "url": "/Temper"
+        },
+        {
+            "visualisationTypeName": "LinkTile",
+            "reportContext": {
+                "reportContextGuid": "report-context-Home",
+                "reportName": "Home"
+            },
+            "clientSide": true,
+            "containerOrder": 3,
+            "containerVisualisationId": "home-menu",
+            "imageUrl": "1825-icon.svg",
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "title": "1825",
+            "url": "/1825"
+        }
+    ]
+}

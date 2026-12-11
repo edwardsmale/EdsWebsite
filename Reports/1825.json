@@ -1,0 +1,28 @@
+{
+    "lastUpdated": "2026-12-11 00:00:00",
+    "lastUpdatedBy": "Ed",
+    "settingsVersion": "Fox",
+    "raiseReport": true,
+    "visualisations": [
+        {
+            "visualisationTypeName": "HtmlContent",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "contentHtml": ```
+<h1>1825</h1>
+<p>This page is the <strong>1825</strong> web report.  Its content is placeholder text, kept in
+Reports/1825.json.</p>
+```,
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "targetSelector": ".js-1825-content",
+            "visualisationId": "1825-content"
+        }
+    ]
+}
