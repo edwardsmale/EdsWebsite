@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewEngines;
 using EdWeb.Models;
@@ -127,12 +128,24 @@ public partial class WebReportController(ReportFiles reportFiles) : Controller
         return this.Ok();
     }
 
-    [HttpGet("/Error")]
+    /// <summary>
+    /// The page an unhandled exception shows, for any method of request that failed.  It shows the
+    /// exception itself only to those who may save reports (see ReportFiles.CanSave), as it can
+    /// give away the server's paths and settings.
+    /// </summary>
+    [Route("/Error")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
+        var exceptionFeature = this.HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+
         return this.View("~/Views/Shared/Error.cshtml",
-            new ErrorViewModel { RequestId = Activity.Current?.Id ?? this.HttpContext.TraceIdentifier });
+            new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? this.HttpContext.TraceIdentifier,
+                Path = exceptionFeature?.Path,
+                ExceptionDetails = reportFiles.CanSave(this.HttpContext) ? exceptionFeature?.Error.ToString() : null
+            });
     }
 
     // Names beginning with an underscore are the Reports folder's view imports and partials.

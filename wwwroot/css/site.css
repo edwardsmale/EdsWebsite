@@ -29,6 +29,47 @@ body {
   margin: 0 0.4rem;
 }
 
+/* The error page (Views/Shared/Error.cshtml). */
+.site-error {
+  max-width: 45rem;
+  margin-top: 2rem;
+  line-height: 1.5;
+}
+
+.site-error p {
+  margin-bottom: 0.75rem;
+}
+
+.site-error a {
+  color: #3046b8;
+}
+
+.site-error__title {
+  margin-bottom: 0.75rem;
+  font-size: 1.75rem;
+  font-weight: bold;
+}
+
+.site-error__reference {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.site-error__details-title {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.site-error__exception {
+  padding: 0.75rem;
+  background: #f3f4f6;
+  border-radius: 0.25rem;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Spacing for the text of HtmlContent modules, whose margins the reset removes. */
 .ren-html-content :is(h1, h2, h3, h4, h5, h6) {
   margin: 0.75rem 0 0.5rem;
