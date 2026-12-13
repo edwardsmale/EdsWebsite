@@ -1557,7 +1557,12 @@
                 copy.classList.add("board-game-1825-tile-copy");
                 copy.style.width = startRect.width + "px";
                 copy.style.height = startRect.height + "px";
-                copy.appendChild(element.querySelector(".board-game-1825-tile__drawing").cloneNode(true));
+                // Drawn afresh rather than cloned, so its clip is its own: a clone's would be the
+                // hidden tile's, which clips away everything, track and all.
+                const drawing = document.createElement("div");
+                drawing.classList.add("board-game-1825-hex");
+                drawTile(visualisation, drawing);
+                copy.appendChild(drawing);
 
                 document.body.appendChild(copy);
                 element.classList.add("board-game-1825-tile--dragged");
