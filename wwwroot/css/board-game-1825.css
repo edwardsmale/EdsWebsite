@@ -1,0 +1,152 @@
+/* The 1825 page sits on dark green, 90% of the window's height, with a small margin of its own
+   and none of the site's padding round it, so the board below the page's content takes the height
+   left. */
+body[data-report-name="1825"] {
+    background: #242d24;
+}
+
+body[data-report-name="1825"] .site-page {
+    display: flex;
+    flex-direction: column;
+    height: 90vh;
+    height: 90dvh;
+    min-height: 0;
+    margin: 1rem 0.5rem;
+    padding: 0;
+}
+
+/* Where the board goes: the space left below the page's content, which the board is sized to fit
+   (its container query units are this space's). */
+.board-game-1825-space {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+}
+
+/* The 1825 board (see js/board-game-1825.js, which colours its sea): the sea, as large as fits
+   the space it's given with the board's shape (--board-width by --board-height, set on it), at
+   its left, with each hex positioned on it from its centre (--hex-x, --hex-y), in the board's
+   units.  It's moved by dragging it (see makeBoardMovable), as the open hand shows, closing
+   while it's dragged.  Touches drag it rather than scroll the page. */
+.board-game-1825 {
+    position: relative;
+    isolation: isolate;
+    cursor: grab;
+    touch-action: none;
+    width: min(100cqw, 100cqh * var(--board-width) / var(--board-height));
+    overflow: hidden;
+    box-shadow: 1px 1px 20px 3px black;
+}
+
+/* The board's invisible handles (see addHandles in js/board-game-1825.js), over the hexes: strips
+   along its top and left edges that move it, and along its right and bottom edges, with a square
+   in its bottom-right corner, that resize it.  Later ones go over earlier ones where they meet. */
+.board-game-1825__handle {
+    position: absolute;
+    z-index: 3;
+    touch-action: none;
+}
+
+.board-game-1825__handle--top {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    cursor: grab;
+}
+
+.board-game-1825__handle--left {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: grab;
+}
+
+.board-game-1825.board-game-1825--dragging,
+.board-game-1825__handle--top.board-game-1825--dragging,
+.board-game-1825__handle--left.board-game-1825--dragging {
+    cursor: grabbing;
+}
+
+.board-game-1825__handle--right {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: ew-resize;
+}
+
+.board-game-1825__handle--bottom {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8px;
+    cursor: ns-resize;
+}
+
+.board-game-1825__handle--corner {
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+}
+
+.board-game-1825__hexes {
+    position: relative;
+    aspect-ratio: var(--board-width) / var(--board-height);
+}
+
+.board-game-1825__hexes > .ren-visualisation--board-game1825hex {
+    position: absolute;
+    left: calc((var(--hex-x) - var(--hex-width) / 2 - var(--board-left)) / var(--board-width) * 100%);
+    top: calc((var(--hex-y) - var(--hex-height) / 2 - var(--board-top)) / var(--board-height) * 100%);
+    width: calc(var(--hex-width) / var(--board-width) * 100%);
+    height: calc(var(--hex-height) / var(--board-height) * 100%);
+    z-index: 1;
+}
+
+/* What's printed on the board's sea, such as its logo and game status diagram: each placed by the
+   box it's drawn in (--viewbox-x, --viewbox-y, --viewbox-width, --viewbox-height), in the
+   board's units, over the cells of sea, whose land would otherwise cover it.  It's partly
+   transparent, so its white is softened by the sea, as the printing is on the board. */
+.board-game-1825__hexes > .board-game-1825__piece {
+    position: absolute;
+    opacity: 0.7;
+    left: calc((var(--viewbox-x) - var(--board-left)) / var(--board-width) * 100%);
+    top: calc((var(--viewbox-y) - var(--board-top)) / var(--board-height) * 100%);
+    width: calc(var(--viewbox-width) / var(--board-width) * 100%);
+    height: calc(var(--viewbox-height) / var(--board-height) * 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.board-game-1825-game-status {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Cells of sea go under the hexes, whose outlines run over their edges. */
+.board-game-1825__hexes > .ren-visualisation--board-game1825hex.board-game-1825__sea-cell {
+    z-index: 0;
+}
+
+/* Hexes whose stations run over their outlines, such as London, go over their neighbours, whose
+   outlines would otherwise cover them. */
+.board-game-1825__hexes > .ren-visualisation--board-game1825hex.board-game-1825__over-neighbours {
+    z-index: 2;
+}
+
+.board-game-1825-hex {
+    position: absolute;
+    inset: 0;
+}
+
+.board-game-1825-hex__drawing {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}

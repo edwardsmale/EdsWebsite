@@ -2,11 +2,15 @@
     ViewBag.Title = "1825";
 }
 
-<nav class="site-breadcrumb" aria-label="Breadcrumb">
-    <a href="/Home">Home</a>
-    <span class="site-breadcrumb__separator" aria-hidden="true">&rsaquo;</span>
-    <span aria-current="page">1825</span>
-</nav>
-
-@* The page's content is in the report's settings. *@
+@* The page's content and board are in the report's settings. *@
 <div class="js-1825-content" style="max-width: 65rem"></div>
+<div class="js-1825-board board-game-1825-space"></div>
+
+@section Styles {
+    <link rel="stylesheet" href="/css/board-game-1825.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="/js/static-svg.js" asp-append-version="true"></script>
+    <script src="/js/board-game-1825.js" asp-append-version="true"></script>
+}

@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="/css/reset.css" asp-append-version="true" />
     <link rel="stylesheet" href="/lib/ren/ren.min.css" />
     <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
     <script type="importmap"></script>
     <script>
         // Link tiles name their images by file name, served from /images.
@@ -57,5 +58,6 @@
     }
     <script src="/lib/ren/ren.min.js"></script>
     <script src="/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

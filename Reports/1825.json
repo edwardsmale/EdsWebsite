@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026-12-11 00:00:00",
+    "lastUpdated": "2026-12-13 12:46:49",
     "lastUpdatedBy": "Ed",
     "settingsVersion": "Fox",
     "raiseReport": true,
@@ -11,18 +11,2290 @@
                 "reportName": "1825"
             },
             "clientSide": true,
-            "contentHtml": ```
-<h1>1825</h1>
-<p>This page is the <strong>1825</strong> web report.  Its content is placeholder text, kept in
-Reports/1825.json.</p>
-```,
-            "showRowAndColumnHeadings": true,
-            "showTabTitles": true,
-            "suppressLoadingAnimation": true,
-            "tabbedModuleTabId": null,
-            "tabularDataTransformers": [],
+            "contentHtml": "",
             "targetSelector": ".js-1825-content",
             "visualisationId": "1825-content"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "boardLeft": 23,
+            "boardTop": 13,
+            "boardWidth": 1170,
+            "clientSide": true,
+            "firstColumn": 4,
+            "firstRow": 26,
+            "lastColumn": 13,
+            "lastRow": 33,
+            "targetSelector": ".js-1825-board",
+            "visualisationId": "1825-board"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 4,
+            "containerOrder": 1,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-4-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 5,
+            "containerOrder": 2,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-5-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 6,
+            "containerOrder": 3,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-6-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 7,
+            "containerOrder": 4,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-7-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 8,
+            "containerOrder": 5,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-8-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 9,
+            "containerOrder": 6,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-9-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 10,
+            "containerOrder": 7,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-10-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 11,
+            "containerOrder": 8,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-11-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 12,
+            "containerOrder": 9,
+            "containerVisualisationId": "1825-board",
+            "row": 25,
+            "visualisationId": "1825-hex-12-25"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 4,
+            "containerOrder": 10,
+            "containerVisualisationId": "1825-board",
+            "row": 26,
+            "visualisationId": "1825-hex-4-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 5,
+            "containerOrder": 11,
+            "containerVisualisationId": "1825-board",
+            "row": 26,
+            "towns": [
+                {
+                    "name": "Shrewsbury",
+                    "circleX": -20,
+                    "circleY": 7,
+                    "nameX": -18,
+                    "nameY": -5
+                }
+            ],
+            "visualisationId": "1825-hex-5-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Yellow",
+            "column": 6,
+            "containerOrder": 12,
+            "containerVisualisationId": "1825-board",
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": -27,
+                    "y": 15,
+                    "size": 36,
+                    "hollow": true
+                },
+                {
+                    "id": 1,
+                    "x": 21,
+                    "y": 20,
+                    "size": 36,
+                    "hollow": true
+                }
+            ],
+            "row": 26,
+            "texts": [
+                {
+                    "text": "WOLVERHAMPTON",
+                    "x": -25.2,
+                    "y": -9.6,
+                    "fontSize": 5
+                },
+                {
+                    "text": "WALSALL",
+                    "x": -7.9,
+                    "y": 22.9,
+                    "fontSize": 5
+                }
+            ],
+            "visualisationId": "1825-hex-6-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 7,
+            "containerOrder": 13,
+            "containerVisualisationId": "1825-board",
+            "reservedFor": "Midland",
+            "row": 26,
+            "visualisationId": "1825-hex-7-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 8,
+            "containerOrder": 14,
+            "containerVisualisationId": "1825-board",
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": -5,
+                    "y": 23,
+                    "size": 40,
+                    "hollow": true
+                }
+            ],
+            "row": 26,
+            "texts": [
+                {
+                    "text": "LEICESTER",
+                    "x": -14.7,
+                    "y": -1,
+                    "fontSize": 5
+                }
+            ],
+            "visualisationId": "1825-hex-8-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 9,
+            "containerOrder": 15,
+            "containerVisualisationId": "1825-board",
+            "row": 26,
+            "visualisationId": "1825-hex-9-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 10,
+            "containerOrder": 16,
+            "containerVisualisationId": "1825-board",
+            "row": 26,
+            "towns": [
+                {
+                    "name": "Peterborough",
+                    "circleX": -35,
+                    "circleY": 20,
+                    "nameX": -30,
+                    "nameY": 9
+                }
+            ],
+            "visualisationId": "1825-hex-10-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 11,
+            "containerOrder": 17,
+            "containerVisualisationId": "1825-board",
+            "row": 26,
+            "visualisationId": "1825-hex-11-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 12,
+            "containerOrder": 18,
+            "containerVisualisationId": "1825-board",
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 24,
+                    "y": 14,
+                    "size": 40,
+                    "hollow": true
+                }
+            ],
+            "row": 26,
+            "texts": [
+                {
+                    "text": "NORWICH",
+                    "x": 5.2,
+                    "y": -7.4,
+                    "fontSize": 5
+                }
+            ],
+            "visualisationId": "1825-hex-12-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 13,
+            "containerOrder": 19,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[0.5, 66.5], [0, 67.5], [2, 68.5], [0.5, 69.5], [0.5, 70.5], [20, 70.5], [19.5, 66], [21.5, 56], [20, 56], [17.5, 58], [12, 60.5], [7.5, 63.5], [5, 63.5], [4.5, 64.5], [3, 66]]
+            ],
+            "row": 26,
+            "sea": [
+                [[-12, -70], [-12.5, -49.5], [-1.5, -36], [0, -35], [8, -24.5], [11, -19], [11.5, -16], [13, -13.5], [14.5, -9], [14.5, -7], [16, -4], [16.5, 0.5], [18.5, 8], [18.5, 11.5], [19.5, 14.5], [19.5, 25], [20, 25.5], [20.5, 30.5], [22, 34], [22, 37.5], [23, 40.5], [23, 48], [23.5, 48.5], [23.5, 51.5], [22.5, 52.5], [22.5, 54.5], [21.5, 56.5], [19.5, 66], [20, 70], [50, 70.5], [52.5, 69.5], [53.5, 68], [54, 70], [63, 70], [63, 68], [54.5, 67.5], [55.5, 64], [56.5, 63.5], [56, 62], [57, 61], [63, 60.5], [63, 59.5], [56.5, 59], [57, 58.5], [57.5, 59], [63, 58.5], [63, 57], [57.5, 56.5], [63, 56], [63, 53], [57.5, 52.5], [58.5, 52], [63, 51.5], [63, 50], [58, 49.5], [63, 49], [63, 35.5], [58.5, 35], [59, 33], [63, 32.5], [63, 27.5], [58.5, 27], [58.5, 23], [63, 22.5], [63, 8], [59, 7.5], [59.5, 7], [63, 6.5], [63, 5], [59, 4.5], [59, 0], [63, -0.5], [63, -2.5], [59, -3], [63, -3.5], [63, -13], [61, -15.5], [60.5, -17.5], [59.5, -18], [61, -18], [61.5, -19.5], [61.5, -20.5], [59.5, -21], [59.5, -24.5], [60, -25], [59.5, -29], [60.5, -32.5], [60.5, -34], [59.5, -35], [59.5, -38], [61, -39.5], [61, -40.5], [60, -41], [60.5, -50], [59.5, -51.5], [58, -51.5], [57, -52.5], [57, -70], [55.5, -70], [55.5, -51.5], [53, -52], [50.5, -52], [50, -51.5], [48.5, -52.5], [48.5, -53.5], [47, -53.5], [46, -53], [46, -51.5], [44.5, -51], [44, -53.5], [43.5, -54], [38.5, -56.5], [38, -57.5], [37, -57.5], [35, -55.5], [33, -56], [26.5, -53.5], [26, -51.5], [25, -50.5], [22, -51], [22, -55], [21.5, -55.5], [19.5, -56.5], [17.5, -56.5], [17, -51], [16.5, -50], [15.5, -51], [15.5, -52.5], [14.5, -52.5], [10, -50], [9, -51], [9, -61], [5.5, -63], [5.5, -66.5], [4.5, -67], [4.5, -70]]
+            ],
+            "towns": [
+                {
+                    "name": "   Great\nYarmouth",
+                    "circleX": 2,
+                    "circleY": 20,
+                    "nameX": -24,
+                    "nameY": 4.5
+                }
+            ],
+            "visualisationId": "1825-hex-13-26"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 4,
+            "containerOrder": 20,
+            "containerVisualisationId": "1825-board",
+            "mountain": true,
+            "row": 27,
+            "visualisationId": "1825-hex-4-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 5,
+            "containerOrder": 21,
+            "containerVisualisationId": "1825-board",
+            "row": 27,
+            "visualisationId": "1825-hex-5-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 6,
+            "containerOrder": 22,
+            "containerVisualisationId": "1825-board",
+            "row": 27,
+            "visualisationId": "1825-hex-6-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Green",
+            "column": 7,
+            "containerOrder": 23,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "TopRight",
+                    "endStation": 0
+                },
+                {
+                    "start": "BottomRight",
+                    "endStation": 1
+                },
+                {
+                    "start": "Left",
+                    "endStation": 2
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "side": "TopRight",
+                    "size": 40,
+                    "value": 40
+                },
+                {
+                    "id": 1,
+                    "side": "BottomRight",
+                    "size": 40,
+                    "value": 40
+                },
+                {
+                    "id": 2,
+                    "side": "Left",
+                    "size": 40,
+                    "value": 40
+                }
+            ],
+            "name": "BIRMINGHAM",
+            "row": 27,
+            "texts": [
+                {
+                    "text": "BIRMINGHAM",
+                    "x": -5,
+                    "y": -4,
+                    "fontSize": 6,
+                    "fontFamily": "Times New Roman"
+                }
+            ],
+            "valueCircles": [
+                {
+                    "value": 40,
+                    "colour": "White",
+                    "x": -18,
+                    "y": -30,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-7-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 8,
+            "containerOrder": 24,
+            "containerVisualisationId": "1825-board",
+            "row": 27,
+            "towns": [
+                {
+                    "name": "Northampton",
+                    "circleX": 18,
+                    "circleY": 24,
+                    "nameX": -10,
+                    "nameY": 17
+                }
+            ],
+            "visualisationId": "1825-hex-8-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 9,
+            "containerOrder": 25,
+            "containerVisualisationId": "1825-board",
+            "row": 27,
+            "visualisationId": "1825-hex-9-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 10,
+            "containerOrder": 26,
+            "containerVisualisationId": "1825-board",
+            "row": 27,
+            "visualisationId": "1825-hex-10-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 11,
+            "containerOrder": 27,
+            "containerVisualisationId": "1825-board",
+            "row": 27,
+            "visualisationId": "1825-hex-11-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 12,
+            "containerOrder": 28,
+            "containerVisualisationId": "1825-board",
+            "row": 27,
+            "visualisationId": "1825-hex-12-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 13,
+            "containerOrder": 29,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[0.5, 66.5], [0.5, 70.5], [63, 70], [63, -32], [60.5, -32], [60, -30], [58, -29.5], [58, 31.5], [59.5, 32], [59, 34], [54.5, 37], [53.5, 37], [51, 39], [46.5, 41], [42, 44], [41, 44], [38.5, 46], [37, 46], [36.5, 47], [35.5, 47], [33.5, 48.5], [32, 48.5], [31, 50], [28.5, 50.5], [28, 51.5], [23, 54.5], [21.5, 55], [21, 54], [20, 54], [19.5, 56.5], [10.5, 61.5], [6.5, 63], [6, 64], [4, 65], [2.5, 65], [2, 66.5]]
+            ],
+            "row": 27,
+            "visualisationId": "1825-hex-13-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Sea",
+            "column": 14,
+            "containerOrder": 30,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-62.5, 37], [-63, 70], [-52.5, 70.5], [-51, 58.5], [-48, 49.5], [-45.5, 45], [-45.5, 44], [-41.5, 38.5], [-40, 35], [-35.5, 29], [-33, 22.5], [-33, 20], [-36, 7.5], [-35.5, -11], [-36, -11.5], [-36.5, -18.5], [-39, -28], [-39, -32.5], [-38, -35], [-38, -37.5], [-37, -39], [-37, -41], [-38, -41.5], [-38, -42.5], [-39.5, -42.5], [-40.5, -42], [-40.5, -39], [-44.5, -39.5], [-45, -36.5], [-46, -36.5], [-46.5, -37.5], [-49, -37], [-49.5, -34], [-50.5, -34], [-51, -35], [-52.5, -35], [-55, -33.5], [-56, -33], [-56, -29.5], [-58, -29], [-58, -23], [-56, -22.5], [-56, -20], [-58, -19.5], [-58, -17.5], [-56, -17], [-56, -16], [-58, -16], [-58, -8], [-56, -7.5], [-56, -6], [-58, -6], [-58, 32], [-57, 34], [-61.5, 37]],
+                [[40.5, 58.5], [40.5, 70.5], [63, 70], [63, 47], [52.5, 47], [48, 51.5], [47, 51.5], [43.5, 54.5], [41, 56.5]]
+            ],
+            "row": 27,
+            "visualisationId": "1825-hex-14-27"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 4,
+            "containerOrder": 31,
+            "containerVisualisationId": "1825-board",
+            "mountain": true,
+            "row": 28,
+            "visualisationId": "1825-hex-4-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 5,
+            "containerOrder": 32,
+            "containerVisualisationId": "1825-board",
+            "row": 28,
+            "visualisationId": "1825-hex-5-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 6,
+            "containerOrder": 33,
+            "containerVisualisationId": "1825-board",
+            "row": 28,
+            "visualisationId": "1825-hex-6-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 7,
+            "containerOrder": 34,
+            "containerVisualisationId": "1825-board",
+            "row": 28,
+            "visualisationId": "1825-hex-7-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 8,
+            "containerOrder": 35,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "TopLeft",
+                    "endStation": 0
+                },
+                {
+                    "start": "BottomRight",
+                    "endStation": 0
+                },
+                {
+                    "start": "TopRight",
+                    "endStation": 0
+                },
+                {
+                    "start": "Left",
+                    "endStation": 0
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 0,
+                    "y": 0,
+                    "size": 40,
+                    "value": 10,
+                    "startingBase": "LNWR"
+                }
+            ],
+            "name": "WOLVERTON",
+            "row": 28,
+            "texts": [
+                {
+                    "text": "Wolverton",
+                    "x": -33,
+                    "y": 11,
+                    "fontSize": 6,
+                    "fontFamily": "Times New Roman"
+                },
+                {
+                    "text": "LNWR",
+                    "x": -12,
+                    "y": -4,
+                    "fontSize": 8,
+                    "fontFamily": "Times New Roman"
+                }
+            ],
+            "valueCircles": [
+                {
+                    "value": 10,
+                    "colour": "White",
+                    "x": -35,
+                    "y": -20,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-8-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 9,
+            "containerOrder": 36,
+            "containerVisualisationId": "1825-board",
+            "row": 28,
+            "visualisationId": "1825-hex-9-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 10,
+            "containerOrder": 37,
+            "containerVisualisationId": "1825-board",
+            "row": 28,
+            "towns": [
+                {
+                    "name": "Cambridge",
+                    "circleX": 11,
+                    "circleY": -39,
+                    "nameX": -21,
+                    "nameY": -25
+                }
+            ],
+            "visualisationId": "1825-hex-10-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 11,
+            "containerOrder": 38,
+            "containerVisualisationId": "1825-board",
+            "row": 28,
+            "visualisationId": "1825-hex-11-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 12,
+            "containerOrder": 39,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[56.5, 19], [56.5, 21], [60, 21], [60, 22.5], [56.5, 22.5], [56.5, 26.5], [60, 27], [57, 27.5], [57.5, 29], [60, 29], [60, 30], [58.5, 30.5], [58, 31.5], [61, 34], [63, 34.5], [63, -70], [57, -70], [57, -19], [60, -18.5], [60, -17], [57, -16.5], [57.5, -13], [56.5, -10.5], [57.5, -9.5], [60, -9.5], [60, -8.5], [57.5, -8], [56.5, -2.5], [60, -2], [60, -1], [56.5, -0.5], [56.5, 3.5], [57.5, 5], [60, 5], [57, 5.5], [57.5, 11.5], [60, 12], [60, 15], [57, 15.5], [56.5, 18], [60, 18.5]]
+            ],
+            "row": 28,
+            "sea": [
+                [[4.5, 52], [4.5, 53.5], [12, 53.5], [13, 55.5], [14, 55], [14.5, 53.5], [15, 53.5], [15.5, 55.5], [17.5, 55.5], [20, 53], [20, 52], [19, 51.5]],
+                [[25.5, 50.5], [25.5, 53], [38, 52.5], [43, 53.5], [43, 51.5], [45, 50.5], [48, 51], [48.5, 49.5], [48.5, 47.5], [42, 47.5], [41.5, 48], [34, 48.5], [33.5, 46], [32, 46]],
+                [[31.5, 28], [31, 29], [33, 31], [38.5, 34.5], [41, 34.5], [41.5, 38], [42.5, 38], [42.5, 36.5], [44, 36], [44.5, 36.5], [45, 39], [46.5, 39], [47.5, 38], [48.5, 38], [48.5, 41], [50, 44.5], [50, 47], [49, 47.5], [49, 48.5], [53, 50], [53, 65.5], [54, 66], [54, 69.5], [55, 70.5], [59, 70.5], [59, 52], [60.5, 50.5], [60, 47], [58, 45], [53, 43], [51.5, 34.5], [47.5, 34], [45, 32.5], [42, 32.5], [37.5, 29.5], [36, 29.5], [34, 28]]
+            ],
+            "towns": [
+                {
+                    "name": "Ipswich",
+                    "circleX": 6,
+                    "circleY": 5,
+                    "nameX": -18,
+                    "nameY": -2
+                }
+            ],
+            "visualisationId": "1825-hex-12-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Sea",
+            "column": 13,
+            "containerOrder": 40,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-57.5, -30.5], [-58, 17.5], [-57.5, 18], [-57.5, 20.5], [-58, 22], [-57.5, 23], [-58, 23.5], [-58, 26], [-57.5, 26.5], [-58, 28], [-57.5, 29.5], [-58, 31.5], [-55.5, 34], [-54.5, 34], [-49, 37.5], [-47.5, 37.5], [-47, 36.5], [-46, 37], [-46, 39], [-43.5, 40], [-43.5, 37.5], [-42, 36.5], [-40, 36.5], [-35, 31], [-33, 28], [-33, 27], [-30.5, 24], [-25.5, 14], [-23.5, 12], [-22.5, 9.5], [-19.5, 6], [-14, 3], [-1, 0.5], [2, -2.5], [3, -6], [4, -19], [4.5, -19.5], [5, -26.5], [5.5, -27], [6, -33.5], [7.5, -40.5], [12.5, -53], [17, -59.5], [19, -63.5], [21, -65.5], [23, -69], [23, -70], [0.5, -70], [0, -65.5], [1.5, -65], [1, -62.5], [-3.5, -60], [-4.5, -60], [-6, -58.5], [-10.5, -56], [-11.5, -56], [-16, -53], [-17, -53], [-19.5, -51], [-21, -51], [-23, -49], [-25.5, -48.5], [-26, -47.5], [-28, -46.5], [-29.5, -46.5], [-30, -45.5], [-35, -42.5], [-36.5, -42], [-37, -43], [-38, -43], [-38.5, -40.5], [-41, -40], [-42, -38.5], [-45.5, -37], [-50, -34], [-51, -34], [-52.5, -32.5], [-54, -32.5], [-54.5, -33.5], [-55.5, -33.5], [-56, -31]]
+            ],
+            "row": 28,
+            "visualisationId": "1825-hex-13-28"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 4,
+            "containerOrder": 41,
+            "containerVisualisationId": "1825-board",
+            "row": 29,
+            "towns": [
+                {
+                    "name": "Merthyr\nTydfil",
+                    "circleX": 7,
+                    "circleY": 27,
+                    "nameX": 4,
+                    "nameY": 10
+                },
+                {
+                    "name": "Ebbw\nVale",
+                    "circleX": 28,
+                    "circleY": 19,
+                    "nameX": 25,
+                    "nameY": 1
+                }
+            ],
+            "visualisationId": "1825-hex-4-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 5,
+            "containerOrder": 42,
+            "containerVisualisationId": "1825-board",
+            "row": 29,
+            "visualisationId": "1825-hex-5-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 6,
+            "containerOrder": 43,
+            "containerVisualisationId": "1825-board",
+            "row": 29,
+            "sea": [
+                [[-59, 69.5], [-59, 70.5], [-46.5, 70.5], [-43.5, 67], [-36.5, 62.5], [-29, 56.5], [-26, 52.5], [-25.5, 51], [-23.5, 51.5], [-20.5, 45], [-17.5, 42.5], [-14, 42], [-10.5, 40.5], [-6, 37], [-5, 37], [-4, 34], [-4.5, 32], [-7.5, 29], [-10, 27.5], [-13.5, 26], [-17, 25.5], [-18, 24.5], [-18, 21.5], [-16, 16.5], [-13, 13.5], [-10.5, 11.5], [-5, 11], [-1.5, 14.5], [-1.5, 16], [-0.5, 17.5], [0, 22.5], [1.5, 24], [4, 24], [5, 22.5], [5, 21.5], [2, 21], [1.5, 16], [-0.5, 12], [-4.5, 9.5], [-9.5, 9.5], [-14.5, 11.5], [-20, 18.5], [-21.5, 24], [-20, 26.5], [-18, 27], [-17.5, 28], [-16, 28], [-10.5, 31], [-9.5, 32.5], [-10.5, 34], [-13, 36], [-14, 36], [-23, 42], [-28.5, 47.5], [-28.5, 48.5], [-32.5, 52], [-33.5, 52], [-36, 54], [-44, 57], [-45, 58], [-50.5, 60.5], [-56.5, 65]]
+            ],
+            "towns": [
+                {
+                    "name": "Gloucester",
+                    "circleX": 15,
+                    "circleY": -6,
+                    "nameX": -6,
+                    "nameY": -12
+                }
+            ],
+            "visualisationId": "1825-hex-6-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 7,
+            "containerOrder": 44,
+            "containerVisualisationId": "1825-board",
+            "row": 29,
+            "visualisationId": "1825-hex-7-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 8,
+            "containerOrder": 45,
+            "containerVisualisationId": "1825-board",
+            "row": 29,
+            "visualisationId": "1825-hex-8-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 9,
+            "containerOrder": 46,
+            "containerVisualisationId": "1825-board",
+            "reservedFor": "LNWR",
+            "row": 29,
+            "visualisationId": "1825-hex-9-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 10,
+            "containerOrder": 47,
+            "containerVisualisationId": "1825-board",
+            "row": 29,
+            "visualisationId": "1825-hex-10-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 11,
+            "containerOrder": 48,
+            "containerVisualisationId": "1825-board",
+            "row": 29,
+            "visualisationId": "1825-hex-11-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 12,
+            "containerOrder": 49,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[1.5, 66], [1, 68], [2, 70.5], [58.5, 70], [58.5, 69], [56.5, 68.5], [56.5, 67], [53.5, 60], [51, 57.5], [51, 56.5], [49.5, 55], [48, 54.5], [46.5, 49.5], [47, 46], [46, 42], [45.5, 41.5], [44.5, 41.5], [42.5, 43.5], [39.5, 42.5], [37, 44.5], [37, 46.5], [31.5, 47], [30.5, 47.5], [30.5, 49.5], [30, 51], [28, 50.5], [27.5, 51.5], [26.5, 52], [25, 53.5], [24, 52.5], [22.5, 52.5], [22, 53.5], [22.5, 54], [22, 55], [19.5, 54], [18.5, 54.5], [19, 57.5], [18, 57.5], [17, 56.5], [14.5, 57], [13.5, 57.5], [13, 61], [12.5, 62], [10, 60], [9, 60], [5, 62.5], [5, 65], [2, 64.5]]
+            ],
+            "reservedFor": "GER",
+            "row": 29,
+            "sea": [
+                [[6.5, 28], [6.5, 30.5], [9, 29.5], [9, 28]],
+                [[21, 25], [21, 26.5], [24.5, 26.5], [25, 25], [26.5, 25.5], [27.5, 24.5], [31.5, 24.5], [32, 23.5], [32.5, 24.5], [36, 24.5], [39, 26.5], [41.5, 31.5], [43, 36.5], [45, 37.5], [43.5, 38], [43.5, 39.5], [45, 40], [45.5, 41.5], [47, 41.5], [49, 40.5], [49.5, 44], [51, 43.5], [51, 42], [54.5, 42.5], [54.5, 43], [52.5, 43], [52.5, 44.5], [54.5, 45], [55, 46.5], [59, 47], [60, 49], [61.5, 49], [61.5, 51], [62.5, 52], [63, 51.5], [63, 49], [62, 48.5], [63, 48], [63, 47], [61.5, 47], [61, 47.5], [60.5, 46.5], [59, 46], [63, 46], [63, 20], [58.5, 20.5], [57.5, 19.5], [56, 19.5], [54.5, 18], [53.5, 14.5], [52, 13], [51, 13], [45.5, 6.5], [44, 6.5], [42, 8], [42, 9], [44.5, 10.5], [45.5, 12], [45.5, 14], [44, 16], [39.5, 18], [31.5, 18], [26, 16], [22.5, 19], [23, 22]],
+                [[53.5, 48.5], [53, 51], [55, 51.5], [55.5, 50.5], [55.5, 49], [55, 48.5]],
+                [[55, 43.5], [56, 43], [56.5, 42], [59, 43.5], [57.5, 45.5], [55.5, 45]],
+                [[60.5, 55], [60, 57.5], [61.5, 58], [63, 56], [63, 55]]
+            ],
+            "towns": [
+                {
+                    "name": "Colchester",
+                    "circleX": 10,
+                    "circleY": -27,
+                    "nameX": -22,
+                    "nameY": -32
+                }
+            ],
+            "visualisationId": "1825-hex-12-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 13,
+            "containerOrder": 50,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "Left",
+                    "endStation": 0
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 0,
+                    "y": -28,
+                    "size": 40,
+                    "value": 20
+                }
+            ],
+            "name": "HARWICH",
+            "outland": [
+                [[-0.5, -69.5], [-0.5, -68], [2, -68], [2, -67], [0.5, -66.5], [0, -65.5], [5, -62], [6, -62], [6.5, -63.5], [7.5, -63], [8, -62], [9, -62], [9, -60], [10, -59], [11.5, -59], [12, -60.5], [12.5, -59.5], [14.5, -59.5], [15.5, -60.5], [17, -60.5], [20, -62], [23, -66], [25, -69.5], [25, -70], [2.5, -70], [2, -69.5]]
+            ],
+            "row": 29,
+            "sea": [
+                [[-62.5, 17], [-63, 43.5], [-62, 44], [-61.5, 42.5], [-61, 43.5], [-60, 43.5], [-60, 42], [-58.5, 42], [-59.5, 42.5], [-59, 44.5], [-58, 44.5], [-57, 43.5], [-56.5, 45.5], [-53.5, 46], [-54, 47.5], [-52.5, 48], [-53.5, 49], [-54.5, 48.5], [-54.5, 47.5], [-55.5, 46.5], [-57, 46.5], [-57, 47.5], [-56, 48], [-57, 49], [-57, 50], [-55.5, 50.5], [-55.5, 49], [-54.5, 49], [-55, 52.5], [-53.5, 53], [-53.5, 54], [-55, 53.5], [-55.5, 55], [-53, 55.5], [-52, 57], [-50, 57], [-50.5, 54.5], [-49.5, 54.5], [-49, 57.5], [-46.5, 58], [-46.5, 59.5], [-47, 58.5], [-49, 58.5], [-48.5, 61], [-43, 61], [-42.5, 61.5], [-42.5, 63.5], [-41.5, 64.5], [-40, 64.5], [-39.5, 66], [-38.5, 66.5], [-36, 66], [-35, 68], [-33, 68], [-32.5, 67], [-32, 70.5], [-31, 70], [-30.5, 68.5], [-29.5, 70.5], [-26.5, 70.5], [-26, 69.5], [-25.5, 70.5], [-19, 70.5], [-18.5, 70], [-18, 70.5], [-13.5, 70.5], [-13.5, 69], [-15, 68.5], [-12, 68], [-11.5, 66.5], [-9.5, 66.5], [-9.5, 68], [-8, 68.5], [-8, 66.5], [-6, 66], [-4.5, 66], [-6, 66.5], [-6.5, 68.5], [-7.5, 69.5], [-7, 70.5], [-1, 70.5], [-0.5, 70], [2.5, 70.5], [4, 68.5], [5, 70], [6.5, 69.5], [7, 70.5], [8.5, 70.5], [9, 69.5], [12, 68], [12, 67], [11, 67], [10.5, 65.5], [8, 66], [8, 67], [9, 67.5], [8.5, 69.5], [7, 69.5], [6.5, 68], [5, 67], [2.5, 68], [2, 69], [1.5, 68], [0, 67.5], [4, 66], [5.5, 64.5], [6, 64.5], [6, 66], [7.5, 66.5], [7.5, 64.5], [6.5, 64], [7.5, 63.5], [11.5, 63], [11.5, 61.5], [13, 61.5], [14, 59.5], [16.5, 58], [19, 58], [19.5, 56.5], [24.5, 55.5], [25, 53.5], [26.5, 53.5], [26.5, 55], [28, 55.5], [28, 52.5], [29.5, 52], [31.5, 52], [32, 49.5], [32.5, 49.5], [33, 52.5], [37.5, 53], [37.5, 48], [39, 47], [40.5, 47], [41, 45], [45, 44], [45.5, 42.5], [45.5, 53], [49, 53.5], [49, 40.5], [51, 40.5], [51.5, 39], [54.5, 37.5], [56, 37.5], [56.5, 36.5], [58.5, 36.5], [58.5, 35], [60, 34.5], [60, 33.5], [61, 33], [60, 30], [60, 27.5], [61.5, 26], [61.5, 25], [60, 24], [61.5, 23], [62, 24.5], [63, 24], [63, -70], [25.5, -70], [23, -66], [20, -62.5], [18.5, -61], [15.5, -60.5], [14, -59], [14, -57], [12, -57.5], [11, -55.5], [7, -52.5], [7, -50.5], [5, -48], [3.5, -48], [3.5, -47], [5, -46.5], [6.5, -45], [7, -43], [9.5, -43], [10.5, -42], [10, -38.5], [13, -38], [13.5, -37.5], [14.5, -36], [14, -34.5], [15.5, -32.5], [14, -30], [15, -25.5], [14, -23.5], [4, -23.5], [4, -12.5], [3.5, -11.5], [2, -10.5], [1, -11.5], [-1.5, -12.5], [-1.5, -25], [-2, -25.5], [-3.5, -25.5], [-4, -11.5], [-5.5, -10], [-5.5, -7.5], [-8.5, -3.5], [-17, 3.5], [-32, 13.5], [-44.5, 18.5], [-54.5, 20.5], [-57.5, 20.5], [-58.5, 19.5], [-60, 19.5], [-61.5, 17]],
+                [[-62.5, 48], [-63, 56.5], [-62, 57], [-61.5, 54], [-61.5, 48]],
+                [[-53.5, -45], [-53.5, -43.5], [-47.5, -43.5], [-45.5, -42.5], [-44.5, -42.5], [-43.5, -43.5], [-43, -41.5], [-40.5, -41.5], [-38, -43.5], [-38, -45], [-43.5, -45], [-44, -45.5], [-45.5, -45]],
+                [[-48.5, 63.5], [-49, 69.5], [-47, 70], [-47, 63.5]],
+                [[-32, -47], [-32, -44], [-20, -44.5], [-12, -43], [-12, -46.5], [-9.5, -48], [-9.5, -49.5], [-16, -49.5], [-16.5, -49], [-24, -48.5], [-24.5, -51], [-25.5, -51]],
+                [[-25.5, -69.5], [-26, -67], [-19.5, -62.5], [-17, -62.5], [-16.5, -59], [-15.5, -59], [-15.5, -60.5], [-14, -61], [-13.5, -60.5], [-13, -58], [-11.5, -58], [-10, -59], [-9.5, -58.5], [-9.5, -56], [-8, -52.5], [-8, -50], [-9, -49.5], [-9, -48.5], [-5, -47], [-5, -30], [-3, -29.5], [-3, -32.5], [-2, -33], [-2, -46.5], [1, -47.5], [2.5, -47.5], [2, -50], [-0.5, -52.5], [-5, -54], [-6.5, -62.5], [-10.5, -63], [-13, -64.5], [-16, -64.5], [-19.5, -67], [-22, -67.5], [-23.5, -69]],
+                [[-10.5, 55.5], [-8.5, 55.5], [-8, 57], [-4, 56], [-3.5, 57.5], [-2, 57.5], [-2, 56], [-3, 56], [-3.5, 55], [-1.5, 55], [-1, 53], [-0.5, 54], [1.5, 54], [2, 53], [3.5, 53.5], [4, 52.5], [4, 51], [5, 50], [5, 49], [3, 49], [2.5, 50.5], [1, 50], [2, 49.5], [2.5, 48.5], [3.5, 48.5], [6.5, 45.5], [6.5, 51.5], [5.5, 52], [5.5, 53], [9.5, 53.5], [9.5, 51.5], [8, 50.5], [8, 49.5], [9, 49], [9, 50], [11, 51], [11.5, 50], [11, 46], [13, 46.5], [13, 45], [14.5, 44], [15, 42.5], [15.5, 45], [16.5, 45], [17.5, 43.5], [17.5, 42.5], [15.5, 42], [16.5, 41.5], [17, 40], [17.5, 40], [17, 41.5], [20, 44.5], [21, 44.5], [21.5, 46], [22.5, 46], [22.5, 44.5], [21, 44], [22, 43], [22, 42], [24, 42], [25, 40.5], [24.5, 39], [25.5, 38], [27.5, 37], [28.5, 38], [29.5, 38], [30.5, 35], [31, 36.5], [33, 36.5], [33.5, 35.5], [34.5, 35.5], [35.5, 34.5], [35.5, 37.5], [37, 38], [37.5, 37], [38.5, 37], [39.5, 35.5], [39.5, 34], [38.5, 33.5], [39, 33], [42, 34], [44.5, 33.5], [45.5, 31.5], [47.5, 32], [49, 29], [50, 30], [51.5, 30], [52.5, 27], [53, 28.5], [55, 28.5], [55, 27], [54, 26.5], [54.5, 25.5], [55, 26.5], [56, 26.5], [55.5, 28], [56, 31], [53, 32], [51, 35], [50.5, 33.5], [49, 33.5], [48.5, 34.5], [50, 35], [49.5, 36], [44.5, 37], [43.5, 39], [42, 39], [41.5, 40], [38.5, 41], [36.5, 43], [35, 43], [34.5, 41.5], [36.5, 41], [36.5, 38.5], [34.5, 38.5], [33.5, 40.5], [32, 41], [32, 42.5], [34.5, 43], [34.5, 44], [31.5, 45], [29.5, 47], [28, 46.5], [25.5, 47], [25, 49], [21, 49.5], [20.5, 51], [17, 52], [16.5, 54], [14.5, 54], [14, 52.5], [13, 51.5], [12, 51.5], [11.5, 52.5], [13, 54], [14, 54], [12, 56.5], [11, 56.5], [10, 57.5], [8.5, 57.5], [7, 59], [5, 57], [5, 55.5], [3, 56], [2.5, 57], [1, 56.5], [0.5, 58], [1.5, 58.5], [2, 60], [3, 60], [2.5, 61.5], [-0.5, 61.5], [0, 61], [1, 60.5], [1, 59], [-0.5, 59], [-0.5, 61], [-2, 61], [-2.5, 59.5], [-3.5, 59], [-5.5, 59.5], [-6.5, 58], [-8, 58]]
+            ],
+            "texts": [
+                {
+                    "text": "HARWICH",
+                    "x": -18,
+                    "y": 19.5,
+                    "fontSize": 8,
+                    "fontFamily": "Times New Roman",
+                    "fontStyle": "italic",
+                    "colour": "White"
+                }
+            ],
+            "valueCircles": [
+                {
+                    "value": 20,
+                    "colour": "White",
+                    "x": 30,
+                    "y": -7,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-13-29"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Yellow",
+            "column": 4,
+            "containerOrder": 51,
+            "containerVisualisationId": "1825-board",
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": -25,
+                    "y": 20,
+                    "size": 40,
+                    "hollow": true
+                },
+                {
+                    "id": 1,
+                    "x": 28,
+                    "y": -9,
+                    "size": 40,
+                    "hollow": true
+                }
+            ],
+            "outland": [
+                [[-61, 54], [-61.5, 55], [-60.5, 56.5], [-60.5, 60.5], [-59.5, 61.5], [-56.5, 61.5], [-55.5, 62.5], [-53.5, 62.5], [-53, 60], [-49.5, 60.5], [-48, 59.5], [-40.5, 59], [-40.5, 60.5], [-38.5, 61], [-38, 60], [-32.5, 58.5], [-30, 59], [-25.5, 58.5], [-23.5, 56], [-24.5, 52], [-26.5, 52], [-27, 49.5], [-31.5, 47], [-34, 44.5], [-34, 42], [-34.5, 41.5], [-36.5, 41.5], [-37.5, 42], [-36, 45.5], [-37.5, 46], [-40, 44.5], [-40, 43], [-43, 43], [-43.5, 40.5], [-46.5, 38.5], [-48, 38.5], [-48.5, 39.5], [-49.5, 39.5], [-50, 38], [-52.5, 37.5], [-52.5, 35.5], [-55, 36.5], [-55.5, 35], [-57.5, 35], [-58, 34], [-59, 34], [-60.5, 35.5], [-60.5, 38], [-60, 38.5], [-60.5, 39], [-60, 41], [-60.5, 45.5], [-60, 46.5], [-60.5, 47]]
+            ],
+            "row": 30,
+            "sea": [
+                [[-60.5, 69.5], [-60.5, 70.5], [32.5, 70.5], [33.5, 69], [41, 67.5], [43.5, 67.5], [44.5, 68.5], [47, 68.5], [48.5, 65.5], [49.5, 65], [51.5, 60], [52.5, 59.5], [53, 58], [54.5, 56.5], [54.5, 55.5], [63, 47], [63, 12], [58.5, 13], [58, 15], [54, 15], [53.5, 15.5], [45.5, 15], [38, 13], [37.5, 12], [35.5, 11], [35.5, 10], [36.5, 9.5], [36.5, 7.5], [37.5, 6.5], [37.5, 3.5], [37, 2.5], [36, 2.5], [31.5, 9], [31.5, 11], [30, 11], [29.5, 12], [27.5, 14.5], [5.5, 30], [1, 34], [-2, 39.5], [-4.5, 52], [-5.5, 54], [-5.5, 55.5], [-6.5, 56.5], [-7.5, 60], [-11, 58.5], [-13.5, 58.5], [-15.5, 57.5], [-18.5, 58], [-20, 57], [-22, 57], [-22.5, 59.5], [-23, 57], [-24, 57], [-25.5, 58.5], [-27, 58.5], [-28.5, 59.5], [-32.5, 58.5], [-38, 60], [-39.5, 61.5], [-40.5, 60.5], [-40.5, 59], [-48, 59.5], [-49.5, 60.5], [-53, 60.5], [-53.5, 62], [-54, 63], [-56.5, 61.5], [-58.5, 61.5], [-59, 62.5], [-60, 63], [-59.5, 66], [-60.5, 66.5]]
+            ],
+            "texts": [
+                {
+                    "text": "NEWPORT",
+                    "x": -7,
+                    "y": -22.1,
+                    "fontSize": 5
+                },
+                {
+                    "text": "CARDIFF",
+                    "x": -35.2,
+                    "y": -3,
+                    "fontSize": 5
+                }
+            ],
+            "visualisationId": "1825-hex-4-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Green",
+            "column": 5,
+            "containerOrder": 52,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "Right",
+                    "endStation": 0
+                },
+                {
+                    "start": "BottomLeft",
+                    "endStation": 0
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 0,
+                    "y": 0,
+                    "size": 40,
+                    "value": 30
+                }
+            ],
+            "name": "BRISTOL",
+            "river": true,
+            "row": 30,
+            "sea": [
+                [[-62.5, 15.5], [-63, 57], [-62, 57.5], [-61.5, 55.5], [-59.5, 54], [-58.5, 52], [-52, 47], [-51, 45.5], [-46.5, 42.5], [-44.5, 40], [-42.5, 40], [-42.5, 38.5], [-41, 37.5], [-36.5, 29.5], [-23, 22.5], [-19, 18], [-17, 14.5], [-11.5, 14], [-11, 9.5], [-19, 9.5], [-20, 8.5], [-20.5, 7.5], [-20, 4.5], [-22, 2.5], [-21, 0.5], [-1.5, 0.5], [-0.5, -0.5], [1.5, -0.5], [1.5, -4.5], [7, -6], [8, -7.5], [8, -20.5], [9, -21.5], [9.5, -24], [12, -28], [17, -32], [20, -33.5], [26, -38], [31, -43.5], [32.5, -46], [34.5, -45.5], [35, -48], [39, -53.5], [40.5, -54.5], [44, -55], [47.5, -56.5], [52.5, -60], [53.5, -61.5], [53.5, -65], [47.5, -70], [40.5, -70], [40.5, -69], [43.5, -68.5], [44, -67.5], [45, -67.5], [47.5, -66], [48.5, -64.5], [47, -62], [44, -61], [42.5, -59.5], [39, -58], [37, -56], [35, -55], [29.5, -49.5], [29.5, -48.5], [28.5, -47], [21, -42.5], [14, -40], [7.5, -36.5], [1.5, -32], [-2, -26.5], [-5.5, -22.5], [-5.5, -20.5], [-2.5, -19], [-2.5, -2], [-6, -2], [-8, -6], [-22.5, -6], [-25, -4.5], [-30, -3], [-37, 1.5], [-40.5, 3], [-48, 8.5], [-50.5, 9.5], [-54, 12.5], [-57.5, 13], [-58, 15], [-62, 15]]
+            ],
+            "texts": [
+                {
+                    "text": "BRISTOL",
+                    "x": 4.7,
+                    "y": 14.5,
+                    "fontSize": 6,
+                    "fontFamily": "Times New Roman"
+                }
+            ],
+            "valueCircles": [
+                {
+                    "value": 30,
+                    "colour": "White",
+                    "x": 35,
+                    "y": -20,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-5-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 6,
+            "containerOrder": 53,
+            "containerVisualisationId": "1825-board",
+            "row": 30,
+            "visualisationId": "1825-hex-6-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 7,
+            "containerOrder": 54,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "TopLeft",
+                    "endStation": 0
+                },
+                {
+                    "start": "BottomRight",
+                    "endStation": 0
+                },
+                {
+                    "start": "Right",
+                    "endStation": 0
+                },
+                {
+                    "start": "Left",
+                    "endStation": 0
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 0,
+                    "y": 0,
+                    "size": 40,
+                    "value": 10,
+                    "startingBase": "GWR"
+                }
+            ],
+            "name": "SWINDON",
+            "row": 30,
+            "texts": [
+                {
+                    "text": "GWR",
+                    "x": -10,
+                    "y": -4,
+                    "fontSize": 8,
+                    "fontFamily": "Times New Roman"
+                },
+                {
+                    "text": "Swindon",
+                    "x": 0,
+                    "y": -19,
+                    "fontSize": 6,
+                    "fontFamily": "Times New Roman"
+                }
+            ],
+            "valueCircles": [
+                {
+                    "value": 10,
+                    "colour": "White",
+                    "x": -35,
+                    "y": -20,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-7-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 8,
+            "containerOrder": 55,
+            "containerVisualisationId": "1825-board",
+            "row": 30,
+            "towns": [
+                {
+                    "name": "Reading",
+                    "circleX": 10,
+                    "circleY": 26,
+                    "nameX": -12,
+                    "nameY": 15
+                }
+            ],
+            "visualisationId": "1825-hex-8-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 9,
+            "containerOrder": 56,
+            "containerVisualisationId": "1825-board",
+            "reservedFor": "GWR",
+            "row": 30,
+            "visualisationId": "1825-hex-9-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Green",
+            "column": 10,
+            "containerOrder": 57,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "TopLeft",
+                    "endStation": 0
+                },
+                {
+                    "start": "TopRight",
+                    "endStation": 1
+                },
+                {
+                    "start": "Right",
+                    "endStation": 2
+                },
+                {
+                    "start": "BottomRight",
+                    "endStation": 3
+                },
+                {
+                    "start": "BottomLeft",
+                    "endStation": 4
+                },
+                {
+                    "start": "Left",
+                    "endStation": 5
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": -18.84,
+                    "y": -30.47,
+                    "size": 39,
+                    "value": 50
+                },
+                {
+                    "id": 1,
+                    "x": 18.84,
+                    "y": -30.47,
+                    "size": 39,
+                    "value": 50
+                },
+                {
+                    "id": 2,
+                    "x": 38.61,
+                    "y": 0,
+                    "size": 39,
+                    "value": 50,
+                    "startingBase": "GER",
+                    "notched": false
+                },
+                {
+                    "id": 3,
+                    "x": 18.84,
+                    "y": 30.47,
+                    "size": 39,
+                    "value": 50
+                },
+                {
+                    "id": 4,
+                    "x": -18.84,
+                    "y": 30.47,
+                    "size": 39,
+                    "value": 50,
+                    "startingBase": "LSWR"
+                },
+                {
+                    "id": 5,
+                    "x": -38.61,
+                    "y": 0,
+                    "size": 39,
+                    "value": 50
+                }
+            ],
+            "name": "LONDON",
+            "row": 30,
+            "sea": [
+                [[59, 29], [59, 30.5], [63, 30.5], [63, 29]]
+            ],
+            "texts": [
+                {
+                    "text": "LONDON",
+                    "x": -12,
+                    "y": -8,
+                    "fontSize": 6,
+                    "fontFamily": "Times New Roman"
+                },
+                {
+                    "text": "LSWR",
+                    "x": -23.4,
+                    "y": 15.4,
+                    "fontSize": 7.5,
+                    "fontFamily": "Times New Roman"
+                },
+                {
+                    "text": "GER",
+                    "x": 18.5,
+                    "y": -3.7,
+                    "fontSize": 9,
+                    "fontFamily": "Times New Roman"
+                }
+            ],
+            "valueCircles": [
+                {
+                    "value": 50,
+                    "colour": "White",
+                    "x": 0,
+                    "y": 4,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-10-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 11,
+            "containerOrder": 58,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "Left",
+                    "end": "TopRight"
+                },
+                {
+                    "start": "BottomRight",
+                    "end": "BottomLeft"
+                },
+                {
+                    "start": "Left",
+                    "endStation": 0
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 25,
+                    "y": 0,
+                    "size": 40,
+                    "value": 20
+                }
+            ],
+            "name": "SOUTHEND",
+            "outland": [
+                [[-62.5, 0.5], [-63, 14], [-62, 14.5], [-60, 12.5], [-59, 12], [-59, 10.5], [-60, 8.5], [-62, 7], [-62, 0.5]],
+                [[58.5, -31], [58, -18], [59.5, -17.5], [59.5, -16.5], [58, -16], [58, -3], [61, -2.5], [61.5, -3.5], [63, -4.5], [63, -34.5], [62.5, -34.5], [60.5, -33.5], [60, -31.5]]
+            ],
+            "river": true,
+            "row": 30,
+            "sea": [
+                [[-55.5, 29], [-56, 30], [-54.5, 31], [-49.5, 31], [-48.5, 29.5], [-47.5, 29], [-47.5, 28], [-48.5, 28], [-49, 29]],
+                [[-45.5, 25], [-45.5, 26.5], [-43, 26.5], [-36.5, 33], [-34.5, 33.5], [-24, 33], [-23, 33.5], [-22.5, 34], [-22.5, 39.5], [-21, 40], [-13, 34.5], [-13, 28], [-14, 27.5], [-11, 23.5], [-9, 22.5], [-7.5, 22.5], [-4.5, 21], [18, 20.5], [19.5, 20], [20, 20.5], [34, 21], [39, 22.5], [42.5, 25], [43.5, 27.5], [43, 30.5], [41, 33], [38.5, 34], [30.5, 34], [29.5, 34.5], [27, 37.5], [27, 41.5], [25, 42], [24.5, 43], [20, 39], [19, 39], [18.5, 44], [17.5, 44.5], [12.5, 49.5], [8.5, 50.5], [7.5, 51], [7.5, 52], [9.5, 53], [14, 53], [16.5, 53.5], [18, 54.5], [19, 54.5], [22.5, 52.5], [22.5, 54], [23.5, 55], [27.5, 55], [29, 53], [30.5, 49.5], [29.5, 48.5], [29.5, 45], [27.5, 45], [25, 43.5], [32, 43.5], [32.5, 42], [32.5, 39], [34.5, 37.5], [44.5, 37.5], [44.5, 38.5], [46, 39], [48, 36.5], [47.5, 35], [48, 31], [49.5, 31], [50, 30], [54, 30], [56, 31], [58, 31], [60, 33.5], [62.5, 35], [63, 34.5], [63, -4], [61.5, -3.5], [60.5, -2], [59, -2.5], [57.5, 0], [51, -0.5], [49, -1], [48, -2], [45.5, -2], [45, -1], [46, 1], [44.5, 3.5], [38.5, 3.5], [38.5, 10], [36.5, 12], [32, 10], [32, 1.5], [31, 1], [31, -3], [29, -3.5], [28, -4.5], [26.5, -4.5], [26, -2], [22.5, -0.5], [22.5, 2.5], [21.5, 3], [21.5, 9.5], [16.5, 11], [16, 12.5], [14, 14], [13.5, 13.5], [9, 14], [4, 13], [2, 14.5], [-1, 15.5], [-11.5, 17.5], [-14, 20], [-14.5, 24], [-16.5, 27.5], [-21, 30], [-34, 30.5], [-39, 27.5], [-41.5, 24.5], [-45, 24.5]],
+                [[32, 46], [32, 48.5], [35, 48.5], [36, 49.5], [42, 48.5], [45.5, 49.5], [48, 49], [52, 50.5], [54.5, 53], [56, 57], [56, 60], [56.5, 60.5], [56, 65.5], [59, 67], [63, 66.5], [63, 62.5], [60.5, 61], [59, 55.5], [57.5, 52.5], [51.5, 46], [47.5, 45.5], [44.5, 46.5], [37.5, 46.5], [36.5, 45]],
+                [[59, -67], [58.5, -66], [59.5, -65], [63, -65], [63, -68]]
+            ],
+            "valueCircles": [
+                {
+                    "value": 20,
+                    "colour": "White",
+                    "x": -18,
+                    "y": -30,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-11-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Sea",
+            "column": 12,
+            "containerOrder": 59,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-57.5, -32], [-58, -8.5], [-57.5, -8], [-58, -7.5], [-58, -3.5], [-56, -2.5], [-46.5, -7], [-44.5, -7], [-35.5, -9.5], [-35, -13], [-34, -13.5], [-28.5, -14], [-23.5, -16.5], [-18.5, -20], [-14, -25.5], [-11.5, -30.5], [-11, -32.5], [-11.5, -37.5], [-18.5, -38], [-16, -41.5], [-14, -48], [-12.5, -50.5], [-12.5, -53], [-13.5, -55], [-13.5, -56.5], [-14.5, -56.5], [-20.5, -53], [-21, -50.5], [-21.5, -52], [-22.5, -52], [-28.5, -48.5], [-29, -46], [-29.5, -47], [-31.5, -47], [-33.5, -46], [-33.5, -43.5], [-34, -44.5], [-36.5, -44], [-37, -41.5], [-37.5, -43], [-39, -43], [-39, -40.5], [-39.5, -41.5], [-41.5, -41.5], [-42.5, -41], [-42.5, -38.5], [-43, -40], [-44, -40], [-48.5, -37.5], [-52, -35.5], [-52, -33], [-52.5, -34.5], [-53.5, -34.5]],
+                [[-45, 37.5], [-45.5, 38.5], [-43, 40.5], [-40, 40], [-39.5, 41], [-38.5, 41], [-38, 43.5], [-31, 47.5], [-30, 47.5], [-29, 46.5], [-28.5, 49], [-27.5, 49], [-23.5, 51.5], [-22, 51.5], [-21, 50], [-21, 47], [-22, 45.5], [-28.5, 39], [-33, 37], [-36.5, 37], [-40, 36], [-43.5, 36.5]]
+            ],
+            "row": 30,
+            "visualisationId": "1825-hex-12-30"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Sea",
+            "column": 4,
+            "containerOrder": 60,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-16.5, 56], [-17, 57.5], [-15.5, 59.5], [-15.5, 61], [-12, 64.5], [1, 64.5], [4, 62], [4.5, 60], [5.5, 60], [6, 61], [9.5, 60], [12, 58], [14.5, 57], [15, 56], [15.5, 54], [19.5, 54], [24, 51.5], [24.5, 49], [26.5, 49.5], [28.5, 49], [29, 46.5], [30.5, 47], [33.5, 46.5], [36.5, 44], [37.5, 44], [41, 41.5], [45, 40], [47, 38], [50.5, 37], [53, 35], [54, 35], [54.5, 34], [55, 32], [57.5, 31.5], [58, 24], [55.5, 24], [53, 25.5], [50, 25.5], [48.5, 27.5], [43.5, 31], [42.5, 30.5], [42.5, 28.5], [41.5, 28], [39.5, 28], [38, 28.5], [38, 32], [33, 32.5], [32, 30.5], [29, 30], [28, 30.5], [28, 33.5], [24, 33.5], [23.5, 35], [22, 36], [21, 35.5], [21, 34.5], [19.5, 34.5], [19, 36], [18.5, 34.5], [15.5, 34.5], [15, 32.5], [12, 32.5], [11, 33.5], [9, 32.5], [5.5, 33], [4, 32], [0, 32.5], [-1, 31.5], [-5.5, 31.5], [-6, 33.5], [-5, 34.5], [-6, 35.5], [-5.5, 38], [-7, 39.5], [-7, 41.5], [-6, 42], [-6, 44], [-3.5, 48.5], [-6, 53.5], [-15.5, 53.5]],
+                [[-2.5, -46], [-3, -41], [-2.5, -40.5], [-2.5, -36], [-1.5, -35], [1.5, -35.5], [2.5, -34.5], [4, -34.5], [4.5, -37], [6, -37.5], [6.5, -36.5], [8.5, -36.5], [10, -37.5], [12.5, -36.5], [14, -38], [17.5, -38], [17.5, -36.5], [19.5, -36], [20, -37], [21.5, -37], [24, -38.5], [30.5, -38], [33, -39], [34.5, -41], [33.5, -45], [31.5, -45], [31, -47.5], [30, -47.5], [29.5, -46.5], [28, -47], [28, -49], [24, -52.5], [24, -55], [23.5, -55.5], [21.5, -55.5], [20.5, -55], [20, -52.5], [18.5, -52], [18, -53], [16, -53.5], [16, -55.5], [15, -56.5], [12.5, -57], [12, -56], [11, -56], [10.5, -57.5], [8.5, -57.5], [8, -60], [6, -61.5], [4.5, -61.5], [4, -60.5], [3, -60.5], [2.5, -63], [-1.5, -62.5], [-2.5, -62], [-2.5, -59], [-2, -58.5], [-2.5, -58], [-2.5, -51.5], [-2, -50.5], [-2.5, -50]]
+            ],
+            "row": 31,
+            "visualisationId": "1825-hex-4-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 5,
+            "containerOrder": 61,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "TopRight",
+                    "end": "BottomLeft"
+                },
+                {
+                    "start": "Right",
+                    "end": "BottomLeft"
+                },
+                {
+                    "start": "TopRight",
+                    "end": "Right"
+                }
+            ],
+            "outland": [
+                [[-62.5, 25], [-63, 34.5], [-62, 35], [-58.5, 32.5], [-58.5, 30.5], [-60, 30], [-58.5, 29.5], [-58, 27.5], [-60, 27], [-58.5, 26.5], [-58, 24.5]]
+            ],
+            "row": 31,
+            "sea": [
+                [[-62.5, -46], [-63, 24.5], [-61.5, 25], [-61, 23.5], [-58, 23.5], [-57, 24.5], [-52, 24], [-47.5, 26], [-45, 26], [-38, 22], [-35, 22], [-33.5, 23.5], [-33.5, 26.5], [-32, 27], [-31, 25.5], [-29.5, 21.5], [-29.5, 18], [-31, 13.5], [-31.5, -9], [-32, -10], [-34.5, -10.5], [-35, -12], [-32, -12], [-30.5, -13], [-30, -12.5], [-25.5, -13], [-24.5, -15.5], [-24.5, -22], [-25, -23.5], [-26.5, -25], [-26.5, -26.5], [-24.5, -28], [-22.5, -28], [-20.5, -29], [-14.5, -29.5], [-13.5, -28.5], [-11, -28.5], [-9.5, -31.5], [-8.5, -32], [-8.5, -33], [-7, -35], [-7, -36.5], [-5.5, -37.5], [-5, -39], [-3.5, -40.5], [-3.5, -41.5], [7, -51.5], [12.5, -55], [14, -57], [14.5, -56.5], [15.5, -57], [15.5, -58.5], [17, -59.5], [21, -67.5], [23, -68], [24, -70], [-48, -70], [-52.5, -67], [-58.5, -60.5], [-58.5, -59.5], [-60.5, -56], [-61.5, -52], [-61.5, -49]]
+            ],
+            "visualisationId": "1825-hex-5-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 6,
+            "containerOrder": 62,
+            "containerVisualisationId": "1825-board",
+            "row": 31,
+            "towns": [
+                {
+                    "name": "Bath",
+                    "circleX": -2,
+                    "circleY": -34,
+                    "nameX": -18.5,
+                    "nameY": -31.6
+                },
+                {
+                    "name": "Trowbridge",
+                    "circleX": 20,
+                    "circleY": -15,
+                    "nameX": -11,
+                    "nameY": -12
+                }
+            ],
+            "visualisationId": "1825-hex-6-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 7,
+            "containerOrder": 63,
+            "containerVisualisationId": "1825-board",
+            "row": 31,
+            "visualisationId": "1825-hex-7-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 8,
+            "containerOrder": 64,
+            "containerVisualisationId": "1825-board",
+            "row": 31,
+            "visualisationId": "1825-hex-8-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 9,
+            "containerOrder": 65,
+            "containerVisualisationId": "1825-board",
+            "row": 31,
+            "visualisationId": "1825-hex-9-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 10,
+            "containerOrder": 66,
+            "containerVisualisationId": "1825-board",
+            "reservedFor": "LSWR",
+            "row": 31,
+            "towns": [
+                {
+                    "name": "  Kingston\non Thames",
+                    "circleX": -6,
+                    "circleY": -45,
+                    "nameX": -20,
+                    "nameY": -33
+                },
+                {
+                    "name": "Reigate",
+                    "circleX": 10,
+                    "circleY": 10,
+                    "nameX": 11.5,
+                    "nameY": 19.2
+                }
+            ],
+            "visualisationId": "1825-hex-10-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 11,
+            "containerOrder": 67,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-54, -53], [-54.5, -51], [-53.5, -50], [-51.5, -50], [-51, -47.5], [-49.5, -47.5], [-49, -46.5], [-47.5, -47], [-47.5, -55], [-49, -55], [-49.5, -53]],
+                [[-38.5, -70], [-39, -69.5], [-37, -67], [-18.5, -67.5], [-19, -70]],
+                [[-38, -65], [-38, -63.5], [-29, -63.5], [-28.5, -62.5], [-18.5, -63], [-19.5, -66], [-37, -66]]
+            ],
+            "row": 31,
+            "sea": [
+                [[3, -68.5], [3, -66], [9, -66], [11.5, -70], [10, -70], [8.5, -68.5]],
+                [[16.5, -70], [16, -69.5], [22, -63.5], [30.5, -63.5], [31, -64], [35, -63.5], [36.5, -64], [37, -58], [38.5, -58], [46.5, -64], [46.5, -68.5], [45, -70], [42, -70], [40, -68], [38.5, -67.5], [30.5, -67], [30, -66.5], [24.5, -66.5], [21, -68.5], [20, -68.5], [18.5, -70]]
+            ],
+            "visualisationId": "1825-hex-11-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 12,
+            "containerOrder": 68,
+            "containerVisualisationId": "1825-board",
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 26,
+                    "y": 17,
+                    "size": 40,
+                    "startingBase": "SECR"
+                }
+            ],
+            "name": "ASHFORD",
+            "outland": [
+                [[13.5, -60], [13, -59], [14.5, -58.5], [14.5, -56.5], [15.5, -55.5], [16.5, -55.5], [20.5, -53], [21.5, -53], [22, -54.5], [22.5, -54], [23, -51.5], [24.5, -51.5], [25, -52.5], [27, -52], [28.5, -50], [29.5, -50], [30, -47.5], [34, -46], [35, -47.5], [36.5, -48], [36, -51], [30, -57], [28, -57.5], [26.5, -59], [23.5, -60], [22, -59.5], [21, -60]]
+            ],
+            "river": true,
+            "row": 31,
+            "sea": [
+                [[-50.5, -46], [-50.5, -44.5], [-47.5, -43.5], [-42.5, -43.5], [-41.5, -41.5], [-40, -41.5], [-38.5, -43], [-35, -44.5], [-34, -41.5], [-31.5, -41.5], [-30, -42], [-28, -45.5], [-28, -51.5], [-30, -52], [-32, -52], [-32, -46], [-33, -44.5], [-35, -45.5], [-34, -47], [-33.5, -53], [-36, -55], [-40.5, -55], [-41, -52], [-45, -47.5]],
+                [[-30, -59.5], [-30, -53.5], [-26, -53.5], [-25, -58], [-23, -59], [-14, -59], [-13, -57.5], [-12, -57.5], [-9.5, -59.5], [-9.5, -61], [-11, -62], [-10, -62.5], [-10, -65.5], [-8.5, -66.5], [-4.5, -67], [-2.5, -66], [-2, -64], [1, -64.5], [2.5, -63], [6, -61.5], [8.5, -59.5], [10, -59.5], [10, -61.5], [11, -61.5], [13, -60], [23.5, -60], [28, -58.5], [28.5, -57.5], [30, -57], [31, -55.5], [33, -54.5], [33.5, -53], [36, -51], [36.5, -48], [38.5, -46], [39.5, -46], [39.5, -45], [37.5, -45], [37.5, -44], [39.5, -42], [39, -40], [36.5, -37], [30.5, -33.5], [19.5, -33.5], [14, -35], [4.5, -34], [2, -37], [1.5, -40], [-1.5, -45.5], [-7, -51], [-9.5, -51.5], [-13.5, -50.5], [-15.5, -51], [-17, -50.5], [-20, -52.5], [-21.5, -52.5], [-24.5, -51], [-24.5, -49.5], [-23, -48], [-21, -47.5], [-15, -48], [-14.5, -47.5], [-11, -47.5], [-6.5, -46.5], [-3, -42.5], [-1.5, -35.5], [-2, -31.5], [0, -29.5], [7.5, -30], [8, -30.5], [18.5, -30.5], [23, -28], [28, -28], [28.5, -28.5], [33.5, -29], [35.5, -30], [40, -30], [41, -31], [43, -30.5], [46.5, -31.5], [49.5, -31.5], [52.5, -33], [53, -34.5], [57.5, -32], [58.5, -32], [63, -35.5], [63, -70], [-14.5, -70], [-15, -66.5], [-16, -64.5], [-19.5, -63], [-28.5, -62.5]]
+            ],
+            "texts": [
+                {
+                    "text": "ASHFORD",
+                    "x": -0.1,
+                    "y": -5.8,
+                    "fontSize": 5
+                },
+                {
+                    "text": "SECR",
+                    "x": 8,
+                    "y": 7,
+                    "fontSize": 8,
+                    "fontFamily": "Times New Roman"
+                }
+            ],
+            "visualisationId": "1825-hex-12-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 13,
+            "containerOrder": 69,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "Left",
+                    "endStation": 0
+                },
+                {
+                    "start": "BottomLeft",
+                    "endStation": 0
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 10,
+                    "y": 20,
+                    "size": 40,
+                    "value": 20
+                }
+            ],
+            "name": "DOVER",
+            "row": 31,
+            "sea": [
+                [[-62.5, -70], [-63, -35], [-58.5, -32], [-57, -32], [-55, -34], [-49, -36.5], [-46, -39], [-45, -39], [-40.5, -42], [-39.5, -42], [-38, -43.5], [-37.5, -43.5], [-37, -41.5], [-34, -41.5], [-26.5, -43.5], [-12, -45], [-10, -46], [-2.5, -46], [0, -47], [4.5, -47], [20.5, -50.5], [21.5, -51.5], [22, -53], [28.5, -49], [30, -49.5], [34.5, -49], [35, -49.5], [36, -48.5], [35.5, -46], [37.5, -44], [38.5, -44], [38.5, -42], [37.5, -41.5], [36.5, -35], [34.5, -31], [30.5, -28.5], [24, -27.5], [21.5, -26], [19, -23], [19, -17.5], [20, -15], [20, -13], [22.5, -8.5], [23, -6], [25, -2], [28, 10.5], [28, 12.5], [26, 13], [23.5, 17.5], [23.5, 18.5], [26.5, 19], [28, 21.5], [26.5, 25.5], [13, 25.5], [11.5, 26], [11, 27], [29.5, 27.5], [29.5, 28.5], [27.5, 28.5], [28, 30], [27.5, 32], [27, 33], [25, 33], [26, 37], [22.5, 41.5], [22.5, 43], [21.5, 43.5], [21, 45], [20.5, 44], [18, 43.5], [17.5, 45], [15.5, 47], [14.5, 46], [12, 45.5], [11.5, 32], [8.5, 31], [8, 28.5], [5.5, 28.5], [5, 47], [2, 48.5], [1, 47.5], [0, 47.5], [-1, 48.5], [-2, 48.5], [-4, 51], [-9, 51.5], [-9.5, 52], [-14, 52], [-17, 53], [-18, 54.5], [-20, 54], [-21, 57], [-24, 61], [-30.5, 63], [-43.5, 65], [-50.5, 68], [-52, 69.5], [-53, 69.5], [-53.5, 70], [63, 70.5], [63, -70]]
+            ],
+            "texts": [
+                {
+                    "text": "DOVER",
+                    "x": 11,
+                    "y": 34,
+                    "fontSize": 8,
+                    "fontFamily": "Times New Roman",
+                    "fontStyle": "italic",
+                    "colour": "White"
+                }
+            ],
+            "valueCircles": [
+                {
+                    "value": 20,
+                    "colour": "White",
+                    "x": -35,
+                    "y": 20,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-13-31"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 4,
+            "containerOrder": 70,
+            "containerVisualisationId": "1825-board",
+            "row": 32,
+            "visualisationId": "1825-hex-4-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 5,
+            "containerOrder": 71,
+            "containerVisualisationId": "1825-board",
+            "row": 32,
+            "visualisationId": "1825-hex-5-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 6,
+            "containerOrder": 72,
+            "containerVisualisationId": "1825-board",
+            "row": 32,
+            "visualisationId": "1825-hex-6-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 7,
+            "containerOrder": 73,
+            "containerVisualisationId": "1825-board",
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 29,
+                    "y": 20,
+                    "size": 40,
+                    "hollow": true
+                }
+            ],
+            "outland": [
+                [[1, 67], [1, 70.5], [54, 70.5], [55, 68.5], [55, 67.5], [52, 65], [52, 61.5], [45.5, 57.5], [35, 46.5], [32.5, 47], [32.5, 49.5], [31.5, 48.5], [30, 48.5], [29, 49], [29, 51], [26.5, 51], [26, 53], [25, 53.5], [22.5, 53], [16, 57], [13, 58], [7, 62], [4, 63], [2, 64], [2, 66.5]],
+                [[42.5, 43.5], [42, 44.5], [43, 45.5], [50.5, 51], [59.5, 60], [62, 61], [63, 60.5], [63, 36], [62, 35], [61, 34.5], [58, 35.5], [56, 35], [55, 37], [54, 36], [53, 36], [52, 36.5], [52, 38.5], [49.5, 37.5], [48.5, 38.5], [43.5, 40.5], [42.5, 41]]
+            ],
+            "row": 32,
+            "sea": [
+                [[28, 37], [27.5, 38], [30, 39.5], [31, 40.5], [31.5, 42], [34.5, 41.5], [34, 45], [35, 45.5], [35, 47], [45.5, 57.5], [52, 61.5], [52, 65], [55, 67.5], [55, 70.5], [63, 70], [63, 61.5], [59.5, 60], [50.5, 51], [43, 45.5], [41.5, 42.5], [39.5, 43], [39, 41.5], [37.5, 41], [38.5, 40], [38.5, 38.5], [39.5, 38], [40, 33.5], [39, 33.5], [35, 37]]
+            ],
+            "texts": [
+                {
+                    "text": "SOUTHAMPTON",
+                    "x": -7.1,
+                    "y": -6.9,
+                    "fontSize": 5
+                }
+            ],
+            "visualisationId": "1825-hex-7-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Yellow",
+            "column": 8,
+            "containerOrder": 74,
+            "containerVisualisationId": "1825-board",
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": -18.5,
+                    "y": 20,
+                    "size": 40,
+                    "hollow": true
+                },
+                {
+                    "id": 1,
+                    "x": 25.5,
+                    "y": 20,
+                    "size": 40,
+                    "hollow": true
+                }
+            ],
+            "outland": [
+                [[-62.5, 36], [-63, 53.5], [-56.5, 60], [-49, 63], [-39, 70.5], [-19, 70], [-19.5, 65.5], [-20.5, 64.5], [-23, 59], [-27.5, 54.5], [-27, 54], [-25.5, 53], [-25.5, 51.5], [-26.5, 50.5], [-27.5, 50.5], [-34, 46], [-48, 38.5], [-50.5, 39], [-51, 37], [-55, 34.5], [-58, 35.5], [-60.5, 34.5]],
+                [[-12, 69.5], [-12, 70.5], [-0.5, 70.5], [-0.5, 68], [-2, 67.5], [-0.5, 67], [-0.5, 65.5], [-3.5, 63], [-6.5, 62.5], [-8.5, 63.5], [-10, 67.5]]
+            ],
+            "row": 32,
+            "sea": [
+                [[-62.5, 54.5], [-63, 65.5], [-61, 67.5], [-61, 70.5], [-40, 70], [-40.5, 69], [-49, 63], [-56.5, 60]],
+                [[-26.5, 54], [-27, 55], [-24, 57.5], [-19.5, 65.5], [-18.5, 70.5], [-13, 70.5], [-10, 67.5], [-8.5, 63.5], [-7, 62.5], [-7.5, 61], [-22, 53], [-23.5, 53], [-24, 54]],
+                [[4.5, 63], [4.5, 70.5], [30.5, 70.5], [30.5, 68.5], [29.5, 66.5], [29.5, 61.5], [31.5, 59.5], [31.5, 55], [26.5, 55], [25, 53.5], [22.5, 53]],
+                [[36, 69.5], [36, 70.5], [45.5, 70.5], [46, 69.5], [46, 68], [41.5, 67], [40.5, 66], [40.5, 64.5], [39.5, 64.5], [37, 66], [37, 67.5]]
+            ],
+            "texts": [
+                {
+                    "text": "GOSPORT",
+                    "x": -34.9,
+                    "y": -3.7,
+                    "fontSize": 5
+                },
+                {
+                    "text": "PORTSMOUTH",
+                    "x": 2.7,
+                    "y": -5.1,
+                    "fontSize": 5
+                }
+            ],
+            "visualisationId": "1825-hex-8-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 9,
+            "containerOrder": 75,
+            "containerVisualisationId": "1825-board",
+            "row": 32,
+            "sea": [
+                [[15.5, 69.5], [15.5, 70.5], [60.5, 70], [60.5, 69.5], [58.5, 69], [55.5, 67], [53.5, 67], [51, 64.5], [49, 64.5], [49, 68], [47, 69], [45.5, 68], [45.5, 63], [42, 61], [40, 61], [40, 63], [39, 63.5], [39, 66.5], [36.5, 66.5], [29, 68.5]]
+            ],
+            "visualisationId": "1825-hex-9-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 10,
+            "containerOrder": 76,
+            "containerVisualisationId": "1825-board",
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 0,
+                    "y": 31,
+                    "size": 40,
+                    "startingBase": "LBSC"
+                }
+            ],
+            "name": "BRIGHTON",
+            "outland": [
+                [[1, 66.5], [1, 70.5], [12.5, 70.5], [14, 69.5], [15.5, 69.5], [16.5, 70.5], [63, 70.5], [63, 37], [62.5, 36], [60.5, 35.5], [60.5, 33.5], [60, 33], [58, 32.5], [52, 36], [51.5, 38.5], [51, 37], [50, 37], [46.5, 39.5], [35, 45.5], [34.5, 48], [33.5, 48.5], [33, 47.5], [31.5, 47.5], [22.5, 52.5], [21.5, 53], [21.5, 55.5], [20.5, 54.5], [18.5, 55], [15, 54.5], [14.5, 59], [14, 60], [13, 58], [12, 58], [10, 59.5], [10, 62], [9, 61.5], [9, 60.5], [8, 60.5], [5.5, 62.5], [3, 63.5], [2.5, 65.5]]
+            ],
+            "reservedFor": "LBSC",
+            "row": 32,
+            "sea": [
+                [[-60.5, 69.5], [-60.5, 70.5], [-2, 70], [-2, 69.5], [-4, 69.5], [-8.5, 67.5], [-11.5, 67], [-12.5, 66], [-14, 66], [-18.5, 64], [-20.5, 64], [-23.5, 62.5], [-29, 61.5], [-31, 59.5], [-31, 57], [-32, 57], [-32.5, 55.5], [-33.5, 55.5], [-35.5, 57], [-35.5, 63], [-36.5, 64.5], [-38, 63.5], [-39.5, 63.5], [-40, 60.5], [-41.5, 60.5], [-45, 62], [-45, 67.5], [-45.5, 68.5], [-48, 67.5], [-48, 65], [-50.5, 64.5], [-52, 66], [-53.5, 66], [-55.5, 68], [-57, 68]]
+            ],
+            "texts": [
+                {
+                    "text": "BRIGHTON",
+                    "x": -35.4,
+                    "y": 3.2,
+                    "fontSize": 5
+                },
+                {
+                    "text": "LBSC",
+                    "x": -11,
+                    "y": 15,
+                    "fontSize": 8,
+                    "fontFamily": "Times New Roman"
+                }
+            ],
+            "visualisationId": "1825-hex-10-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 11,
+            "containerOrder": 77,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-62.5, 35.5], [-62.5, 70.5], [-37.5, 70.5], [-24.5, 61], [-17, 57], [-17, 55], [-18.5, 54], [-21.5, 54.5], [-22, 52.5], [-23, 51.5], [-24.5, 52], [-27, 51.5], [-27.5, 49], [-30.5, 47.5], [-34, 47.5], [-36, 46.5], [-36.5, 44], [-39.5, 44.5], [-40, 42], [-41, 42], [-46, 38.5], [-49.5, 39], [-50, 37], [-54, 36.5], [-54.5, 34], [-56.5, 32.5], [-58, 32.5]]
+            ],
+            "row": 32,
+            "sea": [
+                [[-36, 69], [-36, 70.5], [63, 70.5], [63, 23], [62, 23], [61.5, 24], [59, 24], [58, 24.5], [58, 27], [57.5, 28], [55, 28.5], [53, 30.5], [40.5, 39], [39.5, 39], [31.5, 43.5], [29, 44], [19, 48.5], [12.5, 49], [-0.5, 53.5], [-8.5, 55], [-11, 56], [-12, 57.5], [-14.5, 56], [-16.5, 56], [-17, 57.5], [-24.5, 61]]
+            ],
+            "towns": [
+                {
+                    "name": "Hastings",
+                    "circleX": 10,
+                    "circleY": 20,
+                    "nameX": -2.6,
+                    "nameY": 15
+                }
+            ],
+            "visualisationId": "1825-hex-11-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 12,
+            "containerOrder": 78,
+            "containerVisualisationId": "1825-board",
+            "row": 32,
+            "sea": [
+                [[-62.5, 30], [-62.5, 70.5], [63, 70.5], [63, -50], [62.5, -50], [60, -48.5], [59.5, -49], [58, -48.5], [56, -49], [54, -46], [49, -45.5], [48.5, -45], [44, -45], [41, -44], [40, -42.5], [38, -43], [37, -40], [34.5, -36.5], [31.5, -35], [27.5, -34], [21, -33.5], [19, -32.5], [11.5, -31], [4, -27], [-2.5, -21.5], [-5, -14], [-6, -7.5], [-7, -6], [-7.5, 2], [-8, 2.5], [-7.5, 12], [-6.5, 14], [-6.5, 16.5], [-5.5, 18.5], [-5.5, 20.5], [-2.5, 25.5], [-2.5, 27.5], [-3, 28.5], [-11, 28.5], [-24.5, 25.5], [-28.5, 24], [-33, 23.5], [-34.5, 22.5], [-39, 22], [-43, 20.5], [-48.5, 20], [-52, 21.5], [-56, 25], [-57.5, 25], [-58, 27], [-59.5, 27.5]]
+            ],
+            "visualisationId": "1825-hex-12-32"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 4,
+            "containerOrder": 79,
+            "containerVisualisationId": "1825-board",
+            "row": 33,
+            "sea": [
+                [[-2, 66.5], [-2, 70.5], [63, 70.5], [63, 17], [58.5, 17], [58, 16.5], [44.5, 16.5], [36.5, 18.5], [28.5, 24], [25, 27.5], [24.5, 29], [19, 34.5], [14.5, 36.5], [9, 37], [5.5, 39], [1.5, 43], [-1.5, 43.5], [-2, 62.5], [-1, 64], [0, 64]]
+            ],
+            "visualisationId": "1825-hex-4-33"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 5,
+            "containerOrder": 80,
+            "containerVisualisationId": "1825-board",
+            "row": 33,
+            "sea": [
+                [[-62.5, 16.5], [-62.5, 70.5], [63, 70], [63, 35], [60.5, 34], [58, 31.5], [58, 29], [56, 29], [54.5, 27.5], [45, 22], [43, 20], [30.5, 12.5], [29.5, 12.5], [24.5, 9.5], [22, 9], [20, 7.5], [17.5, 7], [10.5, 3], [-5.5, 1.5], [-9.5, 2.5], [-15, 6], [-17.5, 6.5], [-25.5, 10], [-27.5, 10], [-30, 11], [-45.5, 11], [-47, 11.5], [-52, 17]]
+            ],
+            "texts": [
+                {
+                    "text": "WEYMOUTH",
+                    "x": 13,
+                    "y": 31.1,
+                    "fontSize": 8,
+                    "fontFamily": "Times New Roman",
+                    "colour": "White",
+                    "fontStyle": "italic"
+                }
+            ],
+            "visualisationId": "1825-hex-5-33"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Buff",
+            "column": 6,
+            "containerOrder": 81,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-25.5, 53], [-26, 55], [-24.5, 57.5], [-24.5, 63], [-25.5, 65.5], [-25, 68.5], [-23.5, 69], [-22.5, 70.5], [-19, 70.5], [-18.5, 69.5], [-19, 68], [-18.5, 66.5], [-15, 64], [-14.5, 57.5], [-17.5, 57], [-18, 55.5], [-20, 55.5], [-20.5, 54], [-23, 54.5], [-24, 53]],
+                [[47, 39.5], [47, 42], [48.5, 41.5], [49, 42.5], [59.5, 47], [62.5, 49.5], [63, 49], [63, 35.5], [62.5, 35], [59, 33], [58, 33], [57.5, 34.5], [56.5, 35], [56, 36], [53, 36.5], [52.5, 38], [51.5, 37], [50.5, 37], [50, 39], [47.5, 39]]
+            ],
+            "row": 33,
+            "sea": [
+                [[-62.5, 27.5], [-63, 70], [-23.5, 70.5], [-23.5, 69], [-24.5, 69], [-25.5, 67], [-24.5, 63], [-24.5, 57.5], [-26, 55], [-26, 53], [-27.5, 52], [-30, 51.5], [-30, 50], [-31, 49.5], [-31, 47.5], [-31.5, 47], [-54.5, 34.5], [-58, 31.5], [-58, 29], [-60, 29], [-61.5, 27.5]],
+                [[-23.5, 49], [-23.5, 51.5], [-14.5, 56.5], [-14.5, 62.5], [-15, 64], [-18.5, 66.5], [-18, 70.5], [63, 70], [63, 50], [59.5, 47], [53, 44.5], [50, 42.5], [47.5, 42.5], [46.5, 41.5], [45.5, 41.5], [45, 40.5], [43.5, 40.5], [41, 42.5], [37, 44], [36.5, 41.5], [32, 39.5], [19.5, 39], [17, 38], [15.5, 38.5], [5.5, 38.5], [3.5, 37.5], [0, 37.5], [-2.5, 36], [-14, 35.5], [-16, 36], [-18.5, 37.5], [-20.5, 42], [-23, 45.5], [-23, 48.5]],
+                [[58, 10], [57.5, 11], [58.5, 13], [59.5, 13], [60, 12], [63, 11], [63, 9.5], [61.5, 10], [58.5, 9.5]]
+            ],
+            "towns": [
+                {
+                    "name": "Weymouth",
+                    "circleX": -28,
+                    "circleY": 26,
+                    "nameX": -25,
+                    "nameY": 17
+                }
+            ],
+            "visualisationId": "1825-hex-6-33"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 7,
+            "containerOrder": 82,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "TopLeft",
+                    "endStation": 0
+                },
+                {
+                    "start": "TopRight",
+                    "endStation": 0
+                },
+                {
+                    "start": "Left",
+                    "endStation": 0
+                }
+            ],
+            "largeStations": [
+                {
+                    "id": 0,
+                    "x": 0,
+                    "y": 0,
+                    "size": 40,
+                    "value": 20
+                }
+            ],
+            "name": "BOURNEMOUTH",
+            "outland": [
+                [[-62.5, 36], [-63, 41.5], [-61, 43], [-61, 44], [-59.5, 45.5], [-57, 45], [-56.5, 47], [-51, 47.5], [-49.5, 46.5], [-48, 46.5], [-45.5, 45], [-45.5, 43.5], [-44, 42], [-44, 40.5], [-47.5, 40.5], [-48.5, 38.5], [-50, 38.5], [-50.5, 36.5], [-54, 36.5], [-54.5, 34.5], [-57, 32.5], [-58, 32.5], [-60, 34], [-60.5, 35.5], [-61, 36.5]],
+                [[59, -30], [58.5, 0], [59.5, 1.5], [59, 6], [60, 7], [62.5, 7], [63, 6], [63, -34], [62, -34], [60.5, -33], [60, -30.5]]
+            ],
+            "row": 33,
+            "sea": [
+                [[-62.5, 42.5], [-62.5, 70.5], [63, 70.5], [63, 24.5], [61.5, 24.5], [58.5, 21.5], [56, 21], [58.5, 21], [59, 20], [62, 19.5], [62.5, 18.5], [63, 17.5], [63, 7], [56.5, 7], [55.5, 6], [41, 2.5], [30, 2], [26.5, 3], [22, 7], [14, 7], [14, 9], [21, 9], [21, 9.5], [15, 10], [15, 15.5], [13, 17.5], [7, 15.5], [7, 6], [1, 2], [0, 2], [-0.5, 19.5], [-3.5, 21], [-6.5, 20], [-7.5, 19], [-7.5, 17.5], [-11.5, 18], [-13, 17], [-17, 13], [-17, 9.5], [-20.5, 9.5], [-22, 12], [-25, 11.5], [-30, 6.5], [-30, 1], [-33, 1], [-34, 2], [-36, 2], [-40, 1], [-41.5, 0], [-43.5, 0], [-45, 1], [-48.5, 0.5], [-50, 1], [-50, 7], [-51, 8.5], [-51.5, 9.5], [-57, 10.5], [-57.5, 11.5], [-49, 11.5], [-42.5, 13.5], [-31.5, 13.5], [-28, 14.5], [-27, 16.5], [-27, 20], [-28, 22.5], [-27.5, 26], [-22, 27.5], [-20.5, 29.5], [-21, 32.5], [-25.5, 38], [-24.5, 45], [-25, 46.5], [-27.5, 47], [-27.5, 49], [-36.5, 44], [-38, 44], [-38.5, 45], [-40.5, 45], [-43, 44], [-43.5, 43], [-44.5, 43], [-45.5, 44.5], [-48.5, 47], [-52.5, 47.5], [-53, 47], [-56.5, 47], [-57, 45], [-59.5, 45.5], [-61, 44], [-61, 43]]
+            ],
+            "valueCircles": [
+                {
+                    "value": 20,
+                    "colour": "White",
+                    "x": 0,
+                    "y": -40,
+                    "size": 22
+                }
+            ],
+            "visualisationId": "1825-hex-7-33"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Sea",
+            "column": 8,
+            "containerOrder": 83,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-57, -30], [-57.5, -9], [-56, -8.5], [-56, -5.5], [-57.5, -5], [-57.5, 0], [-56.5, 1.5], [-57, 5.5], [-55, 7], [-54, 6.5], [-54, 2.5], [-49.5, -5], [-48.5, -8.5], [-47.5, -9], [-35.5, -9], [-24, -11.5], [-18.5, -16.5], [-9.5, -18.5], [-7.5, -21], [-3, -28.5], [-3, -29.5], [-6, -32], [-6, -35.5], [-10.5, -38], [-22, -49.5], [-23.5, -50], [-25, -50], [-25, -48.5], [-25.5, -47.5], [-26.5, -48.5], [-28, -48.5], [-29, -48], [-29, -46.5], [-30.5, -46], [-31, -44.5], [-32.5, -44.5], [-33, -43.5], [-35.5, -44], [-50, -36], [-52, -35], [-52, -32.5], [-53, -33.5], [-55.5, -33], [-56, -30.5]],
+                [[-55.5, 19], [-56, 21.5], [-54.5, 24], [-51.5, 24], [-46.5, 26], [-38, 33], [-28.5, 36.5], [-22.5, 41], [-19.5, 42.5], [-14.5, 46.5], [-12.5, 49], [-11, 49.5], [-6, 54], [-0.5, 60], [4, 63], [10.5, 62.5], [26.5, 55.5], [31, 51], [33, 48], [33, 46.5], [34, 45.5], [36, 40], [42.5, 32.5], [50.5, 27.5], [52, 27.5], [54.5, 26], [57.5, 25], [57.5, 18], [56, 17.5], [56, 16.5], [57.5, 16.5], [57.5, 15], [54.5, 14], [54, 12.5], [50.5, 7.5], [44.5, 2.5], [39.5, 0.5], [34.5, 0.5], [34, 0], [30, 0], [29.5, -0.5], [26, -0.5], [23.5, -1.5], [21.5, -1.5], [13, -5.5], [5.5, -7.5], [2, -7.5], [-0.5, -6.5], [-5, -1.5], [-8.5, 0], [-10, 1], [-10.5, 4], [-19.5, 4], [-21.5, 5], [-23.5, 5], [-32, 7.5], [-42, 8.5], [-45, 11], [-45.5, 13.5], [-46.5, 15.5], [-52, 18], [-52.5, 19]],
+                [[-16, -55.5], [-16.5, -53.5], [-15.5, -52], [-7.5, -46], [1.5, -37], [9, -34], [24.5, -22.5], [31.5, -19], [36, -19], [38.5, -22], [39, -24], [38.5, -31], [34, -39.5], [30.5, -42.5], [31, -43], [32.5, -44], [32.5, -45.5], [31.5, -46.5], [30.5, -46.5], [29, -48], [27, -48.5], [23, -51.5], [14, -56.5], [11, -56], [10.5, -58], [10, -58.5], [3, -62.5], [0, -61.5], [-2, -62], [-3, -60], [-4, -61], [-5, -61], [-6, -60.5], [-6, -58.5], [-9, -59], [-10, -58]],
+                [[43.5, -24.5], [43.5, -20], [46.5, -16], [53, -15.5], [53.5, -16], [57.5, -16.5], [57.5, -22], [56, -22.5], [57.5, -23], [57.5, -31], [57, -32], [54, -32], [53.5, -34], [53, -34.5], [51.5, -34.5], [49.5, -33.5], [47.5, -29]]
+            ],
+            "row": 33,
+            "texts": [
+                {
+                    "text": "SOUTHAMPTON",
+                    "x": -12.8,
+                    "y": -11.4,
+                    "fontSize": 8,
+                    "fontFamily": "Times New Roman",
+                    "colour": "White",
+                    "fontStyle": "italic"
+                }
+            ],
+            "visualisationId": "1825-hex-8-33"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 9,
+            "containerOrder": 84,
+            "containerVisualisationId": "1825-board",
+            "joins": [
+                {
+                    "start": "TopLeft",
+                    "end": "TopRight"
+                }
+            ],
+            "outland": [
+                [[-62.5, -34], [-63, -16], [-62, -15.5], [-60, -16.5], [-60, -22.5], [-58.5, -23], [-58.5, -28.5], [-59.5, -28.5], [-60, -29.5], [-58.5, -30], [-58.5, -31.5], [-61, -31.5], [-61.5, -33.5]],
+                [[-62.5, 12.5], [-63, 26], [-58.5, 26], [-58.5, 15], [-60, 15]]
+            ],
+            "row": 33,
+            "sea": [
+                [[-62.5, -15.5], [-63, 11.5], [-60, 15], [-58.5, 15], [-58, 15.5], [-58.5, 16], [-58.5, 25.5], [-61, 26], [-63, 27], [-62.5, 70.5], [63, 70], [63, -26], [40.5, -22], [39, -21], [37, -21], [25, -18], [20.5, -16], [19, -16], [15, -14], [12, -12], [8, -5.5], [8, -4.5], [5.5, 0], [3.5, 2], [2.5, 2], [0, 1], [-2, 1], [-2.5, -0.5], [-6.5, -4.5], [-13.5, -9], [-23.5, -13], [-26, -15.5], [-26, -17.5], [-25, -18], [-16.5, -22.5], [-12.5, -26.5], [-12, -28.5], [-13.5, -29.5], [-13.5, -30.5], [-16.5, -30], [-17.5, -31], [-17.5, -33.5], [-19.5, -33.5], [-20, -32], [-21, -31], [-21, -29.5], [-22.5, -27], [-23.5, -26.5], [-27, -27], [-28.5, -31], [-28, -42], [-31.5, -42], [-33, -43.5], [-35.5, -44], [-50.5, -35.5], [-52.5, -35], [-54, -34], [-54, -28], [-53.5, -27.5], [-53, -20], [-55, -17.5], [-57.5, -17], [-58.5, -16]]
+            ],
+            "visualisationId": "1825-hex-9-33"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Brown",
+            "column": 10,
+            "containerOrder": 85,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[58.5, -30.5], [58, -28], [59.5, -27.5], [60, -26], [63, -26.5], [63, -34], [60.5, -33], [60.5, -31.5], [60, -30.5]]
+            ],
+            "row": 33,
+            "sea": [
+                [[-62.5, -24], [-62.5, 70.5], [63, 70], [63, -25.5], [62.5, -26], [60, -26], [59.5, -27.5], [54, -27], [49, -29], [47.5, -29], [41.5, -32], [40, -32], [38.5, -33], [36, -33], [34.5, -34], [28.5, -35.5], [27.5, -37], [25.5, -37], [25, -35.5], [24, -34], [21.5, -35], [19, -35], [18.5, -31.5], [18, -30.5], [15, -31], [14.5, -34], [13.5, -34], [12.5, -33], [10.5, -33.5], [6.5, -32.5], [5.5, -32], [5.5, -27.5], [5, -26.5], [3, -27.5], [3, -31.5], [-3.5, -31.5], [-4.5, -31], [-6.5, -32.5], [-8.5, -32.5], [-9, -29], [-11, -28], [-12.5, -29], [-12.5, -34], [-15.5, -36], [-17.5, -36], [-18, -34], [-19, -33.5], [-19, -30.5], [-21.5, -30.5], [-29, -28.5], [-51, -26.5], [-51.5, -26], [-60, -25]]
+            ],
+            "visualisationId": "1825-hex-10-33"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Hex",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "colour": "Sea",
+            "column": 11,
+            "containerOrder": 86,
+            "containerVisualisationId": "1825-board",
+            "outland": [
+                [[-57, -30.5], [-57, -27], [-45.5, -26.5], [-44, -27.5], [-42.5, -27.5], [-37.5, -21.5], [-33.5, -19], [-26.5, -16], [-17, -13.5], [-9.5, -8.5], [-7.5, -6.5], [-6.5, -6.5], [-5, -5], [0, -2.5], [7, -2], [9.5, -5], [10.5, -7], [10.5, -9], [13.5, -16], [14, -19], [16.5, -23.5], [28, -32.5], [32, -34.5], [33.5, -36], [41, -39.5], [41.5, -40.5], [41.5, -42], [35, -45.5], [32, -45], [30.5, -46.5], [29, -46.5], [28.5, -49], [27, -50], [25, -51], [22, -50.5], [21.5, -53], [18.5, -52.5], [18, -55], [17, -55], [15, -56.5], [12, -56], [11.5, -58.5], [10, -58], [7.5, -58.5], [7, -60], [5, -60], [3.5, -61], [3.5, -63], [0, -64.5], [-6, -61], [-6.5, -58.5], [-7, -60], [-8, -60], [-11.5, -57.5], [-19.5, -53.5], [-21, -52.5], [-21, -50.5], [-21.5, -51.5], [-23, -51.5], [-23.5, -49], [-24.5, -48.5], [-25, -49.5], [-27.5, -49], [-34.5, -45], [-36.5, -44], [-36.5, -41.5], [-37.5, -42.5], [-39.5, -42], [-44, -42.5], [-45.5, -39], [-52.5, -35], [-52.5, -32.5], [-53.5, -33.5], [-55, -33.5], [-55.5, -31.5]]
+            ],
+            "row": 33,
+            "visualisationId": "1825-hex-11-33"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825GameStatus",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 87,
+            "containerVisualisationId": "1825-board",
+            "visualisationId": "1825-game-status",
+            "x": 1265,
+            "y": 3180
+        },
+        {
+            "visualisationTypeName": "StaticSvg",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 88,
+            "containerVisualisationId": "1825-board",
+            "elementCssClass": "board-game-1825__piece",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='1500 3143 100 120'><mask id='board-game-1825-trefoil-mask'><g fill='#fff'><circle cx='1548' cy='3158.6' r='11.35'/><circle cx='1538.7' cy='3176.1' r='11.35'/><circle cx='1558.3' cy='3176.1' r='11.35'/></g><g fill='#000'><circle cx='1548' cy='3158.6' r='10.65'/><circle cx='1538.7' cy='3176.1' r='10.65'/><circle cx='1558.3' cy='3176.1' r='10.65'/><polygon points='1548,3158.6 1538.7,3176.1 1558.3,3176.1'/></g><g fill='#fff'><circle cx='1548' cy='3158.6' r='9.75'/><circle cx='1538.7' cy='3176.1' r='9.75'/><circle cx='1558.3' cy='3176.1' r='9.75'/></g><g fill='#000'><circle cx='1548' cy='3158.6' r='9.05'/><circle cx='1538.7' cy='3176.1' r='9.05'/><circle cx='1558.3' cy='3176.1' r='9.05'/><polygon points='1548,3158.6 1538.7,3176.1 1558.3,3176.1'/></g></mask><rect x='1520' y='3143' width='60' height='50' fill='#fff' mask='url(#board-game-1825-trefoil-mask)'/><g fill='none' stroke='#fff' stroke-width='0.7'><rect x='1507.6' y='3198.3' width='82.9' height='40.8' rx='5.8'/><rect x='1510.7' y='3201.3' width='76.7' height='34.8' rx='4'/></g><mask id='board-game-1825-logo-digits-mask'><g font-family=\"'Century Schoolbook', 'New Century Schoolbook', Century, Georgia, serif\" font-weight='bold' font-size='26.5' text-anchor='middle' textLength='57' lengthAdjust='spacingAndGlyphs' stroke-linejoin='round' style='font-variant-numeric: lining-nums'><text x='1548.2' y='3228.4' fill='#fff' stroke='#fff' stroke-width='2.1'>1825</text><text x='1548.2' y='3228.4' fill='#000' stroke='#000' stroke-width='0.7'>1825</text></g></mask><rect x='1507' y='3198' width='84' height='42' fill='#fff' opacity='0.6' mask='url(#board-game-1825-logo-digits-mask)'/><g fill='#fff' font-family=\"'Century Schoolbook', 'New Century Schoolbook', Century, Georgia, serif\" font-size='13.5' style='font-variant-numeric: lining-nums'><text x='1529.3' y='3257.8' textLength='23.8' lengthAdjust='spacingAndGlyphs'>Unit</text><text x='1567.1' y='3257.8' text-anchor='end'>1</text></g></svg>",
+            "visualisationId": "1825-logo"
+        },
+        {
+            "visualisationTypeName": "StaticSvg",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 89,
+            "containerVisualisationId": "1825-board",
+            "elementCssClass": "board-game-1825__piece",
+            "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='1190 3266 275 13'><text x='1195.2' y='3275.3' font-family=\"'Century Gothic', 'URW Gothic', 'Avant Garde', Futura, sans-serif\" font-size='7.8' textLength='262.7' lengthAdjust='spacingAndGlyphs' fill='#fff'>&#169; COPYRIGHT, 1995, F.G.Tresham and Hartland Trefoil Ltd.</text></svg>",
+            "visualisationId": "1825-copyright"
         }
     ]
 }
