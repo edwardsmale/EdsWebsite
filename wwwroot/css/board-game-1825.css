@@ -209,9 +209,11 @@
     height: calc(84px * 129.33 / 115.92);
 }
 
-/* A tile on the board goes over the hexes, as one laid on it does, and over London. */
+/* A tile on the board goes over the hexes, as one laid on it does, and over London, with a subtle
+   shadow all round its edges, as a tile laid on the board casts. */
 .board-game-1825-tile--on-board {
     z-index: 2;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6));
 }
 
 /* A tile while it's dragged, which its copy stands in for. */
