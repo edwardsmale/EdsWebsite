@@ -118,7 +118,7 @@ public partial class WebReportController(ReportFiles reportFiles) : Controller
             return SaveError(StatusCodes.Status400BadRequest, "The report settings must be a JSON object.");
         }
 
-        var contents = Stamp(settings, this.ReadLastUpdatedBy(settingsPath)).ToJsonString(SettingsFileOptions);
+        var contents = SettingsJsonFormatter.Format(Stamp(settings, this.ReadLastUpdatedBy(settingsPath)), SettingsFileOptions);
 
         // Written to a temporary file first, so a failed write can't leave the settings half-saved.
         var temporaryPath = settingsPath + ".saving";
