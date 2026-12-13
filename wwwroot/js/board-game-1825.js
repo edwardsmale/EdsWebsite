@@ -8,6 +8,10 @@
  *   (containerVisualisationId), so that hexes can later be dragged onto the board and rotated.
  * - BoardGame1825GameStatus, the game status diagram printed in the sea, also contained by the
  *   board.  The board's other printing, such as its logo, is StaticSvg (see js/static-svg.js).
+ * - BoardGame1825TileTray, a popup window with a tab for each colour of tile (Yellow, Green and
+ *   Russet), holding the tiles that aren't on the board.
+ * - BoardGame1825Tile, one tile, of a type in TILE_TYPES, which is dragged from the tray onto a
+ *   hex on the board, and turned by right-clicking it.  It's contained by the tray or the board.
  *
  * Hexes have their points at the top and bottom, and odd rows sit half a hex to the left of even
  * ones.  The hexes' contents are positioned as in the 1825_01 app's XML layouts, in its pixels,
@@ -126,6 +130,69 @@
     };
 
     /**
+     * Gets the circle that track from one side of the hex to another curves round (see
+     * getSideToSidePath), as its centre and its radius across a regular hex (its width is widened
+     * by WIDTH_SCALE), or null for straight track, between opposite sides.
+     */
+    const getSideToSideArc = (startSide, endSide) => {
+
+        const turn = (endSide - startSide + 6) % 6;
+
+        if (turn === 3) return null;
+
+        // Measured the short way round, from the start side.
+        const clockwise = turn <= 2;
+        const between = clockwise ? turn : 6 - turn;
+        const first = clockwise ? startSide : endSide;
+
+        if (between === 1) return { centre: VERTICES[(first + 1) % 6], radius: SIDE_LENGTH / 2 };
+
+        const corner1 = VERTICES[(first + 1) % 6];
+        const corner2 = VERTICES[(first + 2) % 6];
+
+        return { centre: { x: corner1.x + corner2.x, y: corner1.y + corner2.y }, radius: 1.5 * SIDE_LENGTH };
+    };
+
+    /**
+     * Gets the point the given fraction of the way along track from one side of the hex to
+     * another, and the direction square to the track there, as a unit vector.
+     */
+    const getSideToSidePoint = (startSide, endSide, fraction) => {
+
+        const start = SIDE_MIDDLES[startSide];
+        const end = SIDE_MIDDLES[endSide];
+        const arc = getSideToSideArc(startSide, endSide);
+
+        if (!arc) {
+
+            const length = Math.hypot(end.x - start.x, end.y - start.y);
+
+            return {
+                point: { x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction },
+                across: { x: -(end.y - start.y) / length, y: (end.x - start.x) / length }
+            };
+        }
+
+        // Worked out on the regular hex, where the arc is a circle's, the short way round it.
+        const angleTo = point => Math.atan2(point.y - arc.centre.y, (point.x - arc.centre.x) / WIDTH_SCALE);
+        const startAngle = angleTo(start);
+        let turn = angleTo(end) - startAngle;
+
+        if (turn > Math.PI) turn -= 2 * Math.PI;
+        if (turn < -Math.PI) turn += 2 * Math.PI;
+
+        const angle = startAngle + turn * fraction;
+
+        return {
+            point: {
+                x: arc.centre.x + arc.radius * Math.cos(angle) * WIDTH_SCALE,
+                y: arc.centre.y + arc.radius * Math.sin(angle)
+            },
+            across: { x: Math.cos(angle), y: Math.sin(angle) }
+        };
+    };
+
+    /**
      * Gets the SVG path of track from one side of the hex to another.  Track leaves each side
      * square on, at its middle: straight across to the opposite side, and otherwise as an arc
      * about the point where the lines of the two sides meet - a corner of the hex for a tight
@@ -138,31 +205,11 @@
         const end = SIDE_MIDDLES[endSide];
         const move = "M " + start.x + " " + start.y;
 
-        let turn = (endSide - startSide + 6) % 6;
+        const arc = getSideToSideArc(startSide, endSide);
 
-        if (turn === 3) return move + " L " + end.x + " " + end.y;
+        if (!arc) return move + " L " + end.x + " " + end.y;
 
-        // Measured the short way round, from the start side.
-        const clockwise = turn <= 2;
-        const between = clockwise ? turn : 6 - turn;
-        const first = clockwise ? startSide : endSide;
-
-        let centre;
-        let radius;
-
-        if (between === 1) {
-
-            centre = VERTICES[(first + 1) % 6];
-            radius = SIDE_LENGTH / 2;
-        }
-        else {
-
-            const corner1 = VERTICES[(first + 1) % 6];
-            const corner2 = VERTICES[(first + 2) % 6];
-
-            centre = { x: corner1.x + corner2.x, y: corner1.y + corner2.y };
-            radius = 1.5 * SIDE_LENGTH;
-        }
+        const { centre, radius } = arc;
 
         // Sweeps the way that keeps the arc inside the hex.
         const cross = (start.x - centre.x) * (end.y - centre.y) - (start.y - centre.y) * (end.x - centre.x);
@@ -201,12 +248,12 @@
     };
 
     /**
-     * Gets the SVG paths of the hex's track.
+     * Gets the hex's track, as each join with the SVG path of its track.
      */
     const getTrackPaths = (hex) => {
 
         const stations = hex.largeStations ?? [];
-        const paths = [];
+        const tracks = [];
 
         for (const join of hex.joins ?? []) {
 
@@ -215,7 +262,7 @@
 
             if (startSide >= 0 && endSide >= 0) {
 
-                paths.push(getSideToSidePath(startSide, endSide));
+                tracks.push({ join, path: getSideToSidePath(startSide, endSide) });
                 continue;
             }
 
@@ -228,26 +275,104 @@
 
             const target = hex.hasDoubleStation ? { x: 0, y: 0 } : getStationCentre(station);
 
-            paths.push(getSideToPointPath(sideIndex, target));
+            tracks.push({ join, path: getSideToPointPath(sideIndex, target) });
         }
 
-        return paths;
+        return tracks;
     };
 
-    const drawTrack = (svg, hex, clipId) => {
+    // The space either side of track that bridges over other track, parting it from that track.
+    const BRIDGE_GAP = 6;
 
-        const paths = getTrackPaths(hex);
+    // The brackets either side of a bridge: how long they are along it, how far their ends turn
+    // out from it, and how thick they are.
+    const BRIDGE_BRACKET_LENGTH = 26;
+    const BRIDGE_BRACKET_FLARE = 6;
+    const BRIDGE_BRACKET_WIDTH = 2.5;
 
-        if (paths.length === 0) return;
+    /**
+     * Gets where track from side to side that bridges over other track from side to side crosses
+     * it, as the point on the bridging track and the direction square to it there, or null if they
+     * don't cross.
+     */
+    const getBridgeCrossing = (overJoin, underJoin) => {
 
-        const track = createSvgElement("g", { "clip-path": "url(#" + clipId + ")", fill: "none" });
+        const overStart = getSideIndex(overJoin.start);
+        const overEnd = getSideIndex(overJoin.end);
+        const underStart = getSideIndex(underJoin.start);
+        const underEnd = getSideIndex(underJoin.end);
 
-        // Track on any but a yellow hex is edged in white.
+        if (overStart < 0 || overEnd < 0 || underStart < 0 || underEnd < 0) return null;
+
+        // The nearest of points along each track to each other, closer than the track is wide.
+        const steps = 64;
+        const underPoints = [];
+
+        for (let step = 0; step <= steps; step++) {
+            underPoints.push(getSideToSidePoint(underStart, underEnd, step / steps).point);
+        }
+
+        let nearestFraction = null;
+        let nearestDistance = TRACK_WIDTH / 2;
+
+        for (let step = 0; step <= steps; step++) {
+
+            const { point } = getSideToSidePoint(overStart, overEnd, step / steps);
+
+            for (const underPoint of underPoints) {
+
+                const distance = Math.hypot(point.x - underPoint.x, point.y - underPoint.y);
+
+                if (distance < nearestDistance) {
+
+                    nearestFraction = step / steps;
+                    nearestDistance = distance;
+                }
+            }
+        }
+
+        return nearestFraction === null ? null : getSideToSidePoint(overStart, overEnd, nearestFraction);
+    };
+
+    /**
+     * Draws a bracket either side of track bridging over other track where it crosses it: a line
+     * along the bridge, whose ends turn out from it.
+     */
+    const drawBridgeBrackets = (group, crossing) => {
+
+        const { point, across } = crossing;
+        const along = { x: -across.y, y: across.x };
+        const half = BRIDGE_BRACKET_LENGTH / 2;
+        const offset = TRACK_WIDTH / 2 + BRIDGE_GAP;
+
+        for (const side of [-1, 1]) {
+
+            const at = (alongBy, acrossBy) =>
+                (point.x + along.x * alongBy + across.x * side * acrossBy) + " " +
+                (point.y + along.y * alongBy + across.y * side * acrossBy);
+
+            group.appendChild(createSvgElement("path", {
+                d: "M " + at(-half - BRIDGE_BRACKET_FLARE, offset + BRIDGE_BRACKET_FLARE) +
+                    " L " + at(-half, offset) +
+                    " L " + at(half, offset) +
+                    " L " + at(half + BRIDGE_BRACKET_FLARE, offset + BRIDGE_BRACKET_FLARE),
+                stroke: "#000",
+                "stroke-width": BRIDGE_BRACKET_WIDTH,
+                "stroke-linejoin": "round"
+            }));
+        }
+    };
+
+    /**
+     * Draws the given track: on any but a yellow hex, edged in white.
+     */
+    const drawTrackPaths = (group, hex, tracks) => {
+
         if (hex.colour !== "Yellow") {
 
-            for (const path of paths) {
+            for (const { path } of tracks) {
 
-                track.appendChild(createSvgElement("path", {
+                group.appendChild(createSvgElement("path", {
                     d: path,
                     stroke: "#fff",
                     "stroke-width": TRACK_EDGING_WIDTH
@@ -255,16 +380,85 @@
             }
         }
 
-        for (const path of paths) {
+        for (const { path } of tracks) {
 
-            track.appendChild(createSvgElement("path", {
+            group.appendChild(createSvgElement("path", {
                 d: path,
                 stroke: "#000",
                 "stroke-width": TRACK_WIDTH
             }));
         }
+    };
 
-        svg.appendChild(track);
+    /**
+     * Draws the hex's track.  Track that bridges over the rest (a join with over: true), as on
+     * some tiles, is drawn over it, parted from it by a band of the hex's colour, with brackets
+     * either side of it where it crosses it.
+     */
+    const drawTrack = (svg, hex, clipId) => {
+
+        const tracks = getTrackPaths(hex);
+
+        if (tracks.length === 0) return;
+
+        const group = createSvgElement("g", { "clip-path": "url(#" + clipId + ")", fill: "none" });
+        const under = tracks.filter(track => !track.join.over);
+
+        drawTrackPaths(group, hex, under);
+
+        for (const over of tracks.filter(track => track.join.over)) {
+
+            group.appendChild(createSvgElement("path", {
+                d: over.path,
+                stroke: HEX_COLOURS[hex.colour] ?? HEX_COLOURS.Buff,
+                "stroke-width": TRACK_WIDTH + 2 * BRIDGE_GAP
+            }));
+
+            drawTrackPaths(group, hex, [over]);
+
+            for (const { join } of under) {
+
+                const crossing = getBridgeCrossing(over.join, join);
+
+                if (crossing) drawBridgeBrackets(group, crossing);
+            }
+        }
+
+        svg.appendChild(group);
+    };
+
+    // A town on track, such as a tile's: a bar across the track.
+    const TOWN_BAR_LENGTH = 26;
+    const TOWN_BAR_WIDTH = 8;
+
+    /**
+     * Draws a bar across the track for each town on it: a join from side to side with a town
+     * (town: true) has one at its middle, or at the fraction of the way along it given by townAt,
+     * as two crossing tracks' towns must be kept apart.
+     */
+    const drawTownsOnTrack = (svg, hex) => {
+
+        for (const join of hex.joins ?? []) {
+
+            if (!join.town) continue;
+
+            const startSide = getSideIndex(join.start);
+            const endSide = getSideIndex(join.end);
+
+            if (startSide < 0 || endSide < 0) continue;
+
+            const { point, across } = getSideToSidePoint(startSide, endSide, join.townAt ?? 0.5);
+            const half = TOWN_BAR_LENGTH / 2;
+
+            svg.appendChild(createSvgElement("line", {
+                x1: point.x - across.x * half,
+                y1: point.y - across.y * half,
+                x2: point.x + across.x * half,
+                y2: point.y + across.y * half,
+                stroke: "#000",
+                "stroke-width": TOWN_BAR_WIDTH
+            }));
+        }
     };
 
     const drawLargeStations = (svg, hex) => {
@@ -404,6 +598,29 @@
                 fill: "#000"
             });
         }
+    };
+
+    /**
+     * Draws a tile's code, small, centred on its place and running along its edge (see
+     * getTileCodeLabel).
+     */
+    const drawTileCode = (svg, hex) => {
+
+        if (!hex.codeLabel) return;
+
+        const label = createSvgElement("text", {
+            x: hex.codeLabel.x,
+            y: hex.codeLabel.y,
+            "text-anchor": "middle",
+            "dominant-baseline": "central",
+            "font-family": "Arial, sans-serif",
+            "font-size": TILE_CODE_FONT_SIZE,
+            fill: TILE_CODE_COLOUR,
+            transform: "rotate(" + hex.codeLabel.rotation + " " + hex.codeLabel.x + " " + hex.codeLabel.y + ")"
+        });
+
+        label.textContent = hex.codeLabel.text;
+        svg.appendChild(label);
     };
 
     const drawValueCircles = (svg, hex) => {
@@ -635,21 +852,34 @@
     /**
      * Creates the board: the sea, with an element sized to the board that the hexes are put in.
      */
-    const createBoard = (_tabularData, visualisation) => {
+    /**
+     * Gets the edges of the board, in the board's units.  The board is cut at the outer sides of
+     * the even rows' first and last hexes, so the odd rows' first hexes are cut in half, and at the
+     * top halfway between the first row and the one before it, so slivers of that row, from the
+     * board above, show.  Only the bottom has sea round it.
+     */
+    const getBoardEdges = (visualisation) => {
 
         const first = getHexCentre(visualisation.firstColumn, visualisation.firstRow);
         const last = getHexCentre(visualisation.lastColumn, visualisation.lastRow);
 
-        // The board is cut at the outer sides of the even rows' first and last hexes, so the odd
-        // rows' first hexes are cut in half, and at the top halfway between the first row and the
-        // one before it, so slivers of that row, from the board above, show.  Only the bottom has
-        // sea round it.
-        const left = visualisation.firstColumn * HEX_WIDTH;
-        const right = (visualisation.lastColumn + 1) * HEX_WIDTH;
-        const top = first.y - ROW_SPACING / 2;
-        const bottom = last.y + SIDE_LENGTH + BOARD_MARGIN;
+        return {
+            left: visualisation.firstColumn * HEX_WIDTH,
+            right: (visualisation.lastColumn + 1) * HEX_WIDTH,
+            top: first.y - ROW_SPACING / 2,
+            bottom: last.y + SIDE_LENGTH + BOARD_MARGIN
+        };
+    };
+
+    // The board visualisations, by their boards' elements, for tiles dropped on them.
+    const boardsByElement = new WeakMap();
+
+    const createBoard = (_tabularData, visualisation) => {
+
+        const { left, right, top, bottom } = getBoardEdges(visualisation);
 
         const board = document.createElement("div");
+        boardsByElement.set(board, visualisation);
         board.classList.add("board-game-1825");
         board.style.background = SEA_COLOUR;
 
@@ -710,6 +940,24 @@
         const hex = document.createElement("div");
         hex.classList.add("board-game-1825-hex");
 
+        // A cell of sea goes under the hexes, so the land on it doesn't cover their outlines.
+        visualisation.element.classList.add("board-game-1825__hex");
+        visualisation.element.classList.toggle("board-game-1825__hex--sea", visualisation.colour === "Sea");
+        visualisation.element.classList.toggle("board-game-1825__hex--over-neighbours", getJoinsHiddenByStations(visualisation).length > 0);
+
+        hex.appendChild(createHexDrawing(visualisation));
+
+        return {
+            element: hex
+        };
+    };
+
+    /**
+     * Draws a hex, from a board hex's settings or a tile's (see getTileHex), as an SVG element as
+     * wide and high as the hex, in the board's units, centred on its centre.
+     */
+    const createHexDrawing = (hex) => {
+
         const svg = createSvgElement("svg", {
             viewBox: (-HEX_WIDTH / 2) + " " + (-SIDE_LENGTH) + " " + HEX_WIDTH + " " + (2 * SIDE_LENGTH),
             class: "board-game-1825-hex__drawing"
@@ -721,61 +969,55 @@
         clipPath.appendChild(createSvgElement("polygon", { points: POINTS }));
         svg.appendChild(createSvgElement("defs")).appendChild(clipPath);
 
-        const isSea = visualisation.colour === "Sea";
-
-        // A cell of sea goes under the hexes, so the land on it doesn't cover their outlines.
-        visualisation.element.classList.add("board-game-1825__hex");
-        visualisation.element.classList.toggle("board-game-1825__hex--sea", isSea);
+        const isSea = hex.colour === "Sea";
 
         if (!isSea) {
 
             svg.appendChild(createSvgElement("polygon", {
                 points: POINTS,
-                fill: HEX_COLOURS[visualisation.colour] ?? HEX_COLOURS.Buff
+                fill: HEX_COLOURS[hex.colour] ?? HEX_COLOURS.Buff
             }));
         }
 
-        drawAreas(svg, visualisation.sea, SEA_COLOUR, clipId);
-        drawAreas(svg, visualisation.outland, OUTLAND_COLOUR, clipId);
+        drawAreas(svg, hex.sea, SEA_COLOUR, clipId);
+        drawAreas(svg, hex.outland, OUTLAND_COLOUR, clipId);
 
         if (isSea) {
 
             // Such as the name of a stretch of water.
-            drawTexts(svg, visualisation);
-            hex.appendChild(svg);
+            drawTexts(svg, hex);
 
-            return {
-                element: hex
-            };
+            return svg;
         }
 
-        drawTrack(svg, visualisation, clipId);
-        drawMountain(svg, visualisation);
-        drawReservedFor(svg, visualisation);
-        drawTowns(svg, visualisation);
+        drawTrack(svg, hex, clipId);
+        drawTownsOnTrack(svg, hex);
+        drawMountain(svg, hex);
+        drawReservedFor(svg, hex);
+        drawTowns(svg, hex);
 
-        svg.appendChild(createSvgElement("polygon", {
-            points: POINTS,
-            fill: "none",
-            stroke: "#fff",
-            "stroke-width": 3,
-            "stroke-linejoin": "round"
-        }));
+        // The board's hexes are outlined in white, but a tile isn't (hasOutline: false): it's its
+        // colour, and its track runs, right to its edges.
+        if (hex.hasOutline !== false) {
+
+            svg.appendChild(createSvgElement("polygon", {
+                points: POINTS,
+                fill: "none",
+                stroke: "#fff",
+                "stroke-width": 3,
+                "stroke-linejoin": "round"
+            }));
+        }
 
         // Stations go over the outline, which London's run to the outer edge of, meeting the track
         // from the hexes round it; such a hex goes over those hexes, so their outlines don't cover
         // its stations.
-        drawLargeStations(svg, visualisation);
-        drawValueCircles(svg, visualisation);
-        drawTexts(svg, visualisation);
+        drawLargeStations(svg, hex);
+        drawValueCircles(svg, hex);
+        drawTileCode(svg, hex);
+        drawTexts(svg, hex);
 
-        visualisation.element.classList.toggle("board-game-1825__hex--over-neighbours", getJoinsHiddenByStations(visualisation).length > 0);
-
-        hex.appendChild(svg);
-
-        return {
-            element: hex
-        };
+        return svg;
     };
 
     // The game status diagram's size, in the board's units, and its lettering, as printed in the
@@ -867,6 +1109,571 @@
             element: svg
         };
     };
+
+    // A value circle on a tile.
+    const TILE_VALUE_SIZE = 20;
+
+    // A tile's code, printed small along its bottom-left edge (its bottom edge, held with a flat
+    // edge down, as the tiles are printed), running along it, and how far it is from the tile's
+    // centre, in the board's units.  Along the edge, it's at the angle its type gives (codeAngle), in
+    // degrees clockwise from the hex's right, clear of its track, or else at the edge's middle.
+    const TILE_CODE_FONT_SIZE = 9;
+    const TILE_CODE_COLOUR = "#3d3200";
+    const TILE_CODE_DISTANCE = 52;
+    const TILE_CODE_EDGE_ANGLE = 120;
+
+    /**
+     * Gets the label of a tile's code, turned with the tile by the given rotation, in sixths of a
+     * turn clockwise, as it's printed on it: its place, in the board's units, and its angle, in
+     * degrees clockwise, running along its edge.
+     */
+    const getTileCodeLabel = (tileType, turns) => {
+
+        const angle = ((tileType.codeAngle ?? TILE_CODE_EDGE_ANGLE) + 60 * turns) * Math.PI / 180;
+
+        return {
+            text: tileType.code,
+            x: TILE_CODE_DISTANCE * Math.cos(angle) * WIDTH_SCALE,
+            y: TILE_CODE_DISTANCE * Math.sin(angle),
+            rotation: TILE_CODE_EDGE_ANGLE - 90 + 60 * turns
+        };
+    };
+
+    /**
+     * The tiles, by their code, each with its colour and how many of it there are, and its track
+     * and stations, unrotated, as a board hex has them (see getTrackPaths): its joins, from side to
+     * side or from a side to a large station (a city), any of which may have a town on it (see
+     * drawTownsOnTrack) or bridge over the others (over: true, see drawTrack), and its
+     * largeStations.  Each of its values is drawn in a circle, placed
+     * by its angle, in degrees clockwise from the hex's right, and its distance from the hex's
+     * centre, in the board's units (a hex is 112 across).  Each is as the tile is printed, held with a flat
+     * edge, the one its code is printed along, at the bottom, turned a twelfth of a turn clockwise,
+     * to the board's hexes' shape, with a point at the bottom: so that edge is its bottom-left one.
+     */
+    const TILE_TYPES = [
+        {
+            code: "8",
+            colour: "Yellow",
+            count: 8,
+            codeAngle: 140,
+            joins: [{ start: "BottomLeft", end: "Right" }]
+        },
+        {
+            code: "9",
+            colour: "Yellow",
+            count: 7,
+            codeAngle: 140,
+            joins: [{ start: "TopRight", end: "BottomLeft" }]
+        },
+        {
+            code: "7",
+            colour: "Yellow",
+            count: 2,
+            codeAngle: 140,
+            joins: [{ start: "BottomLeft", end: "BottomRight" }]
+        },
+        {
+            code: "4",
+            colour: "Yellow",
+            count: 3,
+            codeAngle: 140,
+            joins: [{ start: "TopRight", end: "BottomLeft", town: true }],
+            values: [{ value: 10, angle: -26, distance: 44 }]
+        },
+        {
+            code: "3",
+            colour: "Yellow",
+            count: 1,
+            // Inside the curve.
+            codeAngle: 136,
+            joins: [{ start: "Left", end: "BottomLeft", town: true }],
+            values: [{ value: 10, angle: -147, distance: 41 }]
+        },
+        {
+            code: "5",
+            colour: "Yellow",
+            count: 2,
+            codeAngle: 140,
+            joins: [{ start: "BottomLeft", endStation: 0 }, { start: "BottomRight", endStation: 0 }],
+            largeStations: [{ id: 0, x: 0, y: 0 }],
+            values: [{ value: 20, angle: 95, distance: 46 }]
+        },
+        {
+            code: "6",
+            colour: "Yellow",
+            count: 2,
+            codeAngle: 140,
+            joins: [{ start: "BottomLeft", endStation: 0 }, { start: "Right", endStation: 0 }],
+            largeStations: [{ id: 0, x: 0, y: 0 }],
+            values: [{ value: 20, angle: -43, distance: 36 }]
+        },
+        {
+            code: "1",
+            colour: "Yellow",
+            count: 1,
+            codeAngle: 103,
+            // Two gentle curves bowing towards each other, each town towards a different end, so
+            // they're clear of each other.
+            joins: [
+                { start: "TopRight", end: "Left", town: true, townAt: 0.7 },
+                { start: "Right", end: "BottomLeft", town: true, townAt: 0.25 }
+            ],
+            values: [{ value: 10, angle: -28, distance: 48 }, { value: 10, angle: 149, distance: 48 }]
+        },
+        {
+            code: "56",
+            colour: "Yellow",
+            count: 1,
+            codeAngle: 107,
+            // Two gentle curves, one bridging over the other below the centre, each town near the
+            // end it starts from.
+            joins: [
+                { start: "Left", end: "BottomRight", town: true, townAt: 0.2, over: true },
+                { start: "Right", end: "BottomLeft", town: true, townAt: 0.2 }
+            ],
+            values: [{ value: 10, angle: -128, distance: 24 }, { value: 10, angle: -48, distance: 26 }]
+        },
+        {
+            code: "55",
+            colour: "Yellow",
+            count: 1,
+            codeAngle: 103,
+            // Two straights, one bridging over the other at the centre, each town near the end it
+            // starts from, with the values between them.
+            joins: [
+                { start: "TopRight", end: "BottomLeft", town: true, townAt: 0.17 },
+                { start: "BottomRight", end: "TopLeft", town: true, townAt: 0.15, over: true }
+            ],
+            values: [{ value: 10, angle: -20, distance: 45 }, { value: 10, angle: 20, distance: 45 }]
+        },
+        {
+            code: "2",
+            colour: "Yellow",
+            count: 1,
+            // A straight, its town near the end it starts from, and a tight curve beside it.
+            joins: [
+                { start: "TopRight", end: "BottomLeft", town: true, townAt: 0.27 },
+                { start: "Right", end: "BottomRight", town: true }
+            ],
+            values: [{ value: 10, angle: -110, distance: 41 }, { value: 10, angle: 88, distance: 43 }],
+            codeAngle: 137
+        }
+    ];
+
+    const getTileType = (code) => TILE_TYPES.find(tileType => tileType.code === String(code));
+
+    /**
+     * Gets the side the given one is turned to by the given rotation, in sixths of a turn
+     * clockwise, or undefined for none.
+     */
+    const rotateSide = (side, rotation) => side
+        ? SIDES[(getSideIndex(side) + rotation) % 6]
+        : undefined;
+
+    /**
+     * Gets a tile, of the given type, turned by the given rotation, in sixths of a turn clockwise,
+     * as a board hex's settings, to draw it as one (see createHexDrawing).  Its values stay upright.
+     */
+    const getTileHex = (tileType, rotation) => {
+
+        const turns = ((rotation ?? 0) % 6 + 6) % 6;
+
+        return {
+            colour: tileType.colour,
+            hasOutline: false,
+            joins: (tileType.joins ?? []).map(join => Object.assign({}, join, {
+                start: rotateSide(join.start, turns),
+                end: rotateSide(join.end, turns)
+            })),
+            largeStations: (tileType.largeStations ?? []).map(station => Object.assign({}, station, {
+                side: rotateSide(station.side, turns)
+            })),
+            // Value circles are placed in the app's units (see drawValueCircles).
+            valueCircles: (tileType.values ?? []).map(value => {
+
+                const angle = (value.angle + 60 * turns) * Math.PI / 180;
+
+                return {
+                    value: value.value,
+                    colour: "Black",
+                    size: TILE_VALUE_SIZE,
+                    x: value.distance * Math.cos(angle),
+                    y: value.distance * Math.sin(angle) / APP_TO_REGULAR_Y
+                };
+            }),
+            codeLabel: getTileCodeLabel(tileType, turns)
+        };
+    };
+
+    // The tile tray's tabs, one for each colour of tile, holding the tiles of that colour.
+    const TILE_TRAY_TABS = ["Yellow", "Green", "Russet"];
+
+    /**
+     * Creates the tile tray, shown in a popup window (isPopup): a tabbed module with a tab for
+     * each colour of tile, holding the tiles of that colour that aren't on the board, each where
+     * it's been put in the tab.  Each tab is one of the tray's slots for the tiles it contains
+     * (containerSlot, its colour).
+     */
+    const createTileTray = (_tabularData, visualisation) => {
+
+        const tray = document.createElement("div");
+        tray.classList.add("board-game-1825-tile-tray");
+
+        const tabIdPrefix = Ren.TextUtils.cleanForCssClassName(visualisation.visualisationId ?? "board-game-1825-tiles");
+
+        const { element: tabbedModule } = Ren.CreateTabbedModule(null, {
+            tabs: TILE_TRAY_TABS.map(colour => ({
+                tabId: tabIdPrefix + "-" + colour.toLowerCase(),
+                headerHtml: "<h2>" + colour + "</h2>",
+                contentHtml: "",
+                tabContentGuid: Ren.RandomUtils.generateRandomClassName("tab-content")
+            }))
+        });
+
+        tray.appendChild(tabbedModule);
+
+        const contents = tabbedModule.querySelectorAll(":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-content");
+
+        TILE_TRAY_TABS.forEach((colour, index) => {
+
+            contents[index].classList.add("board-game-1825-tile-tray__tiles", "board-game-1825-tile-tray__tiles--" + colour.toLowerCase());
+
+            Ren.VisualisationContainers.registerChildrenElement(visualisation, contents[index], colour);
+        });
+
+        return {
+            element: tray
+        };
+    };
+
+    /**
+     * Gets a value indicating whether the tile is on the board, at a column and row of it, rather
+     * than in the tile tray.
+     */
+    const isTileOnBoard = (visualisation) =>
+        Number.isFinite(visualisation.column) && Number.isFinite(visualisation.row);
+
+    /**
+     * Positions the tile's element: on the board, over the hex at its column and row, as the
+     * board's hexes are positioned, or in its tab of the tile tray, at trayX and trayY, in pixels
+     * from the tab's top left.
+     */
+    const applyTilePosition = (visualisation) => {
+
+        const element = visualisation.element;
+        const onBoard = isTileOnBoard(visualisation);
+
+        element.classList.toggle("board-game-1825__hex", onBoard);
+        element.classList.toggle("board-game-1825__hex--draggable", onBoard);
+        element.classList.toggle("board-game-1825-tile--on-board", onBoard);
+        element.classList.toggle("board-game-1825-tile--in-tray", !onBoard);
+
+        if (onBoard) {
+
+            const centre = getHexCentre(visualisation.column, visualisation.row);
+
+            element.style.setProperty("--hex-x", String(centre.x));
+            element.style.setProperty("--hex-y", String(centre.y));
+            element.style.removeProperty("--tray-x");
+            element.style.removeProperty("--tray-y");
+        }
+        else {
+
+            element.style.setProperty("--tray-x", String(visualisation.trayX ?? 0));
+            element.style.setProperty("--tray-y", String(visualisation.trayY ?? 0));
+            element.style.removeProperty("--hex-x");
+            element.style.removeProperty("--hex-y");
+        }
+    };
+
+    /**
+     * Draws the tile, turned by its rotation, in the given element, or else its own element's
+     * drawing.  A tile of no known type is a plain grey hex.
+     */
+    const drawTile = (visualisation, drawing = visualisation.element.querySelector(".board-game-1825-tile__drawing")) => {
+
+        const tileType = getTileType(visualisation.tileCode);
+
+        if (!drawing) return;
+
+        drawing.replaceChildren(createHexDrawing(tileType
+            ? getTileHex(tileType, visualisation.rotation)
+            : { colour: "Grey" }));
+    };
+
+    /**
+     * Gets the board hex, other than a cell of sea, whose centre is nearest the given point on the
+     * screen, if the point is over it, with the board the hex is on; or null for none.
+     */
+    const getBoardHexAt = (clientX, clientY) => {
+
+        // The board only where it's uppermost, not under the tile tray's window, say.
+        const boardElement = document.elementFromPoint(clientX, clientY)?.closest(".board-game-1825");
+
+        if (!boardElement || !boardsByElement.has(boardElement)) return null;
+
+        const board = boardsByElement.get(boardElement);
+        const hexesRect = boardElement.querySelector(".board-game-1825__hexes").getBoundingClientRect();
+        const edges = getBoardEdges(board);
+
+        // The point, in the board's units.
+        const x = edges.left + (clientX - hexesRect.left) / hexesRect.width * (edges.right - edges.left);
+        const y = edges.top + (clientY - hexesRect.top) / hexesRect.height * (edges.bottom - edges.top);
+
+        let nearest = null;
+        let nearestDistance = Infinity;
+
+        for (const hex of Ren.VisualisationContainers.getChildren(board)) {
+
+            if (hex.visualisationTypeName !== "BoardGame1825Hex" || hex.colour === "Sea") continue;
+
+            const centre = getHexCentre(hex.column, hex.row);
+            const distance = Math.hypot(x - centre.x, y - centre.y);
+
+            if (distance < nearestDistance) {
+
+                nearest = hex;
+                nearestDistance = distance;
+            }
+        }
+
+        // Within the hex: the circle inside it reaches to the middles of its sides.
+        if (!nearest || nearestDistance > HEX_WIDTH / 2) return null;
+
+        return { board, hex: nearest };
+    };
+
+    /**
+     * Gets the tile tray tab under the given point on the screen, with the tray, or null for none.
+     */
+    const getTrayTabAt = (clientX, clientY) => {
+
+        const tiles = document.elementFromPoint(clientX, clientY)?.closest(".board-game-1825-tile-tray__tiles");
+
+        if (!tiles) return null;
+
+        const tray = Ren.VisualisationContainers.getVisualisationById(
+            tiles.getAttribute(Ren.VisualisationContainers.CHILDREN_ATTRIBUTE_NAME)
+        );
+
+        return tray ? { tray, tiles } : null;
+    };
+
+    /**
+     * Puts the tile in the given container, its slot (if it has slots) and its place in it, on
+     * top of the others there, and saves it.
+     */
+    const moveTile = (visualisation, container, slot, place) => {
+
+        for (const key of ["column", "row", "trayX", "trayY", "containerSlot"]) {
+            delete visualisation[key];
+        }
+
+        Object.assign(visualisation, place);
+
+        if (slot) visualisation.containerSlot = slot;
+
+        visualisation.containerVisualisationId = container.visualisationId;
+
+        const orders = Ren.VisualisationContainers.getChildren(container)
+            .filter(child => child !== visualisation && Number.isFinite(child.containerOrder))
+            .map(child => child.containerOrder);
+
+        visualisation.containerOrder = Math.max(0, ...orders) + 1;
+
+        Ren.VisualisationContainers.placeChild(visualisation);
+        applyTilePosition(visualisation);
+
+        Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
+    };
+
+    /**
+     * Drops the tile, dragged to where its top left corner is at the given point on the screen:
+     * on the board, onto the hex under its centre, or into the tile tray, at that point in its tab
+     * of its colour.  Dropped anywhere else, it stays where it was.
+     */
+    const dropTile = (visualisation, left, top, width, height) => {
+
+        const centreX = left + width / 2;
+        const centreY = top + height / 2;
+
+        const boardHex = getBoardHexAt(centreX, centreY);
+
+        if (boardHex) {
+
+            moveTile(visualisation, boardHex.board, null, { column: boardHex.hex.column, row: boardHex.hex.row });
+            return;
+        }
+
+        const trayTab = getTrayTabAt(centreX, centreY);
+
+        if (trayTab) {
+
+            const tilesRect = trayTab.tiles.getBoundingClientRect();
+            const colour = getTileType(visualisation.tileCode)?.colour ?? "Yellow";
+
+            moveTile(visualisation, trayTab.tray, colour, {
+                trayX: Math.round(left - tilesRect.left + trayTab.tiles.scrollLeft),
+                trayY: Math.round(top - tilesRect.top + trayTab.tiles.scrollTop)
+            });
+        }
+    };
+
+    // How far, in pixels, the pointer must move with a tile pressed for it to be dragged.
+    const TILE_DRAG_THRESHOLD = 4;
+
+    /**
+     * Drags the tile, from a press of the main mouse button (or a touch or pen) on it: once the
+     * pointer has moved a little, a copy of it follows the pointer, over everything, while the
+     * tile itself is hidden, and on release the tile is dropped where the copy is (see dropTile).
+     */
+    const dragTile = (visualisation, downEvent) => {
+
+        if (downEvent.button !== 0) return;
+
+        // Not the board's drag, nor Ren's press-and-hold to move a container's children.
+        downEvent.preventDefault();
+        downEvent.stopPropagation();
+
+        const element = visualisation.element;
+        const startRect = element.getBoundingClientRect();
+
+        let copy = null;
+        let left = startRect.left;
+        let top = startRect.top;
+
+        element.setPointerCapture(downEvent.pointerId);
+
+        const onPointerMove = moveEvent => {
+
+            const dx = moveEvent.clientX - downEvent.clientX;
+            const dy = moveEvent.clientY - downEvent.clientY;
+
+            if (!copy) {
+
+                if (Math.hypot(dx, dy) < TILE_DRAG_THRESHOLD) return;
+
+                copy = document.createElement("div");
+                copy.classList.add("board-game-1825-tile-copy");
+                copy.style.width = startRect.width + "px";
+                copy.style.height = startRect.height + "px";
+                copy.appendChild(element.querySelector(".board-game-1825-tile__drawing").cloneNode(true));
+
+                document.body.appendChild(copy);
+                element.classList.add("board-game-1825-tile--dragged");
+            }
+
+            left = startRect.left + dx;
+            top = startRect.top + dy;
+
+            copy.style.left = left + "px";
+            copy.style.top = top + "px";
+        };
+
+        const onEnd = endEvent => {
+
+            element.removeEventListener("pointermove", onPointerMove);
+            element.removeEventListener("pointerup", onEnd);
+            element.removeEventListener("pointercancel", onEnd);
+
+            if (!copy) return;
+
+            copy.remove();
+            element.classList.remove("board-game-1825-tile--dragged");
+
+            if (endEvent.type === "pointerup") dropTile(visualisation, left, top, startRect.width, startRect.height);
+        };
+
+        element.addEventListener("pointermove", onPointerMove);
+        element.addEventListener("pointerup", onEnd);
+        element.addEventListener("pointercancel", onEnd);
+    };
+
+    /**
+     * Turns the tile a sixth of a turn clockwise, as a right-click does, and saves it.
+     */
+    const rotateTile = (visualisation) => {
+
+        visualisation.rotation = ((visualisation.rotation ?? 0) + 1) % 6;
+
+        Ren.VisualisationSettingsSynchroniser.commitChange(visualisation, () => drawTile(visualisation));
+    };
+
+    // The tiles' elements whose dragging and turning have been set up.
+    const tileElementsSetUp = new WeakSet();
+
+    /**
+     * Creates a tile: a hex of its type (tileCode), turned by its rotation, which is dragged with
+     * the main mouse button, onto the board or within the tile tray, and turned a sixth of a turn
+     * clockwise by a right-click, which shows no menu.  It's contained by the board, positioned
+     * by the column and row of the hex it's on, or by the tile tray, in the slot of its colour,
+     * at trayX and trayY (see applyTilePosition).  Its position and rotation are set on the
+     * visualisation, so Ctrl+S saves them in the report's settings.
+     */
+    const createTile = (_tabularData, visualisation) => {
+
+        const element = visualisation.element;
+
+        element.classList.add("board-game-1825-tile", Ren.ContextMenuRegistry.SUPPRESSED_CLASS_NAME);
+
+        if (!tileElementsSetUp.has(element)) {
+
+            tileElementsSetUp.add(element);
+
+            element.addEventListener("pointerdown", downEvent => dragTile(visualisation, downEvent));
+
+            element.addEventListener("contextmenu", event => {
+
+                event.preventDefault();
+                rotateTile(visualisation);
+            });
+        }
+
+        const tile = document.createElement("div");
+        tile.classList.add("board-game-1825-hex", "board-game-1825-tile__drawing");
+
+        applyTilePosition(visualisation);
+        drawTile(visualisation, tile);
+
+        return {
+            element: tile
+        };
+    };
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825TileTray",
+            tagName: "ren-board-game-1825-tile-tray",
+            renderImmediately: true,
+            availableOptions: {},
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createTileTray
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825Tile",
+            tagName: "ren-board-game-1825-tile",
+            renderImmediately: true,
+            availableOptions: {
+                tileCode: "String",
+                rotation: "Number",
+                column: "Number",
+                row: "Number",
+                trayX: "Number",
+                trayY: "Number"
+            },
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createTile
+        },
+        { selfClosing: true });
 
     Ren.Extensions.registerVisualisationType(
         {

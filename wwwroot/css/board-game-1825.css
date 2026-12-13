@@ -154,3 +154,80 @@
     height: 100%;
     overflow: visible;
 }
+
+/* The tile tray (see createTileTray in js/board-game-1825.js): a tabbed module filling its popup
+   window, with a tab for each colour of tile, whose tiles are placed in it where they were put,
+   scrolling if they're put beyond it. */
+.board-game-1825-tile-tray {
+    display: flex;
+    flex-direction: column;
+    min-width: 26rem;
+    min-height: 24rem;
+}
+
+/* Grown to the tray's height, so its tabs' contents, a percentage of it, have a height: the
+   tray's is stretched by Ren, which a percentage can't be taken of. */
+.board-game-1825-tile-tray > .ren-tabbed-module {
+    flex: 1;
+}
+
+/* Each tab's tiles fill the tray below the tabs' headers, which are 25px high, as Ren's own
+   rule for a tab's content takes them to be.  Ren sizes a tab's content to fit what's in it, by
+   its inline style, which the tray's tabs override, to fill it whatever is in them. */
+.board-game-1825-tile-tray .board-game-1825-tile-tray__tiles {
+    top: 25px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto !important;
+    height: auto !important;
+    overflow: auto;
+    box-sizing: border-box;
+    background: #3a4a3a;
+}
+
+/* A tile (see createTile): moved by dragging it, as the open hand shows, and touches drag it
+   rather than scroll the page. */
+.board-game-1825-tile {
+    cursor: grab;
+    touch-action: none;
+}
+
+/* A tile in the tray, at --tray-x and --tray-y, in pixels from its tab's top left, a little
+   smaller than the board's hexes usually are, and shadowed, so a stack of tiles shows. */
+.board-game-1825-tile--in-tray {
+    position: absolute;
+    left: calc(var(--tray-x) * 1px);
+    top: calc(var(--tray-y) * 1px);
+    width: 84px;
+    filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.9));
+}
+
+/* Ren stretches the height of each visualisation in a popup that fills its space, as the tray
+   does, tiles included, so a tile's height, in its hex's shape, is set more specifically. */
+.board-game-1825-tile-tray__tiles > .board-game-1825-tile.board-game-1825-tile--in-tray {
+    height: calc(84px * 129.33 / 115.92);
+}
+
+/* A tile on the board goes over the hexes, as one laid on it does, and over London. */
+.board-game-1825-tile--on-board {
+    z-index: 2;
+}
+
+/* A tile while it's dragged, which its copy stands in for. */
+.board-game-1825-tile--dragged {
+    visibility: hidden;
+}
+
+/* The copy of a tile that follows the pointer while the tile's dragged, over everything. */
+.board-game-1825-tile-copy {
+    position: fixed;
+    z-index: 100000;
+    pointer-events: none;
+    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.7));
+}
+
+.board-game-1825-tile-copy > .board-game-1825-hex {
+    position: absolute;
+    inset: 0;
+}
