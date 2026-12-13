@@ -1788,8 +1788,8 @@
 
     /**
      * Drops the tile, dragged to where its top left corner is at the given point on the screen:
-     * on the board, onto the hex under its centre, or into the tile tray, at that point in its tab
-     * of its colour.  Dropped anywhere else, it stays where it was.
+     * on the board, onto the hex under its centre, or into the tile tray, at that point in the tab
+     * it's dropped in, whatever its colour.  Dropped anywhere else, it stays where it was.
      */
     const dropTile = (visualisation, left, top, width, height) => {
 
@@ -1809,9 +1809,11 @@
         if (trayTab) {
 
             const tilesRect = trayTab.tiles.getBoundingClientRect();
-            const colour = getTileType(visualisation.tileCode)?.colour ?? "Yellow";
 
-            moveTile(visualisation, trayTab.tray, colour, {
+            // The tab it was dropped in, even if that isn't its colour's.
+            const slot = trayTab.tiles.getAttribute(Ren.VisualisationContainers.SLOT_ATTRIBUTE_NAME);
+
+            moveTile(visualisation, trayTab.tray, slot, {
                 trayX: Math.round(left - tilesRect.left + trayTab.tiles.scrollLeft),
                 trayY: Math.round(top - tilesRect.top + trayTab.tiles.scrollTop)
             });
