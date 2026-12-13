@@ -24,9 +24,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@title</title>
-    <link rel="stylesheet" href="/css/reset.css" asp-append-version="true" />
-    <link rel="stylesheet" href="/lib/ren/ren.min.css" />
-    <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/bundles/site.css" />
     @await RenderSectionAsync("Styles", required: false)
     <script type="importmap"></script>
     <script>
@@ -56,8 +54,7 @@
             @RenderBody()
         </div>
     }
-    <script src="/lib/ren/ren.min.js"></script>
-    <script src="/js/site.js" asp-append-version="true"></script>
+    <script src="/bundles/site.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
