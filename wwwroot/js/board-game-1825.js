@@ -50,7 +50,7 @@
     const HEX_COLOURS = {
         Buff: "#F8EC86",
         Yellow: "#FFEC24",
-        Green: "#95F240",
+        Green: "#9CDC18",
         Russet: "#c37c29",
         Grey: "#8a8a8a",
         Brown: "#1A0505"
@@ -461,7 +461,50 @@
         }
     };
 
+    /**
+     * Draws a double station, as some tiles have (hasDoubleStation): its two circles, joined by a
+     * band as wide as they are, outlined along its sides, the circles' outlines crossing where they
+     * meet.  Gets a value indicating whether the hex has one.
+     */
+    const drawDoubleStation = (svg, hex) => {
+
+        const stations = hex.largeStations ?? [];
+
+        if (!hex.hasDoubleStation || stations.length !== 2) return false;
+
+        const [first, second] = stations.map(getStationCentre);
+        const radius = (stations[0].size ?? 38) / 2 - 1;
+        const length = Math.hypot(second.x - first.x, second.y - first.y);
+        const across = { x: -(second.y - first.y) / length * radius, y: (second.x - first.x) / length * radius };
+        const point = (centre, side) => (centre.x + across.x * side) + " " + (centre.y + across.y * side);
+        const circle = (centre, attributes) => createSvgElement("circle", Object.assign({ cx: centre.x, cy: centre.y, r: radius }, attributes));
+
+        svg.appendChild(createSvgElement("path", {
+            d: "M " + point(first, -1) + " L " + point(second, -1) + " L " + point(second, 1) + " L " + point(first, 1) + " Z",
+            fill: "#fff"
+        }));
+
+        svg.appendChild(circle(first, { fill: "#fff" }));
+        svg.appendChild(circle(second, { fill: "#fff" }));
+
+        for (const side of [-1, 1]) {
+
+            svg.appendChild(createSvgElement("path", {
+                d: "M " + point(first, side) + " L " + point(second, side),
+                stroke: "#000",
+                "stroke-width": 2
+            }));
+        }
+
+        svg.appendChild(circle(first, { fill: "none", stroke: "#000", "stroke-width": 2 }));
+        svg.appendChild(circle(second, { fill: "none", stroke: "#000", "stroke-width": 2 }));
+
+        return true;
+    };
+
     const drawLargeStations = (svg, hex) => {
+
+        if (drawDoubleStation(svg, hex)) return;
 
         for (const station of hex.largeStations ?? []) {
 
@@ -472,6 +515,13 @@
 
                 svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 8, fill: "#fff" }));
                 svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 6, fill: "#000" }));
+            }
+            else if (station.isTown) {
+
+                // A town on a tile: a small white circle in a thick black ring, edged in white.
+                svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 8, fill: "#fff" }));
+                svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 6.7, fill: "#000" }));
+                svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 4.2, fill: "#fff" }));
             }
             else if (station.hollow) {
 
@@ -1110,12 +1160,22 @@
         };
     };
 
-    // A value circle on a tile.
-    const TILE_VALUE_SIZE = 20;
+    // A value circle on a tile, of each colour: black on yellow tiles, and white, a little larger,
+    // on the others, as on the board.
+    const TILE_VALUE_STYLES = {
+        Yellow: { colour: "Black", size: 20 },
+        Green: { colour: "White", size: 22 }
+    };
 
     // A city's station circle on a tile, as across as it is on the tiles: two fifths of the tile's
     // width, larger than the board's.
     const TILE_STATION_SIZE = 48;
+
+    // A city's station circle on a green tile, a little smaller, as two can sit side by side.
+    const GREEN_TILE_STATION_SIZE = 44;
+
+    // The size of a town's circle on a green tile, its white edging included.
+    const GREEN_TILE_TOWN_SIZE = 16;
 
     // A tile's code, printed small along its bottom-left edge (its bottom edge, held with a flat
     // edge down, as the tiles are printed), running along it, and how far it is from the tile's
@@ -1261,6 +1321,227 @@
             ],
             values: [{ value: 10, angle: -110, distance: 41 }, { value: 10, angle: 88, distance: 43 }],
             codeAngle: 137
+        },
+        {
+            code: "12",
+            colour: "Green",
+            count: 2,
+            codeAngle: 139,
+            joins: [
+                { start: "BottomRight", endStation: 0 },
+                { start: "BottomLeft", endStation: 0 },
+                { start: "Left", endStation: 0 }
+            ],
+            largeStations: [{ id: 0, size: GREEN_TILE_STATION_SIZE }],
+            values: [{ value: 30, angle: 35, distance: 47 }]
+        },
+        {
+            code: "13",
+            colour: "Green",
+            count: 1,
+            codeAngle: 132,
+            joins: [
+                { start: "BottomLeft", endStation: 0 },
+                { start: "Right", endStation: 0 },
+                { start: "TopLeft", endStation: 0 }
+            ],
+            largeStations: [{ id: 0, size: GREEN_TILE_STATION_SIZE }],
+            values: [{ value: 30, angle: 90, distance: 47 }]
+        },
+        {
+            code: "14",
+            colour: "Green",
+            count: 2,
+            codeAngle: 132,
+            // A double city, its circles side by side, with track from it to four sides.
+            hasDoubleStation: true,
+            joins: [
+                { start: "TopLeft", endStation: 0 },
+                { start: "TopRight", endStation: 1 },
+                { start: "BottomLeft", endStation: 0 },
+                { start: "BottomRight", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: 180, distance: 22, size: GREEN_TILE_STATION_SIZE },
+                { id: 1, angle: 0, distance: 22, size: GREEN_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 30, angle: 87, distance: 47 }]
+        },
+        {
+            code: "15",
+            colour: "Green",
+            count: 2,
+            codeAngle: 132,
+            // A double city, slanting up from its left, with track from it to four sides.
+            hasDoubleStation: true,
+            joins: [
+                { start: "BottomLeft", endStation: 0 },
+                { start: "Left", endStation: 0 },
+                { start: "TopLeft", endStation: 0 },
+                { start: "TopRight", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: 210, distance: 22, size: GREEN_TILE_STATION_SIZE },
+                { id: 1, angle: 30, distance: 22, size: GREEN_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 30, angle: 145, distance: 47 }]
+        },
+        {
+            code: "16",
+            colour: "Green",
+            count: 1,
+            codeAngle: 132,
+            // Two gentle curves, one bridging over the other below the centre.
+            joins: [
+                { start: "Left", end: "BottomRight", over: true },
+                { start: "Right", end: "BottomLeft" }
+            ]
+        },
+        {
+            code: "19",
+            colour: "Green",
+            count: 1,
+            codeAngle: 132,
+            // A straight, with a gentle curve bridging over it below the centre.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "Left", end: "BottomRight", over: true }
+            ]
+        },
+        {
+            code: "20",
+            colour: "Green",
+            count: 1,
+            codeAngle: 135,
+            // Two straights, one bridging over the other at the centre.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "Right", end: "Left", over: true }
+            ]
+        },
+        {
+            code: "23",
+            colour: "Green",
+            count: 3,
+            codeAngle: 140,
+            // A straight, with a gentle curve branching off it from the same side.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "BottomLeft", end: "Right" }
+            ]
+        },
+        {
+            code: "24",
+            colour: "Green",
+            count: 3,
+            codeAngle: 138,
+            // A straight, with a gentle curve branching off it from the same side the other way to
+            // No. 23's.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "BottomLeft", end: "TopLeft" }
+            ]
+        },
+        {
+            code: "25",
+            colour: "Green",
+            count: 1,
+            codeAngle: 132,
+            // Two gentle curves from the same side, one each way.
+            joins: [
+                { start: "BottomLeft", end: "TopLeft" },
+                { start: "BottomLeft", end: "Right" }
+            ]
+        },
+        {
+            code: "26",
+            colour: "Green",
+            count: 1,
+            codeAngle: 136,
+            // A straight, with a tight curve branching off it from the same side to the right.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "BottomLeft", end: "BottomRight" }
+            ]
+        },
+        {
+            code: "27",
+            colour: "Green",
+            count: 1,
+            codeAngle: 140,
+            // A straight, with a tight curve branching off it from the same side to the left.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "BottomLeft", end: "Left" }
+            ]
+        },
+        {
+            code: "28",
+            colour: "Green",
+            count: 1,
+            codeAngle: 137,
+            // A gentle curve and a tight curve from the same side, both to the right.
+            joins: [
+                { start: "BottomLeft", end: "Right" },
+                { start: "BottomLeft", end: "BottomRight" }
+            ]
+        },
+        {
+            code: "29",
+            colour: "Green",
+            count: 1,
+            codeAngle: 139,
+            // A gentle curve and a tight curve from the same side, both to the left.
+            joins: [
+                { start: "BottomLeft", end: "TopLeft" },
+                { start: "BottomLeft", end: "Left" }
+            ]
+        },
+        {
+            code: "87",
+            colour: "Green",
+            count: 1,
+            codeAngle: 139,
+            // A town at the centre, with track from it to four sides next to each other.
+            joins: [
+                { start: "BottomLeft", endStation: 0 },
+                { start: "Left", endStation: 0 },
+                { start: "TopLeft", endStation: 0 },
+                { start: "TopRight", endStation: 0 }
+            ],
+            largeStations: [{ id: 0, isTown: true, size: GREEN_TILE_TOWN_SIZE }],
+            values: [{ value: 10, angle: 31, distance: 30 }]
+        },
+        {
+            code: "52",
+            colour: "Green",
+            count: 2,
+            codeAngle: 137,
+            // Two cities apart, to the left of the centre, each with a short track to a side.
+            joins: [
+                { start: "BottomLeft", endStation: 0 },
+                { start: "TopLeft", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: 100, distance: 28, size: GREEN_TILE_STATION_SIZE },
+                { id: 1, angle: -100, distance: 28, size: GREEN_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 40, angle: 29, distance: 40 }, { value: 40, angle: -29, distance: 40 }]
+        },
+        {
+            code: "88",
+            colour: "Green",
+            count: 1,
+            codeAngle: 136,
+            // A town at the centre, where two straights cross.
+            joins: [
+                { start: "TopLeft", endStation: 0 },
+                { start: "TopRight", endStation: 0 },
+                { start: "BottomRight", endStation: 0 },
+                { start: "BottomLeft", endStation: 0 }
+            ],
+            largeStations: [{ id: 0, isTown: true, size: GREEN_TILE_TOWN_SIZE }],
+            values: [{ value: 10, angle: -8, distance: 29 }]
         }
     ];
 
@@ -1289,18 +1570,32 @@
                 start: rotateSide(join.start, turns),
                 end: rotateSide(join.end, turns)
             })),
-            largeStations: (tileType.largeStations ?? []).map(station => Object.assign({}, station, {
-                side: rotateSide(station.side, turns)
-            })),
+            hasDoubleStation: tileType.hasDoubleStation,
+            // A station away from the centre is placed by its angle and distance, as a value is, in
+            // the app's units (see getStationCentre).
+            largeStations: (tileType.largeStations ?? []).map(station => {
+
+                if (station.angle === undefined) return Object.assign({ x: 0, y: 0 }, station);
+
+                const angle = (station.angle + 60 * turns) * Math.PI / 180;
+
+                return {
+                    id: station.id,
+                    size: station.size,
+                    x: station.distance * Math.cos(angle) / WIDTH_SCALE,
+                    y: station.distance * Math.sin(angle) / APP_TO_REGULAR_Y
+                };
+            }),
             // Value circles are placed in the app's units (see drawValueCircles).
             valueCircles: (tileType.values ?? []).map(value => {
 
                 const angle = (value.angle + 60 * turns) * Math.PI / 180;
+                const style = TILE_VALUE_STYLES[tileType.colour] ?? TILE_VALUE_STYLES.Green;
 
                 return {
                     value: value.value,
-                    colour: "Black",
-                    size: TILE_VALUE_SIZE,
+                    colour: style.colour,
+                    size: style.size,
                     x: value.distance * Math.cos(angle),
                     y: value.distance * Math.sin(angle) / APP_TO_REGULAR_Y
                 };

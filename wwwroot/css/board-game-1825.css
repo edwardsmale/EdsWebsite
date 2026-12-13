@@ -183,7 +183,7 @@
     height: auto !important;
     overflow: auto;
     box-sizing: border-box;
-    background: #3a4a3a;
+    background: #22271e;
 }
 
 /* A tile (see createTile): moved by dragging it, as the open hand shows, and touches drag it

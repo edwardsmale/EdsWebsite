@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026-12-13 12:46:49",
+    "lastUpdated": "2026-12-13 16:59:36",
     "lastUpdatedBy": "Ed",
     "settingsVersion": "Fox",
     "raiseReport": true,
@@ -2305,14 +2305,18 @@
             "clientSide": true,
             "fillAvailableSpace": true,
             "isPopup": true,
-            "popupHeight": 420,
-            "popupLeft": 900,
+            "popupLeft": 1215,
+            "popupTop": 53,
+            "popupWidth": 529,
+            "popupHeight": 456,
             "popupTitle": "Tiles",
-            "popupTop": 120,
-            "popupWidth": 440,
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1215,
+            "visualisationTop": 53,
+            "visualisationWidth": 529,
+            "visualisationHeight": 440,
             "visualisationId": "1825-tiles"
-        }
-,
+        },
         {
             "visualisationTypeName": "BoardGame1825Tile",
             "reportContext": {
@@ -2530,12 +2534,13 @@
                 "reportName": "1825"
             },
             "clientSide": true,
-            "containerOrder": 15,
+            "containerOrder": 30,
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
+            "rotation": 3,
             "tileCode": "9",
-            "trayX": 149,
-            "trayY": 28,
+            "trayX": 147,
+            "trayY": 30,
             "visualisationId": "1825-tile-9-7"
         },
         {
@@ -2747,6 +2752,381 @@
             "trayX": 252,
             "trayY": 272,
             "visualisationId": "1825-tile-2-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 30,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "12",
+            "trayX": 10,
+            "trayY": 10,
+            "visualisationId": "1825-tile-12-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 31,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "12",
+            "trayX": 13,
+            "trayY": 13,
+            "visualisationId": "1825-tile-12-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 32,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "13",
+            "trayX": 131,
+            "trayY": 10,
+            "visualisationId": "1825-tile-13-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 33,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "14",
+            "trayX": 252,
+            "trayY": 10,
+            "visualisationId": "1825-tile-14-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 34,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "14",
+            "trayX": 255,
+            "trayY": 13,
+            "visualisationId": "1825-tile-14-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 35,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "15",
+            "trayX": 373,
+            "trayY": 10,
+            "visualisationId": "1825-tile-15-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 36,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "15",
+            "trayX": 376,
+            "trayY": 13,
+            "visualisationId": "1825-tile-15-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 37,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "16",
+            "trayX": 10,
+            "trayY": 141,
+            "visualisationId": "1825-tile-16-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 38,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "19",
+            "trayX": 131,
+            "trayY": 141,
+            "visualisationId": "1825-tile-19-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 39,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "20",
+            "trayX": 252,
+            "trayY": 141,
+            "visualisationId": "1825-tile-20-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 40,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "23",
+            "trayX": 373,
+            "trayY": 141,
+            "visualisationId": "1825-tile-23-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 41,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "23",
+            "trayX": 376,
+            "trayY": 144,
+            "visualisationId": "1825-tile-23-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 42,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "23",
+            "trayX": 379,
+            "trayY": 147,
+            "visualisationId": "1825-tile-23-3"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 43,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "24",
+            "trayX": 10,
+            "trayY": 272,
+            "visualisationId": "1825-tile-24-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 44,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "24",
+            "trayX": 13,
+            "trayY": 275,
+            "visualisationId": "1825-tile-24-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 45,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "24",
+            "trayX": 16,
+            "trayY": 278,
+            "visualisationId": "1825-tile-24-3"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 46,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "25",
+            "trayX": 131,
+            "trayY": 272,
+            "visualisationId": "1825-tile-25-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 47,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "26",
+            "trayX": 252,
+            "trayY": 272,
+            "visualisationId": "1825-tile-26-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 48,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "27",
+            "trayX": 373,
+            "trayY": 272,
+            "visualisationId": "1825-tile-27-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 49,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "28",
+            "trayX": 10,
+            "trayY": 403,
+            "visualisationId": "1825-tile-28-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 50,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "29",
+            "trayX": 131,
+            "trayY": 403,
+            "visualisationId": "1825-tile-29-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 51,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "87",
+            "trayX": 252,
+            "trayY": 403,
+            "visualisationId": "1825-tile-87-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 52,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "52",
+            "trayX": 373,
+            "trayY": 403,
+            "visualisationId": "1825-tile-52-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 53,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "52",
+            "trayX": 376,
+            "trayY": 406,
+            "visualisationId": "1825-tile-52-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 54,
+            "containerSlot": "Green",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "88",
+            "trayX": 10,
+            "trayY": 534,
+            "visualisationId": "1825-tile-88-1"
         }
     ]
 }
