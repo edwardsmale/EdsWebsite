@@ -1113,6 +1113,10 @@
     // A value circle on a tile.
     const TILE_VALUE_SIZE = 20;
 
+    // A city's station circle on a tile, as across as it is on the tiles: two fifths of the tile's
+    // width, larger than the board's.
+    const TILE_STATION_SIZE = 48;
+
     // A tile's code, printed small along its bottom-left edge (its bottom edge, held with a flat
     // edge down, as the tiles are printed), running along it, and how far it is from the tile's
     // centre, in the board's units.  Along the edge, it's at the angle its type gives (codeAngle), in
@@ -1195,8 +1199,8 @@
             count: 2,
             codeAngle: 140,
             joins: [{ start: "BottomLeft", endStation: 0 }, { start: "BottomRight", endStation: 0 }],
-            largeStations: [{ id: 0, x: 0, y: 0 }],
-            values: [{ value: 20, angle: 95, distance: 46 }]
+            largeStations: [{ id: 0, x: 0, y: 0, size: TILE_STATION_SIZE }],
+            values: [{ value: 20, angle: 85, distance: 48 }]
         },
         {
             code: "6",
@@ -1204,8 +1208,8 @@
             count: 2,
             codeAngle: 140,
             joins: [{ start: "BottomLeft", endStation: 0 }, { start: "Right", endStation: 0 }],
-            largeStations: [{ id: 0, x: 0, y: 0 }],
-            values: [{ value: 20, angle: -43, distance: 36 }]
+            largeStations: [{ id: 0, x: 0, y: 0, size: TILE_STATION_SIZE }],
+            values: [{ value: 20, angle: -43, distance: 44 }]
         },
         {
             code: "1",
