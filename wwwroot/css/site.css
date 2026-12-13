@@ -16,11 +16,11 @@ body {
   color: #6b7280;
 }
 
-.site-breadcrumb a {
+.site-breadcrumb__link {
   color: #3046b8;
 }
 
-.site-breadcrumb [aria-current="page"] {
+.site-breadcrumb__current {
   color: #374151;
   font-weight: bold;
 }
@@ -36,11 +36,11 @@ body {
   line-height: 1.5;
 }
 
-.site-error p {
+.site-error__text {
   margin-bottom: 0.75rem;
 }
 
-.site-error a {
+.site-error__link {
   color: #3046b8;
 }
 
@@ -51,6 +51,7 @@ body {
 }
 
 .site-error__reference {
+  margin-bottom: 0.75rem;
   font-size: 0.85rem;
   color: #6b7280;
 }

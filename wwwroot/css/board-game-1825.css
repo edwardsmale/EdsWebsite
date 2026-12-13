@@ -1,11 +1,11 @@
 /* The 1825 page sits on dark green, 90% of the window's height, with a small margin of its own
    and none of the site's padding round it, so the board below the page's content takes the height
-   left. */
-body[data-report-name="1825"] {
+   left (the page names its modifier: see Reports/1825.cshtml). */
+.site-body--board-game-1825 {
     background: #242d24;
 }
 
-body[data-report-name="1825"] .site-page {
+.site-page--board-game-1825 {
     display: flex;
     flex-direction: column;
     height: 90vh;
@@ -38,6 +38,10 @@ body[data-report-name="1825"] .site-page {
     box-shadow: 1px 1px 20px 3px black;
 }
 
+.board-game-1825--grabbed {
+    cursor: grabbing;
+}
+
 /* The board's invisible handles (see addHandles in js/board-game-1825.js), over the hexes: strips
    along its top and left edges that move it, and along its right and bottom edges, with a square
    in its bottom-right corner, that resize it.  Later ones go over earlier ones where they meet. */
@@ -61,12 +65,6 @@ body[data-report-name="1825"] .site-page {
     bottom: 0;
     width: 8px;
     cursor: grab;
-}
-
-.board-game-1825.board-game-1825--dragging,
-.board-game-1825__handle--top.board-game-1825--dragging,
-.board-game-1825__handle--left.board-game-1825--dragging {
-    cursor: grabbing;
 }
 
 .board-game-1825__handle--right {
@@ -93,12 +91,18 @@ body[data-report-name="1825"] .site-page {
     cursor: nwse-resize;
 }
 
+/* A handle that moves the board, while it's dragged. */
+.board-game-1825__handle--grabbed {
+    cursor: grabbing;
+}
+
 .board-game-1825__hexes {
     position: relative;
     aspect-ratio: var(--board-width) / var(--board-height);
 }
 
-.board-game-1825__hexes > .ren-visualisation--board-game1825hex {
+/* A hex on the board: the element Ren puts the hex's visualisation in (see createHex). */
+.board-game-1825__hex {
     position: absolute;
     left: calc((var(--hex-x) - var(--hex-width) / 2 - var(--board-left)) / var(--board-width) * 100%);
     top: calc((var(--hex-y) - var(--hex-height) / 2 - var(--board-top)) / var(--board-height) * 100%);
@@ -111,7 +115,7 @@ body[data-report-name="1825"] .site-page {
    box it's drawn in (--viewbox-x, --viewbox-y, --viewbox-width, --viewbox-height), in the
    board's units, over the cells of sea, whose land would otherwise cover it.  It's partly
    transparent, so its white is softened by the sea, as the printing is on the board. */
-.board-game-1825__hexes > .board-game-1825__piece {
+.board-game-1825__piece {
     position: absolute;
     opacity: 0.7;
     left: calc((var(--viewbox-x) - var(--board-left)) / var(--board-width) * 100%);
@@ -129,13 +133,13 @@ body[data-report-name="1825"] .site-page {
 }
 
 /* Cells of sea go under the hexes, whose outlines run over their edges. */
-.board-game-1825__hexes > .ren-visualisation--board-game1825hex.board-game-1825__sea-cell {
+.board-game-1825__hex--sea {
     z-index: 0;
 }
 
 /* Hexes whose stations run over their outlines, such as London, go over their neighbours, whose
    outlines would otherwise cover them. */
-.board-game-1825__hexes > .ren-visualisation--board-game1825hex.board-game-1825__over-neighbours {
+.board-game-1825__hex--over-neighbours {
     z-index: 2;
 }
 

@@ -4,12 +4,12 @@
 }
 
 <nav class="site-breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
+    <a class="site-breadcrumb__link" href="/">Home</a>
 </nav>
 
 <div class="site-error">
     <h1 class="site-error__title">Sorry, something went wrong</h1>
-    <p>This page couldn't be shown just now. Please try again in a moment, or go back to the <a href="/">home page</a>.</p>
+    <p class="site-error__text">This page couldn't be shown just now. Please try again in a moment, or go back to the <a class="site-error__link" href="/">home page</a>.</p>
 
     @if (Model.ShowRequestId)
     {
@@ -22,7 +22,7 @@
         <h2 class="site-error__details-title">Details</h2>
         @if (!string.IsNullOrEmpty(Model.Path))
         {
-            <p><strong>Page:</strong> <code>@Model.Path</code></p>
+            <p class="site-error__text"><strong>Page:</strong> <code>@Model.Path</code></p>
         }
         <pre class="site-error__exception">@Model.ExceptionDetails</pre>
     }

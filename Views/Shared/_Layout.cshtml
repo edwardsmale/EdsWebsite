@@ -17,6 +17,12 @@
     var renConfig = ReportFiles.CanSave(Context)
         ? (object)new { endpoints = new { saveDefaultReportSettings = WebReportController.SaveSettingsUrl } }
         : new { featureFlags = new { saveShortcut = false } };
+
+    // A page styled apart from the others, such as 1825, names a modifier (ViewBag.PageModifier),
+    // given to its body (site-body--{modifier}) and its page (site-page--{modifier}).
+    var pageModifier = ViewBag.PageModifier as string;
+    var bodyModifierClass = pageModifier is null ? null : "site-body--" + pageModifier;
+    var pageModifierClass = pageModifier is null ? null : "site-page--" + pageModifier;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -36,11 +42,11 @@
 </head>
 @* The body is the report context, so that key presses anywhere on the page, such as Ctrl+S, are
    the report's: Ren leaves those outside its report contexts to the browser. *@
-<body class="@(report is null ? null : "js-ren-report-context js-ren-report-context--on-page") @(report?.IsSettingsOnly == true ? "js-ren-settings-based-report" : null)"
+<body class="site-body @bodyModifierClass @(report is null ? null : "js-ren-report-context js-ren-report-context--on-page") @(report?.IsSettingsOnly == true ? "js-ren-settings-based-report" : null)"
       data-report-name="@report?.ReportName">
     @if (report is not null)
     {
-        <div class="ren-web-report-page site-page">
+        <div class="ren-web-report-page site-page @pageModifierClass">
             @RenderBody()
         </div>
         @if (settingsJson is not null)
@@ -50,7 +56,7 @@
     }
     else
     {
-        <div class="site-page">
+        <div class="site-page @pageModifierClass">
             @RenderBody()
         </div>
     }

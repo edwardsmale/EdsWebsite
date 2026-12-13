@@ -526,21 +526,21 @@
     /**
      * Follows a drag begun by a press of the main mouse button (or a touch or pen) on an element:
      * the element captures the pointer, and onMove is called with how far it has moved since, in
-     * pixels, until it's released.  The element has the board-game-1825--dragging class
-     * meanwhile.  Other buttons are ignored.
+     * pixels, until it's released.  It has the grabbedClass meanwhile, if one's given, such as a
+     * modifier showing a closed hand.  Other buttons are ignored.
      */
-    const followDrag = (element, downEvent, onMove) => {
+    const followDrag = (element, downEvent, onMove, grabbedClass) => {
 
         if (downEvent.button !== 0) return;
 
         downEvent.preventDefault();
         element.setPointerCapture(downEvent.pointerId);
-        element.classList.add("board-game-1825--dragging");
+        if (grabbedClass) element.classList.add(grabbedClass);
 
         const onPointerMove = moveEvent => onMove(moveEvent.clientX - downEvent.clientX, moveEvent.clientY - downEvent.clientY);
 
         const onEnd = () => {
-            element.classList.remove("board-game-1825--dragging");
+            if (grabbedClass) element.classList.remove(grabbedClass);
             element.removeEventListener("pointermove", onPointerMove);
             element.removeEventListener("pointerup", onEnd);
             element.removeEventListener("pointercancel", onEnd);
@@ -552,9 +552,10 @@
     };
 
     /**
-     * Moves the board as the pointer moves, from the position it has when the drag begins.
+     * Moves the board as the pointer moves, from the position it has when the drag begins.  The
+     * element dragged, the board or one of its handles, has its grabbed modifier meanwhile.
      */
-    const followBoardMove = (element, downEvent, board, visualisation) => {
+    const followBoardMove = (element, grabbedClass, downEvent, board, visualisation) => {
 
         const left = visualisation.boardLeft ?? 0;
         const top = visualisation.boardTop ?? 0;
@@ -565,22 +566,22 @@
             visualisation.boardTop = Math.round(top + dy);
 
             applyBoardSizeAndPosition(board, visualisation);
-        });
+        }, grabbedClass);
     };
 
     /**
      * Lets the board be moved by dragging it anywhere, on the sea or on a hex, apart from its
-     * resize handles and anything that's draggable itself (board-game-1825__draggable), such as a
-     * hex put on the board from the box, which is moved rather than the board.  The position is set
-     * on the visualisation, so Ctrl+S saves it in the report's settings.
+     * resize handles and any hex that's draggable itself (board-game-1825__hex--draggable), such as
+     * one put on the board from the box, which is moved rather than the board.  The position is
+     * set on the visualisation, so Ctrl+S saves it in the report's settings.
      */
     const makeBoardMovable = (board, visualisation) => {
 
         board.addEventListener("pointerdown", downEvent => {
 
-            if (downEvent.target.closest(".board-game-1825__handle, .board-game-1825__draggable")) return;
+            if (downEvent.target.closest(".board-game-1825__handle, .board-game-1825__hex--draggable")) return;
 
-            followBoardMove(board, downEvent, board, visualisation);
+            followBoardMove(board, "board-game-1825--grabbed", downEvent, board, visualisation);
         });
     };
 
@@ -603,7 +604,7 @@
 
                 if (edge === "top" || edge === "left") {
 
-                    followBoardMove(handle, downEvent, board, visualisation);
+                    followBoardMove(handle, "board-game-1825__handle--grabbed", downEvent, board, visualisation);
                     return;
                 }
 
@@ -723,7 +724,8 @@
         const isSea = visualisation.colour === "Sea";
 
         // A cell of sea goes under the hexes, so the land on it doesn't cover their outlines.
-        visualisation.element.classList.toggle("board-game-1825__sea-cell", isSea);
+        visualisation.element.classList.add("board-game-1825__hex");
+        visualisation.element.classList.toggle("board-game-1825__hex--sea", isSea);
 
         if (!isSea) {
 
@@ -767,7 +769,7 @@
         drawValueCircles(svg, visualisation);
         drawTexts(svg, visualisation);
 
-        visualisation.element.classList.toggle("board-game-1825__over-neighbours", getJoinsHiddenByStations(visualisation).length > 0);
+        visualisation.element.classList.toggle("board-game-1825__hex--over-neighbours", getJoinsHiddenByStations(visualisation).length > 0);
 
         hex.appendChild(svg);
 
