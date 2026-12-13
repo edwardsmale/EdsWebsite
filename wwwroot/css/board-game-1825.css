@@ -219,10 +219,12 @@
     visibility: hidden;
 }
 
-/* The copy of a tile that follows the pointer while the tile's dragged, over everything. */
+/* The copy of a tile that follows the pointer while the tile's dragged, over everything: at the
+   highest z-index there is, as Ren's popup windows, such as the tile tray, are stacked from 5555555
+   upward, and higher still while they're dragged. */
 .board-game-1825-tile-copy {
     position: fixed;
-    z-index: 100000;
+    z-index: 2147483647;
     pointer-events: none;
     filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.7));
 }
