@@ -1990,6 +1990,9 @@
      */
     const createTileTray = (_tabularData, visualisation) => {
 
+        // The tray's popup window's content, which is the tray's visualisation's element.
+        visualisation.element?.classList.add("board-game-1825-tile-tray-popup");
+
         const tray = document.createElement("div");
         tray.classList.add("board-game-1825-tile-tray");
 
@@ -2004,6 +2007,7 @@
             }))
         });
 
+        tabbedModule.classList.add("board-game-1825-tile-tray__tabs");
         tray.appendChild(tabbedModule);
 
         const contents = tabbedModule.querySelectorAll(":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-content");
@@ -2012,6 +2016,7 @@
         TILE_TRAY_TABS.forEach((colour, index) => {
 
             // Each tab's header in its tiles' colour.
+            headers[index]?.classList.add("board-game-1825-tile-tray__tab-header");
             headers[index]?.style.setProperty("--tile-tray-tab-colour", HEX_COLOURS[colour]);
 
             contents[index].classList.add("board-game-1825-tile-tray__tiles", "board-game-1825-tile-tray__tiles--" + colour.toLowerCase());
@@ -2037,7 +2042,7 @@
 
         const target = event.target;
         const isBackground = target === tray ||
-            target.classList.contains("ren-tabbed-module") ||
+            target.classList.contains("board-game-1825-tile-tray__tabs") ||
             target.classList.contains("board-game-1825-tile-tray__tiles");
 
         if (!isBackground) return;
