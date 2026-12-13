@@ -49,7 +49,7 @@
 
     const HEX_COLOURS = {
         Buff: "#F8EC86",
-        Yellow: "#FEEE3B",
+        Yellow: "#FFEC24",
         Green: "#95F240",
         Russet: "#c37c29",
         Grey: "#8a8a8a",
