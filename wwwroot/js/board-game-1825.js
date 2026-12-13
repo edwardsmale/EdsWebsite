@@ -1632,17 +1632,62 @@
         tray.appendChild(tabbedModule);
 
         const contents = tabbedModule.querySelectorAll(":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-content");
+        const headers = tabbedModule.querySelectorAll(":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-header");
 
         TILE_TRAY_TABS.forEach((colour, index) => {
+
+            // Each tab's header in its tiles' colour.
+            headers[index]?.style.setProperty("--tile-tray-tab-colour", HEX_COLOURS[colour]);
 
             contents[index].classList.add("board-game-1825-tile-tray__tiles", "board-game-1825-tile-tray__tiles--" + colour.toLowerCase());
 
             Ren.VisualisationContainers.registerChildrenElement(visualisation, contents[index], colour);
         });
 
+        tray.addEventListener("mousedown", event => dragTrayWindow(tray, event));
+
         return {
             element: tray
         };
+    };
+
+    /**
+     * Moves the tile tray's popup window, from a press of the main mouse button on the tray's
+     * background (not on a tile, a tab's header or a scrollbar), by handing the press to the
+     * window's title bar, so that Ren drags, places and saves it as it does from there.
+     */
+    const dragTrayWindow = (tray, event) => {
+
+        if (event.button !== 0) return;
+
+        const target = event.target;
+        const isBackground = target === tray ||
+            target.classList.contains("ren-tabbed-module") ||
+            target.classList.contains("board-game-1825-tile-tray__tiles");
+
+        if (!isBackground) return;
+
+        // Not on a scrollbar of a tab's tiles, which is outside its client area.
+        if (event.offsetX > target.clientWidth || event.offsetY > target.clientHeight) return;
+
+        const dragHandle = tray.closest(".ren-report-popup-window")
+            ?.querySelector(":scope > .ren-report-popup-window__title-bar .ren-report-popup-window__title-bar-drag-handle");
+
+        if (!dragHandle) return;
+
+        event.preventDefault();
+
+        dragHandle.dispatchEvent(new MouseEvent("mousedown", {
+            bubbles: true,
+            cancelable: true,
+            view: window,
+            button: 0,
+            buttons: 1,
+            clientX: event.clientX,
+            clientY: event.clientY,
+            screenX: event.screenX,
+            screenY: event.screenY
+        }));
     };
 
     /**
@@ -1945,6 +1990,13 @@
             element: tile
         };
     };
+
+    // The page opens in edit mode, once Ren has put its Edit switch in the report's header, which
+    // it does as the page loads, before this, as Ren's handler was added first.
+    Ren.Messages.Events.pageLoaded.handle(() => {
+
+        if (!Ren.ReportEditModeModule.getIsEditMode()) Ren.ReportEditModeModule.toggleEditMode();
+    });
 
     Ren.Extensions.registerVisualisationType(
         {
