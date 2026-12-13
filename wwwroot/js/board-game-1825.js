@@ -248,11 +248,100 @@
     };
 
     /**
+     * Gets the point the given fraction of the way along track from the middle of a side of the
+     * hex to a point in it (see getSideToPointPath), and the direction square to the track there,
+     * as a unit vector.
+     */
+    const getSideToPointPoint = (sideIndex, point, fraction) => {
+
+        const start = SIDE_MIDDLES[sideIndex];
+        const length = Math.hypot(start.x, start.y);
+        const inward = { x: -start.x / length, y: -start.y / length };
+        const across = { x: -inward.y, y: inward.x };
+
+        const toPoint = { x: point.x - start.x, y: point.y - start.y };
+        const offset = toPoint.x * across.x + toPoint.y * across.y;
+
+        if (Math.abs(offset) < 0.5) {
+
+            const distance = Math.hypot(toPoint.x, toPoint.y) || 1;
+
+            return {
+                point: { x: start.x + toPoint.x * fraction, y: start.y + toPoint.y * fraction },
+                across: { x: -toPoint.y / distance, y: toPoint.x / distance }
+            };
+        }
+
+        // The circle's centre, on the line along the side, as far from the point as from the
+        // side's middle, and the short way round it from the one to the other.
+        const radius = (toPoint.x * toPoint.x + toPoint.y * toPoint.y) / (2 * Math.abs(offset));
+        const centre = {
+            x: start.x + across.x * Math.sign(offset) * radius,
+            y: start.y + across.y * Math.sign(offset) * radius
+        };
+
+        const startAngle = Math.atan2(start.y - centre.y, start.x - centre.x);
+        let turn = Math.atan2(point.y - centre.y, point.x - centre.x) - startAngle;
+
+        if (turn > Math.PI) turn -= 2 * Math.PI;
+        if (turn < -Math.PI) turn += 2 * Math.PI;
+
+        const angle = startAngle + turn * fraction;
+
+        return {
+            point: { x: centre.x + radius * Math.cos(angle), y: centre.y + radius * Math.sin(angle) },
+            across: { x: Math.cos(angle), y: Math.sin(angle) }
+        };
+    };
+
+    /**
+     * Gets the point a join's track runs to from its side, when it runs to a station rather than
+     * to another side: the station's centre, or the hex's if it has a double station, or null if
+     * it has no such station.
+     */
+    const getJoinTarget = (hex, join) => {
+
+        const stationId = getSideIndex(join.start) >= 0 ? join.endStation : join.startStation;
+        const station = (hex.largeStations ?? []).find(candidate => candidate.id === stationId);
+
+        if (!station) return null;
+
+        return hex.hasDoubleStation ? { x: 0, y: 0 } : getStationCentre(station);
+    };
+
+    /**
+     * Gets the point the given fraction of the way along a join's track, from its side, and the
+     * direction square to the track there, or null if it has no track.
+     */
+    const getJoinPoint = (hex, join, fraction) => {
+
+        const startSide = getSideIndex(join.start);
+        const endSide = join.end ? getSideIndex(join.end) : -1;
+
+        if (startSide >= 0 && endSide >= 0) return getSideToSidePoint(startSide, endSide, fraction);
+
+        const sideIndex = startSide >= 0 ? startSide : endSide;
+        const target = getJoinTarget(hex, join);
+
+        return sideIndex >= 0 && target ? getSideToPointPoint(sideIndex, target, fraction) : null;
+    };
+
+    /**
+     * Gets the ends of a join's track, as the sides and stations it joins, such as "side:Left" or
+     * "station:0".
+     */
+    const getJoinEnds = (join) => [
+        join.start && "side:" + join.start,
+        join.end && "side:" + join.end,
+        join.startStation !== undefined && "station:" + join.startStation,
+        join.endStation !== undefined && "station:" + join.endStation
+    ].filter(Boolean);
+
+    /**
      * Gets the hex's track, as each join with the SVG path of its track.
      */
     const getTrackPaths = (hex) => {
 
-        const stations = hex.largeStations ?? [];
         const tracks = [];
 
         for (const join of hex.joins ?? []) {
@@ -268,12 +357,9 @@
 
             // From a side to a station, or the hex's centre if it has a double station.
             const sideIndex = startSide >= 0 ? startSide : endSide;
-            const stationId = startSide >= 0 ? join.endStation : join.startStation;
-            const station = stations.find(candidate => candidate.id === stationId);
+            const target = getJoinTarget(hex, join);
 
-            if (sideIndex < 0 || !station) continue;
-
-            const target = hex.hasDoubleStation ? { x: 0, y: 0 } : getStationCentre(station);
+            if (sideIndex < 0 || !target) continue;
 
             tracks.push({ join, path: getSideToPointPath(sideIndex, target) });
         }
@@ -291,25 +377,25 @@
     const BRIDGE_BRACKET_WIDTH = 2.5;
 
     /**
-     * Gets where track from side to side that bridges over other track from side to side crosses
-     * it, as the point on the bridging track and the direction square to it there, or null if they
-     * don't cross.
+     * Gets where track that bridges over other track crosses it, as the point on the bridging
+     * track, the direction square to it there and the fraction of the way along it that is, or
+     * null if they don't cross.  Track that shares an end with the bridging track, such as a side
+     * or a station, runs beside it from there rather than under it, so isn't crossed.
      */
-    const getBridgeCrossing = (overJoin, underJoin) => {
+    const getBridgeCrossing = (hex, overJoin, underJoin) => {
 
-        const overStart = getSideIndex(overJoin.start);
-        const overEnd = getSideIndex(overJoin.end);
-        const underStart = getSideIndex(underJoin.start);
-        const underEnd = getSideIndex(underJoin.end);
+        const overEnds = getJoinEnds(overJoin);
 
-        if (overStart < 0 || overEnd < 0 || underStart < 0 || underEnd < 0) return null;
+        if (getJoinEnds(underJoin).some(end => overEnds.includes(end))) return null;
+
+        if (!getJoinPoint(hex, overJoin, 0) || !getJoinPoint(hex, underJoin, 0)) return null;
 
         // The nearest of points along each track to each other, closer than the track is wide.
         const steps = 64;
         const underPoints = [];
 
         for (let step = 0; step <= steps; step++) {
-            underPoints.push(getSideToSidePoint(underStart, underEnd, step / steps).point);
+            underPoints.push(getJoinPoint(hex, underJoin, step / steps).point);
         }
 
         let nearestFraction = null;
@@ -317,7 +403,7 @@
 
         for (let step = 0; step <= steps; step++) {
 
-            const { point } = getSideToSidePoint(overStart, overEnd, step / steps);
+            const { point } = getJoinPoint(hex, overJoin, step / steps);
 
             for (const underPoint of underPoints) {
 
@@ -331,7 +417,29 @@
             }
         }
 
-        return nearestFraction === null ? null : getSideToSidePoint(overStart, overEnd, nearestFraction);
+        if (nearestFraction === null) return null;
+
+        return Object.assign(getJoinPoint(hex, overJoin, nearestFraction), { fraction: nearestFraction });
+    };
+
+    /**
+     * Gets the length of a join's track, near enough, from points along it.
+     */
+    const getJoinLength = (hex, join) => {
+
+        const steps = 32;
+        let length = 0;
+        let previous = getJoinPoint(hex, join, 0).point;
+
+        for (let step = 1; step <= steps; step++) {
+
+            const { point } = getJoinPoint(hex, join, step / steps);
+
+            length += Math.hypot(point.x - previous.x, point.y - previous.y);
+            previous = point;
+        }
+
+        return length;
     };
 
     /**
@@ -408,20 +516,33 @@
 
         for (const over of tracks.filter(track => track.join.over)) {
 
-            group.appendChild(createSvgElement("path", {
-                d: over.path,
-                stroke: HEX_COLOURS[hex.colour] ?? HEX_COLOURS.Buff,
-                "stroke-width": TRACK_WIDTH + 2 * BRIDGE_GAP
-            }));
+            const crossings = under
+                .map(({ join }) => getBridgeCrossing(hex, over.join, join))
+                .filter(Boolean);
+
+            // The band parting it from the track under it, only where it crosses it, so that track
+            // beside it, from a side or station they share, isn't parted from it.
+            const length = getJoinLength(hex, over.join) || 1;
+            const reach = (BRIDGE_BRACKET_LENGTH / 2 + BRIDGE_BRACKET_FLARE + TRACK_WIDTH) / length;
+
+            for (const crossing of crossings) {
+
+                const from = Math.max(0, crossing.fraction - reach);
+                const to = Math.min(1, crossing.fraction + reach);
+
+                group.appendChild(createSvgElement("path", {
+                    d: over.path,
+                    pathLength: 1,
+                    stroke: HEX_COLOURS[hex.colour] ?? HEX_COLOURS.Buff,
+                    "stroke-width": TRACK_WIDTH + 2 * BRIDGE_GAP,
+                    "stroke-dasharray": (to - from) + " 2",
+                    "stroke-dashoffset": -from
+                }));
+            }
 
             drawTrackPaths(group, hex, [over]);
 
-            for (const { join } of under) {
-
-                const crossing = getBridgeCrossing(over.join, join);
-
-                if (crossing) drawBridgeBrackets(group, crossing);
-            }
+            for (const crossing of crossings) drawBridgeBrackets(group, crossing);
         }
 
         svg.appendChild(group);
@@ -671,6 +792,31 @@
 
         label.textContent = hex.codeLabel.text;
         svg.appendChild(label);
+    };
+
+    /**
+     * Draws a tile's labels, such as London's name, each centred on its place and turned by its
+     * rotation, in degrees clockwise (see getTileHex).
+     */
+    const drawTileLabels = (svg, hex) => {
+
+        for (const label of hex.tileLabels ?? []) {
+
+            const element = createSvgElement("text", {
+                x: label.x,
+                y: label.y,
+                "text-anchor": "middle",
+                "dominant-baseline": "central",
+                "font-family": label.serif ? "Georgia, 'Times New Roman', serif" : "Arial, sans-serif",
+                "font-weight": label.bold ? "bold" : "normal",
+                "font-size": label.size,
+                fill: (label.colour ?? "Black").toLowerCase(),
+                transform: "rotate(" + label.rotation + " " + label.x + " " + label.y + ")"
+            });
+
+            element.textContent = label.text;
+            svg.appendChild(element);
+        }
     };
 
     const drawValueCircles = (svg, hex) => {
@@ -1065,6 +1211,7 @@
         drawLargeStations(svg, hex);
         drawValueCircles(svg, hex);
         drawTileCode(svg, hex);
+        drawTileLabels(svg, hex);
         drawTexts(svg, hex);
 
         return svg;
@@ -1164,7 +1311,8 @@
     // on the others, as on the board.
     const TILE_VALUE_STYLES = {
         Yellow: { colour: "Black", size: 20 },
-        Green: { colour: "White", size: 22 }
+        Green: { colour: "White", size: 22 },
+        Russet: { colour: "White", size: 22 }
     };
 
     // A city's station circle on a tile, as across as it is on the tiles: two fifths of the tile's
@@ -1176,6 +1324,10 @@
 
     // The size of a town's circle on a green tile, its white edging included.
     const GREEN_TILE_TOWN_SIZE = 16;
+
+    // A city's station circle on a russet tile, and on London's, whose six sit round its edge.
+    const RUSSET_TILE_STATION_SIZE = 42;
+    const LONDON_TILE_STATION_SIZE = 36;
 
     // A tile's code, printed small along its bottom-left edge (its bottom edge, held with a flat
     // edge down, as the tiles are printed), running along it, and how far it is from the tile's
@@ -1210,7 +1362,8 @@
      * drawTownsOnTrack) or bridge over the others (over: true, see drawTrack), and its
      * largeStations.  Each of its values is drawn in a circle, placed
      * by its angle, in degrees clockwise from the hex's right, and its distance from the hex's
-     * centre, in the board's units (a hex is 112 across).  Each is as the tile is printed, held with a flat
+     * centre, in the board's units (a hex is 112 across), as is each of its labels, such as London's
+     * name, which is also turned by its rotation.  Each is as the tile is printed, held with a flat
      * edge, the one its code is printed along, at the bottom, turned a twelfth of a turn clockwise,
      * to the board's hexes' shape, with a point at the bottom: so that edge is its bottom-left one.
      */
@@ -1542,6 +1695,218 @@
             ],
             largeStations: [{ id: 0, isTown: true, size: GREEN_TILE_TOWN_SIZE }],
             values: [{ value: 10, angle: -8, distance: 29 }]
+        },
+        {
+            code: "32",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 149,
+            // London: a city by each side, notched where track from the side runs into it, with
+            // its name and value between them.
+            joins: SIDES.map((side, index) => ({ start: side, endStation: index })),
+            largeStations: SIDES.map((_side, index) => ({
+                id: index,
+                angle: -120 + 60 * index,
+                distance: 41,
+                size: LONDON_TILE_STATION_SIZE
+            })),
+            values: [{ value: 70, angle: -159, distance: 7 }],
+            labels: [{ text: "London", angle: 32, distance: 13, rotation: -60, size: 13, serif: true }]
+        },
+        {
+            code: "34",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 135,
+            // BGM: three cities, one with track straight through it.
+            joins: [
+                { start: "Right", endStation: 0 },
+                { start: "TopRight", endStation: 1 },
+                { start: "BottomLeft", endStation: 1 },
+                { start: "TopLeft", endStation: 2 }
+            ],
+            largeStations: [
+                { id: 0, angle: 37, distance: 35, size: RUSSET_TILE_STATION_SIZE },
+                { id: 1, angle: -52, distance: 32, size: RUSSET_TILE_STATION_SIZE },
+                { id: 2, angle: -148, distance: 31.5, size: RUSSET_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 50, angle: 90, distance: 49 }],
+            labels: [{ text: "BGM", angle: -85, distance: 47, rotation: 180, size: 11, bold: true, colour: "White" }]
+        },
+        {
+            code: "38",
+            colour: "Russet",
+            count: 2,
+            codeAngle: 138,
+            // A double city, slanting down from its left, with track from it to four sides.
+            hasDoubleStation: true,
+            joins: [
+                { start: "BottomLeft", endStation: 0 },
+                { start: "TopLeft", endStation: 0 },
+                { start: "TopRight", endStation: 1 },
+                { start: "Right", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: -146.5, distance: 21.5, size: GREEN_TILE_STATION_SIZE },
+                { id: 1, angle: 33.5, distance: 21.5, size: GREEN_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 40, angle: -29, distance: 48 }]
+        },
+        {
+            code: "41",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 135,
+            // A straight, with a tight curve and a gentle curve from its ends meeting each other.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "Right", end: "TopRight" },
+                { start: "Right", end: "BottomLeft" }
+            ]
+        },
+        {
+            code: "42",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 136,
+            // No. 41's mirror image.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "TopLeft", end: "TopRight" },
+                { start: "BottomLeft", end: "TopLeft" }
+            ]
+        },
+        {
+            code: "45",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 134,
+            // A straight, a gentle curve and a tight curve from its ends, and a gentle curve
+            // between those bridging over the straight.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "BottomLeft", end: "Right" },
+                { start: "TopRight", end: "TopLeft" },
+                { start: "Right", end: "TopLeft", over: true }
+            ]
+        },
+        {
+            code: "46",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 133,
+            // No. 45's mirror image.
+            joins: [
+                { start: "TopRight", end: "BottomLeft" },
+                { start: "Right", end: "TopRight" },
+                { start: "TopLeft", end: "BottomLeft" },
+                { start: "Right", end: "TopLeft", over: true }
+            ]
+        },
+        {
+            code: "47",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 134,
+            // Two straights, one bridging over the other, and a gentle curve between each pair of
+            // their ends.
+            joins: [
+                { start: "BottomLeft", end: "TopLeft" },
+                { start: "BottomRight", end: "TopRight" },
+                { start: "BottomLeft", end: "TopRight" },
+                { start: "BottomRight", end: "TopLeft", over: true }
+            ]
+        },
+        {
+            code: "64",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 106,
+            // Two cities apart, each with track to two sides.
+            joins: [
+                { start: "BottomLeft", endStation: 0 },
+                { start: "TopLeft", endStation: 0 },
+                { start: "TopRight", endStation: 1 },
+                { start: "Right", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: 153, distance: 20, size: RUSSET_TILE_STATION_SIZE },
+                { id: 1, angle: -31, distance: 30, size: RUSSET_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 50, angle: -157, distance: 51 }, { value: 50, angle: 27, distance: 44 }]
+        },
+        {
+            code: "65",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 109,
+            // Two cities apart, each with track to two sides: No. 64's mirror image.
+            joins: [
+                { start: "BottomLeft", endStation: 0 },
+                { start: "TopLeft", endStation: 0 },
+                { start: "BottomRight", endStation: 1 },
+                { start: "Right", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: -155, distance: 17.5, size: RUSSET_TILE_STATION_SIZE },
+                { id: 1, angle: 28.6, distance: 30.5, size: RUSSET_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 50, angle: 152, distance: 51 }, { value: 50, angle: -35.5, distance: 42 }]
+        },
+        {
+            code: "66",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 105,
+            // Two cities apart, one with track straight through it.
+            joins: [
+                { start: "Left", endStation: 0 },
+                { start: "TopLeft", endStation: 0 },
+                { start: "BottomLeft", endStation: 1 },
+                { start: "TopRight", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: -150, distance: 31.6, size: RUSSET_TILE_STATION_SIZE },
+                { id: 1, angle: -37, distance: 21.6, size: RUSSET_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 50, angle: 158, distance: 42 }, { value: 50, angle: 33, distance: 39.5 }]
+        },
+        {
+            code: "67",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 104,
+            // Two cities side by side, the track into one bridging over the track into the other.
+            joins: [
+                { start: "BottomLeft", endStation: 0, over: true },
+                { start: "Right", endStation: 0 },
+                { start: "BottomRight", endStation: 1 },
+                { start: "TopLeft", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: -17, distance: 35, size: RUSSET_TILE_STATION_SIZE },
+                { id: 1, angle: -123, distance: 26, size: RUSSET_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 50, angle: 163, distance: 41 }, { value: 50, angle: -63, distance: 47 }]
+        },
+        {
+            code: "68",
+            colour: "Russet",
+            count: 1,
+            codeAngle: 106,
+            // Two cities side by side, the tracks into them from below crossing, one bridging over
+            // the other.
+            joins: [
+                { start: "BottomRight", endStation: 0 },
+                { start: "TopLeft", endStation: 0 },
+                { start: "BottomLeft", endStation: 1, over: true },
+                { start: "TopRight", endStation: 1 }
+            ],
+            largeStations: [
+                { id: 0, angle: -136, distance: 29, size: RUSSET_TILE_STATION_SIZE },
+                { id: 1, angle: -44, distance: 29, size: RUSSET_TILE_STATION_SIZE }
+            ],
+            values: [{ value: 50, angle: 170, distance: 42 }, { value: 50, angle: 25, distance: 42 }]
         }
     ];
 
@@ -1578,13 +1943,23 @@
                 if (station.angle === undefined) return Object.assign({ x: 0, y: 0 }, station);
 
                 const angle = (station.angle + 60 * turns) * Math.PI / 180;
+                const { angle: _angle, distance: _distance, ...rest } = station;
 
-                return {
-                    id: station.id,
-                    size: station.size,
+                return Object.assign(rest, {
                     x: station.distance * Math.cos(angle) / WIDTH_SCALE,
                     y: station.distance * Math.sin(angle) / APP_TO_REGULAR_Y
-                };
+                });
+            }),
+            // Labels, such as a city's name, are placed as the code is (see getTileCodeLabel).
+            tileLabels: (tileType.labels ?? []).map(label => {
+
+                const angle = (label.angle + 60 * turns) * Math.PI / 180;
+
+                return Object.assign({}, label, {
+                    x: label.distance * Math.cos(angle) * WIDTH_SCALE,
+                    y: label.distance * Math.sin(angle),
+                    rotation: (label.rotation ?? 0) + 60 * turns
+                });
             }),
             // Value circles are placed in the app's units (see drawValueCircles).
             valueCircles: (tileType.values ?? []).map(value => {

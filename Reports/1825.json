@@ -1,8 +1,9 @@
 {
-    "lastUpdated": "2026-12-13 16:59:36",
+    "lastUpdated": "2026-12-13 18:45:33",
     "lastUpdatedBy": "Ed",
     "settingsVersion": "Fox",
     "raiseReport": true,
+    "showReportHeader": false,
     "visualisations": [
         {
             "visualisationTypeName": "HtmlContent",
@@ -2305,16 +2306,17 @@
             "clientSide": true,
             "fillAvailableSpace": true,
             "isPopup": true,
-            "popupLeft": 1215,
-            "popupTop": 53,
+            "popupLeft": 1220,
+            "popupTop": 31,
             "popupWidth": 529,
-            "popupHeight": 456,
+            "popupHeight": 680,
+            "popupIsPoppedIn": true,
             "popupTitle": "Tiles",
             "resizeToFitContentOnLoad": false,
-            "visualisationLeft": 1215,
-            "visualisationTop": 53,
+            "visualisationLeft": 1220,
+            "visualisationTop": 31,
             "visualisationWidth": 529,
-            "visualisationHeight": 440,
+            "visualisationHeight": 664,
             "visualisationId": "1825-tiles"
         },
         {
@@ -3127,6 +3129,216 @@
             "trayX": 10,
             "trayY": 534,
             "visualisationId": "1825-tile-88-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 101,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "32",
+            "trayX": 10,
+            "trayY": 10,
+            "visualisationId": "1825-tile-32-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 102,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "34",
+            "trayX": 131,
+            "trayY": 10,
+            "visualisationId": "1825-tile-34-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 103,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "38",
+            "trayX": 252,
+            "trayY": 10,
+            "visualisationId": "1825-tile-38-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 104,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "38",
+            "trayX": 255,
+            "trayY": 13,
+            "visualisationId": "1825-tile-38-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 105,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "41",
+            "trayX": 373,
+            "trayY": 10,
+            "visualisationId": "1825-tile-41-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 106,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "42",
+            "trayX": 10,
+            "trayY": 141,
+            "visualisationId": "1825-tile-42-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 107,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "45",
+            "trayX": 131,
+            "trayY": 141,
+            "visualisationId": "1825-tile-45-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 108,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "46",
+            "trayX": 252,
+            "trayY": 141,
+            "visualisationId": "1825-tile-46-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 109,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "47",
+            "trayX": 373,
+            "trayY": 141,
+            "visualisationId": "1825-tile-47-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 110,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "64",
+            "trayX": 10,
+            "trayY": 272,
+            "visualisationId": "1825-tile-64-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 111,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "65",
+            "trayX": 131,
+            "trayY": 272,
+            "visualisationId": "1825-tile-65-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 112,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "66",
+            "trayX": 252,
+            "trayY": 272,
+            "visualisationId": "1825-tile-66-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 113,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "67",
+            "trayX": 373,
+            "trayY": 272,
+            "visualisationId": "1825-tile-67-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Tile",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "containerOrder": 114,
+            "containerSlot": "Russet",
+            "containerVisualisationId": "1825-tiles",
+            "tileCode": "68",
+            "trayX": 10,
+            "trayY": 403,
+            "visualisationId": "1825-tile-68-1"
         }
     ]
 }
