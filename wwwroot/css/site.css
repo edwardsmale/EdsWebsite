@@ -84,3 +84,37 @@ body {
 .ren-tile-group__title {
   font-variant: normal;
 }
+
+/* A table in an HtmlContent module whose rows stack on narrow screens, where each cell is labelled
+   with its column's heading, from its data-l attribute. */
+.ren-html-content .stack :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #d1d5db;
+  text-align: left;
+  vertical-align: top;
+}
+
+@media (max-width: 40rem) {
+  .ren-html-content .stack :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .ren-html-content .stack thead {
+    display: none;
+  }
+
+  .ren-html-content .stack tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #d1d5db;
+  }
+
+  .ren-html-content .stack td {
+    padding: 0.125rem 0;
+    border-bottom: 0;
+  }
+
+  .ren-html-content .stack td::before {
+    content: attr(data-l) ": ";
+    font-weight: bold;
+  }
+}

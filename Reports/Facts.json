@@ -12,17 +12,23 @@
             },
             "clientSide": true,
             "contentHtml": ```
-<h1>Facts</h1>
-<p>This page is the <strong>Facts</strong> web report.  Its content is placeholder text, kept in
-Reports/Facts.json.</p>
+<h2>CSS Combinators</h2>
+<table class="stack">
+<tbody>
+<tr><td data-l="Combinator">Descendant (a space)</td><td data-l="Example"><code>.a .b</code></td><td data-l="Matches">a <code>.b</code> anywhere inside <code>.a</code>, at any depth</td></tr>
+<tr><td data-l="Combinator">Child <code>&gt;</code></td><td data-l="Example"><code>.a &gt; .b</code></td><td data-l="Matches">a <code>.b</code> that is a direct child of <code>.a</code></td></tr>
+<tr><td data-l="Combinator">Next sibling <code>+</code></td><td data-l="Example"><code>.a + .b</code></td><td data-l="Matches">a <code>.b</code> immediately after <code>.a</code>, with the same parent</td></tr>
+<tr><td data-l="Combinator">Subsequent sibling <code>~</code></td><td data-l="Example"><code>.a ~ .b</code></td><td data-l="Matches">any <code>.b</code> after <code>.a</code>, with the same parent</td></tr>
+</tbody>
+</table>
 ```,
             "showRowAndColumnHeadings": true,
             "showTabTitles": true,
             "suppressLoadingAnimation": true,
             "tabbedModuleTabId": null,
             "tabularDataTransformers": [],
-            "targetSelector": ".js-facts-content",
-            "visualisationId": "facts-content"
+            "targetSelector": ".js-facts-css-combinators",
+            "visualisationId": "facts-css-combinators"
         }
     ]
 }
