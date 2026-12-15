@@ -73,6 +73,24 @@
             "tabularDataTransformers": [],
             "title": "1825",
             "url": "/1825"
+        },
+        {
+            "visualisationTypeName": "LinkTile",
+            "reportContext": {
+                "reportContextGuid": "report-context-Home",
+                "reportName": "Home"
+            },
+            "clientSide": true,
+            "containerOrder": 4,
+            "containerVisualisationId": "home-menu",
+            "imageUrl": "facts-icon.svg",
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "title": "Facts",
+            "url": "/Facts"
         }
     ]
 }
