@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026-12-13 18:45:33",
+    "lastUpdated": "2026-12-15 22:57:02",
     "lastUpdatedBy": "Ed",
     "settingsVersion": "Fox",
     "raiseReport": true,
@@ -22,9 +22,9 @@
                 "reportContextGuid": "report-context-1825",
                 "reportName": "1825"
             },
-            "boardLeft": 23,
-            "boardTop": 13,
-            "boardWidth": 1170,
+            "boardLeft": -8,
+            "boardTop": 11,
+            "boardWidth": 1171,
             "clientSide": true,
             "firstColumn": 4,
             "firstRow": 26,
@@ -2306,17 +2306,17 @@
             "clientSide": true,
             "fillAvailableSpace": true,
             "isPopup": true,
-            "popupLeft": 1220,
-            "popupTop": 31,
-            "popupWidth": 529,
-            "popupHeight": 680,
+            "popupLeft": 1181,
+            "popupTop": 26,
+            "popupWidth": 350,
+            "popupHeight": 855,
             "popupIsPoppedIn": true,
             "popupTitle": "Tiles",
             "resizeToFitContentOnLoad": false,
-            "visualisationLeft": 1220,
-            "visualisationTop": 31,
-            "visualisationWidth": 529,
-            "visualisationHeight": 664,
+            "visualisationLeft": 1181,
+            "visualisationTop": 26,
+            "visualisationWidth": 350,
+            "visualisationHeight": 839,
             "visualisationId": "1825-tiles"
         },
         {
@@ -2416,11 +2416,12 @@
                 "reportName": "1825"
             },
             "clientSide": true,
-            "containerOrder": 7,
+            "containerOrder": 116,
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
+            "rotation": 0,
             "tileCode": "8",
-            "trayX": 28,
+            "trayX": 29,
             "trayY": 28,
             "visualisationId": "1825-tile-8-7"
         },
@@ -2431,12 +2432,13 @@
                 "reportName": "1825"
             },
             "clientSide": true,
-            "containerOrder": 8,
+            "containerOrder": 117,
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
+            "rotation": 0,
             "tileCode": "8",
-            "trayX": 31,
-            "trayY": 31,
+            "trayX": 32,
+            "trayY": 32,
             "visualisationId": "1825-tile-8-8"
         },
         {
@@ -2536,13 +2538,13 @@
                 "reportName": "1825"
             },
             "clientSide": true,
-            "containerOrder": 30,
+            "containerOrder": 118,
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
-            "rotation": 3,
+            "rotation": 0,
             "tileCode": "9",
-            "trayX": 147,
-            "trayY": 30,
+            "trayX": 151,
+            "trayY": 28,
             "visualisationId": "1825-tile-9-7"
         },
         {
@@ -2567,12 +2569,12 @@
                 "reportName": "1825"
             },
             "clientSide": true,
-            "containerOrder": 17,
+            "containerOrder": 120,
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "7",
-            "trayX": 255,
-            "trayY": 13,
+            "trayX": 257,
+            "trayY": 14,
             "visualisationId": "1825-tile-7-2"
         },
         {
@@ -2586,8 +2588,8 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "4",
-            "trayX": 373,
-            "trayY": 10,
+            "trayX": 10,
+            "trayY": 141,
             "visualisationId": "1825-tile-4-1"
         },
         {
@@ -2601,8 +2603,8 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "4",
-            "trayX": 376,
-            "trayY": 13,
+            "trayX": 13,
+            "trayY": 144,
             "visualisationId": "1825-tile-4-2"
         },
         {
@@ -2612,12 +2614,13 @@
                 "reportName": "1825"
             },
             "clientSide": true,
-            "containerOrder": 20,
+            "containerOrder": 119,
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
+            "rotation": 0,
             "tileCode": "4",
-            "trayX": 379,
-            "trayY": 16,
+            "trayX": 18,
+            "trayY": 149,
             "visualisationId": "1825-tile-4-3"
         },
         {
@@ -2631,7 +2634,7 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "3",
-            "trayX": 10,
+            "trayX": 131,
             "trayY": 141,
             "visualisationId": "1825-tile-3-1"
         },
@@ -2646,7 +2649,7 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "5",
-            "trayX": 131,
+            "trayX": 252,
             "trayY": 141,
             "visualisationId": "1825-tile-5-1"
         },
@@ -2661,7 +2664,7 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "5",
-            "trayX": 134,
+            "trayX": 255,
             "trayY": 144,
             "visualisationId": "1825-tile-5-2"
         },
@@ -2676,8 +2679,8 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "6",
-            "trayX": 252,
-            "trayY": 141,
+            "trayX": 10,
+            "trayY": 272,
             "visualisationId": "1825-tile-6-1"
         },
         {
@@ -2691,8 +2694,8 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "6",
-            "trayX": 255,
-            "trayY": 144,
+            "trayX": 13,
+            "trayY": 275,
             "visualisationId": "1825-tile-6-2"
         },
         {
@@ -2706,8 +2709,8 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "1",
-            "trayX": 373,
-            "trayY": 141,
+            "trayX": 131,
+            "trayY": 272,
             "visualisationId": "1825-tile-1-1"
         },
         {
@@ -2721,7 +2724,7 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "56",
-            "trayX": 10,
+            "trayX": 252,
             "trayY": 272,
             "visualisationId": "1825-tile-56-1"
         },
@@ -2736,8 +2739,8 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "55",
-            "trayX": 131,
-            "trayY": 272,
+            "trayX": 10,
+            "trayY": 403,
             "visualisationId": "1825-tile-55-1"
         },
         {
@@ -2751,8 +2754,8 @@
             "containerSlot": "Yellow",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "2",
-            "trayX": 252,
-            "trayY": 272,
+            "trayX": 131,
+            "trayY": 403,
             "visualisationId": "1825-tile-2-1"
         },
         {
@@ -2841,8 +2844,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "15",
-            "trayX": 373,
-            "trayY": 10,
+            "trayX": 10,
+            "trayY": 141,
             "visualisationId": "1825-tile-15-1"
         },
         {
@@ -2856,8 +2859,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "15",
-            "trayX": 376,
-            "trayY": 13,
+            "trayX": 13,
+            "trayY": 144,
             "visualisationId": "1825-tile-15-2"
         },
         {
@@ -2871,7 +2874,7 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "16",
-            "trayX": 10,
+            "trayX": 131,
             "trayY": 141,
             "visualisationId": "1825-tile-16-1"
         },
@@ -2886,7 +2889,7 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "19",
-            "trayX": 131,
+            "trayX": 252,
             "trayY": 141,
             "visualisationId": "1825-tile-19-1"
         },
@@ -2901,8 +2904,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "20",
-            "trayX": 252,
-            "trayY": 141,
+            "trayX": 10,
+            "trayY": 272,
             "visualisationId": "1825-tile-20-1"
         },
         {
@@ -2916,8 +2919,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "23",
-            "trayX": 373,
-            "trayY": 141,
+            "trayX": 131,
+            "trayY": 272,
             "visualisationId": "1825-tile-23-1"
         },
         {
@@ -2931,8 +2934,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "23",
-            "trayX": 376,
-            "trayY": 144,
+            "trayX": 134,
+            "trayY": 275,
             "visualisationId": "1825-tile-23-2"
         },
         {
@@ -2946,8 +2949,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "23",
-            "trayX": 379,
-            "trayY": 147,
+            "trayX": 137,
+            "trayY": 278,
             "visualisationId": "1825-tile-23-3"
         },
         {
@@ -2961,7 +2964,7 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "24",
-            "trayX": 10,
+            "trayX": 252,
             "trayY": 272,
             "visualisationId": "1825-tile-24-1"
         },
@@ -2976,7 +2979,7 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "24",
-            "trayX": 13,
+            "trayX": 255,
             "trayY": 275,
             "visualisationId": "1825-tile-24-2"
         },
@@ -2991,7 +2994,7 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "24",
-            "trayX": 16,
+            "trayX": 258,
             "trayY": 278,
             "visualisationId": "1825-tile-24-3"
         },
@@ -3006,8 +3009,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "25",
-            "trayX": 131,
-            "trayY": 272,
+            "trayX": 10,
+            "trayY": 403,
             "visualisationId": "1825-tile-25-1"
         },
         {
@@ -3021,8 +3024,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "26",
-            "trayX": 252,
-            "trayY": 272,
+            "trayX": 131,
+            "trayY": 403,
             "visualisationId": "1825-tile-26-1"
         },
         {
@@ -3036,8 +3039,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "27",
-            "trayX": 373,
-            "trayY": 272,
+            "trayX": 252,
+            "trayY": 403,
             "visualisationId": "1825-tile-27-1"
         },
         {
@@ -3052,7 +3055,7 @@
             "containerVisualisationId": "1825-tiles",
             "tileCode": "28",
             "trayX": 10,
-            "trayY": 403,
+            "trayY": 534,
             "visualisationId": "1825-tile-28-1"
         },
         {
@@ -3067,7 +3070,7 @@
             "containerVisualisationId": "1825-tiles",
             "tileCode": "29",
             "trayX": 131,
-            "trayY": 403,
+            "trayY": 534,
             "visualisationId": "1825-tile-29-1"
         },
         {
@@ -3082,7 +3085,7 @@
             "containerVisualisationId": "1825-tiles",
             "tileCode": "87",
             "trayX": 252,
-            "trayY": 403,
+            "trayY": 534,
             "visualisationId": "1825-tile-87-1"
         },
         {
@@ -3096,8 +3099,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "52",
-            "trayX": 373,
-            "trayY": 403,
+            "trayX": 10,
+            "trayY": 665,
             "visualisationId": "1825-tile-52-1"
         },
         {
@@ -3111,8 +3114,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "52",
-            "trayX": 376,
-            "trayY": 406,
+            "trayX": 13,
+            "trayY": 668,
             "visualisationId": "1825-tile-52-2"
         },
         {
@@ -3126,8 +3129,8 @@
             "containerSlot": "Green",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "88",
-            "trayX": 10,
-            "trayY": 534,
+            "trayX": 131,
+            "trayY": 665,
             "visualisationId": "1825-tile-88-1"
         },
         {
@@ -3201,8 +3204,8 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "41",
-            "trayX": 373,
-            "trayY": 10,
+            "trayX": 10,
+            "trayY": 141,
             "visualisationId": "1825-tile-41-1"
         },
         {
@@ -3216,7 +3219,7 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "42",
-            "trayX": 10,
+            "trayX": 131,
             "trayY": 141,
             "visualisationId": "1825-tile-42-1"
         },
@@ -3231,7 +3234,7 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "45",
-            "trayX": 131,
+            "trayX": 252,
             "trayY": 141,
             "visualisationId": "1825-tile-45-1"
         },
@@ -3246,8 +3249,8 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "46",
-            "trayX": 252,
-            "trayY": 141,
+            "trayX": 10,
+            "trayY": 272,
             "visualisationId": "1825-tile-46-1"
         },
         {
@@ -3261,8 +3264,8 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "47",
-            "trayX": 373,
-            "trayY": 141,
+            "trayX": 131,
+            "trayY": 272,
             "visualisationId": "1825-tile-47-1"
         },
         {
@@ -3276,7 +3279,7 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "64",
-            "trayX": 10,
+            "trayX": 252,
             "trayY": 272,
             "visualisationId": "1825-tile-64-1"
         },
@@ -3291,8 +3294,8 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "65",
-            "trayX": 131,
-            "trayY": 272,
+            "trayX": 10,
+            "trayY": 403,
             "visualisationId": "1825-tile-65-1"
         },
         {
@@ -3306,8 +3309,8 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "66",
-            "trayX": 252,
-            "trayY": 272,
+            "trayX": 131,
+            "trayY": 403,
             "visualisationId": "1825-tile-66-1"
         },
         {
@@ -3321,8 +3324,8 @@
             "containerSlot": "Russet",
             "containerVisualisationId": "1825-tiles",
             "tileCode": "67",
-            "trayX": 373,
-            "trayY": 272,
+            "trayX": 252,
+            "trayY": 403,
             "visualisationId": "1825-tile-67-1"
         },
         {
@@ -3337,7 +3340,7 @@
             "containerVisualisationId": "1825-tiles",
             "tileCode": "68",
             "trayX": 10,
-            "trayY": 403,
+            "trayY": 534,
             "visualisationId": "1825-tile-68-1"
         }
     ]

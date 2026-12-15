@@ -161,7 +161,7 @@
 .board-game-1825-tile-tray {
     display: flex;
     flex-direction: column;
-    min-width: 26rem;
+    min-width: 22rem;
     min-height: 24rem;
 }
 
