@@ -118,3 +118,8 @@ body {
     font-weight: bold;
   }
 }
+
+/* A fact (see js/facts.js) keeps the site's font, not that of the window it's in. */
+.fact {
+  font-family: sans-serif;
+}

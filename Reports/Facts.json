@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026-12-15 00:00:00",
+    "lastUpdated": "2026-12-15 14:24:37",
     "lastUpdatedBy": "Ed",
     "settingsVersion": "Fox",
     "raiseReport": true,
@@ -11,23 +11,19 @@
                 "reportName": "Facts"
             },
             "clientSide": true,
-            "contentHtml": ```
-<table class="stack">
-<tbody>
-<tr><td data-l="Combinator">Descendant (a space)</td><td data-l="Example"><code>.a .b</code></td><td data-l="Matches">a <code>.b</code> anywhere inside <code>.a</code>, at any depth</td></tr>
-<tr><td data-l="Combinator">Child <code>&gt;</code></td><td data-l="Example"><code>.a &gt; .b</code></td><td data-l="Matches">a <code>.b</code> that is a direct child of <code>.a</code></td></tr>
-<tr><td data-l="Combinator">Next sibling <code>+</code></td><td data-l="Example"><code>.a + .b</code></td><td data-l="Matches">a <code>.b</code> immediately after <code>.a</code>, with the same parent</td></tr>
-<tr><td data-l="Combinator">Subsequent sibling <code>~</code></td><td data-l="Example"><code>.a ~ .b</code></td><td data-l="Matches">any <code>.b</code> after <code>.a</code>, with the same parent</td></tr>
-</tbody>
-</table>
-```,
+            "contentHtml": "\n<table class=\"stack\">\n<tbody>\n<tr><td data-l=\"Combinator\">Descendant (a space)</td><td data-l=\"Example\"><code>.a .b</code></td><td data-l=\"Matches\">a <code>.b</code> anywhere inside <code>.a</code>, at any depth</td></tr>\n<tr><td data-l=\"Combinator\">Child <code>&gt;</code></td><td data-l=\"Example\"><code>.a &gt; .b</code></td><td data-l=\"Matches\">a <code>.b</code> that is a direct child of <code>.a</code></td></tr>\n<tr><td data-l=\"Combinator\">Next sibling <code>+</code></td><td data-l=\"Example\"><code>.a + .b</code></td><td data-l=\"Matches\">a <code>.b</code> immediately after <code>.a</code>, with the same parent</td></tr>\n<tr><td data-l=\"Combinator\">Subsequent sibling <code>~</code></td><td data-l=\"Example\"><code>.a ~ .b</code></td><td data-l=\"Matches\">any <code>.b</code> after <code>.a</code>, with the same parent</td></tr>\n</tbody>\n</table>\n",
+            "fillAvailableSpace": true,
             "header": "CSS Combinators",
-            "showRowAndColumnHeadings": true,
-            "showTabTitles": true,
-            "suppressLoadingAnimation": true,
-            "tabbedModuleTabId": null,
-            "tabularDataTransformers": [],
-            "targetSelector": ".js-facts-css-combinators",
+            "isPopup": true,
+            "popupLeft": 21,
+            "popupTop": 53,
+            "popupWidth": 660,
+            "popupHeight": 270,
+            "popupIsPoppedIn": true,
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 21,
+            "visualisationTop": 53,
+            "visualisationHeight": 254,
             "visualisationId": "facts-css-combinators"
         },
         {
@@ -37,21 +33,19 @@
                 "reportName": "Facts"
             },
             "clientSide": true,
-            "contentHtml": ```
-<table class="stack">
-<tbody>
-<tr><td data-l="Shortcut"><kbd>Ctrl + Q</kbd></td><td data-l="Action">Mark as read</td></tr>
-<tr><td data-l="Shortcut"><kbd>Insert</kbd></td><td data-l="Action">Toggle flag</td></tr>
-</tbody>
-</table>
-```,
+            "contentHtml": "\n<table class=\"stack\">\n<tbody>\n<tr><td data-l=\"Shortcut\"><kbd>Ctrl + Q</kbd></td><td data-l=\"Action\">Mark as read</td></tr>\n<tr><td data-l=\"Shortcut\"><kbd>Insert</kbd></td><td data-l=\"Action\">Toggle flag</td></tr>\n</tbody>\n</table>\n",
+            "fillAvailableSpace": true,
             "header": "Outlook shortcuts",
-            "showRowAndColumnHeadings": true,
-            "showTabTitles": true,
-            "suppressLoadingAnimation": true,
-            "tabbedModuleTabId": null,
-            "tabularDataTransformers": [],
-            "targetSelector": ".js-facts-outlook-shortcuts",
+            "isPopup": true,
+            "popupLeft": 708,
+            "popupTop": 50,
+            "popupWidth": 300,
+            "popupHeight": 190,
+            "popupIsPoppedIn": true,
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 708,
+            "visualisationTop": 50,
+            "visualisationHeight": 174,
             "visualisationId": "facts-outlook-shortcuts"
         }
     ]
