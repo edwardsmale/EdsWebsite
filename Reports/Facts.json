@@ -5,14 +5,13 @@
     "raiseReport": true,
     "visualisations": [
         {
-            "visualisationTypeName": "HtmlContent",
+            "visualisationTypeName": "Fact",
             "reportContext": {
                 "reportContextGuid": "report-context-Facts",
                 "reportName": "Facts"
             },
             "clientSide": true,
             "contentHtml": ```
-<h2>CSS Combinators</h2>
 <table class="stack">
 <tbody>
 <tr><td data-l="Combinator">Descendant (a space)</td><td data-l="Example"><code>.a .b</code></td><td data-l="Matches">a <code>.b</code> anywhere inside <code>.a</code>, at any depth</td></tr>
@@ -22,6 +21,7 @@
 </tbody>
 </table>
 ```,
+            "header": "CSS Combinators",
             "showRowAndColumnHeadings": true,
             "showTabTitles": true,
             "suppressLoadingAnimation": true,
@@ -29,6 +29,30 @@
             "tabularDataTransformers": [],
             "targetSelector": ".js-facts-css-combinators",
             "visualisationId": "facts-css-combinators"
+        },
+        {
+            "visualisationTypeName": "Fact",
+            "reportContext": {
+                "reportContextGuid": "report-context-Facts",
+                "reportName": "Facts"
+            },
+            "clientSide": true,
+            "contentHtml": ```
+<table class="stack">
+<tbody>
+<tr><td data-l="Shortcut"><kbd>Ctrl + Q</kbd></td><td data-l="Action">Mark as read</td></tr>
+<tr><td data-l="Shortcut"><kbd>Insert</kbd></td><td data-l="Action">Toggle flag</td></tr>
+</tbody>
+</table>
+```,
+            "header": "Outlook shortcuts",
+            "showRowAndColumnHeadings": true,
+            "showTabTitles": true,
+            "suppressLoadingAnimation": true,
+            "tabbedModuleTabId": null,
+            "tabularDataTransformers": [],
+            "targetSelector": ".js-facts-outlook-shortcuts",
+            "visualisationId": "facts-outlook-shortcuts"
         }
     ]
 }

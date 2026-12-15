@@ -8,5 +8,11 @@
     <span class="site-breadcrumb__current" aria-current="page">Facts</span>
 </nav>
 
-@* The page's content is in the report's settings. *@
+@* The page's facts are in the report's settings. *@
 <div class="js-facts-css-combinators" style="max-width: 65rem"></div>
+<div class="js-facts-outlook-shortcuts" style="max-width: 65rem"></div>
+
+@* The page's own bundle, loaded after the site's (see Program.cs). *@
+@section Scripts {
+    <script src="/bundles/facts.js"></script>
+}

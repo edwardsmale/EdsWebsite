@@ -31,6 +31,10 @@ builder.Services.AddWebOptimizer(pipeline =>
     pipeline.AddBundle("/bundles/1825.js", "text/javascript; charset=UTF-8",
             "js/board-game-1825.js")
         .Concatenate();
+
+    pipeline.AddBundle("/bundles/facts.js", "text/javascript; charset=UTF-8",
+            "js/facts.js")
+        .Concatenate();
 });
 
 var app = builder.Build();
