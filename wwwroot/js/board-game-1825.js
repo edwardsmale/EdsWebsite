@@ -11,6 +11,10 @@
  * - BoardGame1825TileTray, a popup window with a tab for each colour of tile (Yellow, Green and
  *   Russet), holding the tiles that aren't on the board, and one for the share price index.
  * - BoardGame1825SharePriceIndex, the share price index, contained by the tile tray.
+ * - BoardGame1825TokenTray, a popup window holding the companies' tokens that aren't in use.
+ * - BoardGame1825Token, one token, of one of the companies in SHARE_COMPANIES, which is dragged
+ *   from the token tray onto a station on the board, or the share price index.  It's contained by
+ *   whichever it's on.
  * - BoardGame1825Tile, one tile, of a type in TILE_TYPES, which is dragged from the tray onto a
  *   hex on the board, and turned by right-clicking it.  It's contained by the tray or the board.
  * - BoardGame1825PrivateCompany, the card of one of the private companies in PRIVATE_COMPANIES, in
@@ -2155,10 +2159,10 @@
     };
 
     /**
-     * Gets the board hex, other than a cell of sea, whose centre is nearest the given point on the
-     * screen, if the point is over it, with the board the hex is on; or null for none.
+     * Gets the board under the given point on the screen, with the point, in the board's units, or
+     * null for none.
      */
-    const getBoardHexAt = (clientX, clientY) => {
+    const getBoardPointAt = (clientX, clientY) => {
 
         // The board only where it's uppermost, not under the tile tray's window, say.
         const boardElement = document.elementFromPoint(clientX, clientY)?.closest(".board-game-1825");
@@ -2172,6 +2176,15 @@
         // The point, in the board's units.
         const x = edges.left + (clientX - hexesRect.left) / hexesRect.width * (edges.right - edges.left);
         const y = edges.top + (clientY - hexesRect.top) / hexesRect.height * (edges.bottom - edges.top);
+
+        return { board, x, y };
+    };
+
+    /**
+     * Gets the board's hex, other than a cell of sea, that the given point, in the board's units, is
+     * over, or null for none.
+     */
+    const getHexAtBoardPoint = (board, x, y) => {
 
         let nearest = null;
         let nearestDistance = Infinity;
@@ -2191,9 +2204,19 @@
         }
 
         // Within the hex: the circle inside it reaches to the middles of its sides.
-        if (!nearest || nearestDistance > HEX_WIDTH / 2) return null;
+        return nearestDistance <= HEX_WIDTH / 2 ? nearest : null;
+    };
 
-        return { board, hex: nearest };
+    /**
+     * Gets the board hex, other than a cell of sea, under the given point on the screen, with the
+     * board the hex is on, or null for none.
+     */
+    const getBoardHexAt = (clientX, clientY) => {
+
+        const point = getBoardPointAt(clientX, clientY);
+        const hex = point && getHexAtBoardPoint(point.board, point.x, point.y);
+
+        return hex ? { board: point.board, hex } : null;
     };
 
     /**
@@ -2213,12 +2236,12 @@
     };
 
     /**
-     * Puts the tile in the given container, its slot (if it has slots) and its place in it, on
-     * top of the others there, and saves it.
+     * Puts the piece, a tile or a token, in the given container, its slot (if it has slots) and its
+     * place in it, on top of the others there, positions it by applyPosition, and saves it.
      */
-    const moveTile = (visualisation, container, slot, place) => {
+    const movePiece = (visualisation, container, slot, place, applyPosition) => {
 
-        for (const key of ["column", "row", "trayX", "trayY", "containerSlot"]) {
+        for (const key of ["column", "row", "trayX", "trayY", "boardX", "boardY", "spiX", "spiY", "containerSlot"]) {
             delete visualisation[key];
         }
 
@@ -2235,7 +2258,7 @@
         visualisation.containerOrder = Math.max(0, ...orders) + 1;
 
         Ren.VisualisationContainers.placeChild(visualisation);
-        applyTilePosition(visualisation);
+        applyPosition(visualisation);
 
         Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
     };
@@ -2254,7 +2277,9 @@
 
         if (boardHex) {
 
-            moveTile(visualisation, boardHex.board, null, { column: boardHex.hex.column, row: boardHex.hex.row });
+            const place = { column: boardHex.hex.column, row: boardHex.hex.row };
+
+            movePiece(visualisation, boardHex.board, null, place, applyTilePosition);
             return;
         }
 
@@ -2267,22 +2292,25 @@
             // The tab it was dropped in, even if that isn't its colour's.
             const slot = trayTab.tiles.getAttribute(Ren.VisualisationContainers.SLOT_ATTRIBUTE_NAME);
 
-            moveTile(visualisation, trayTab.tray, slot, {
+            const place = {
                 trayX: Math.round(left - tilesRect.left + trayTab.tiles.scrollLeft),
                 trayY: Math.round(top - tilesRect.top + trayTab.tiles.scrollTop)
-            });
+            };
+
+            movePiece(visualisation, trayTab.tray, slot, place, applyTilePosition);
         }
     };
 
-    // How far, in pixels, the pointer must move with a tile pressed for it to be dragged.
-    const TILE_DRAG_THRESHOLD = 4;
+    // How far, in pixels, the pointer must move with a tile or token pressed for it to be dragged.
+    const PIECE_DRAG_THRESHOLD = 4;
 
     /**
-     * Drags the tile, from a press of the main mouse button (or a touch or pen) on it: once the
-     * pointer has moved a little, a copy of it follows the pointer, over everything, while the
-     * tile itself is hidden, and on release the tile is dropped where the copy is (see dropTile).
+     * Drags the piece, a tile or a token, from a press of the main mouse button (or a touch or pen)
+     * on it: once the pointer has moved a little, a copy of it, whose drawing createDrawing creates,
+     * follows the pointer, over everything, while the piece itself is hidden, and on release it's
+     * dropped where the copy is, by drop (see dropTile and dropToken).
      */
-    const dragTile = (visualisation, downEvent) => {
+    const dragPiece = (visualisation, downEvent, createDrawing, drop) => {
 
         if (downEvent.button !== 0) return;
 
@@ -2306,21 +2334,16 @@
 
             if (!copy) {
 
-                if (Math.hypot(dx, dy) < TILE_DRAG_THRESHOLD) return;
+                if (Math.hypot(dx, dy) < PIECE_DRAG_THRESHOLD) return;
 
                 copy = document.createElement("div");
-                copy.classList.add("board-game-1825-tile-copy");
+                copy.classList.add("board-game-1825-dragged-copy");
                 copy.style.width = startRect.width + "px";
                 copy.style.height = startRect.height + "px";
-                // Drawn afresh rather than cloned, so its clip is its own: a clone's would be the
-                // hidden tile's, which clips away everything, track and all.
-                const drawing = document.createElement("div");
-                drawing.classList.add("board-game-1825-hex");
-                drawTile(visualisation, drawing);
-                copy.appendChild(drawing);
+                copy.appendChild(createDrawing());
 
                 document.body.appendChild(copy);
-                element.classList.add("board-game-1825-tile--dragged");
+                element.classList.add("board-game-1825-dragged");
             }
 
             left = startRect.left + dx;
@@ -2339,14 +2362,28 @@
             if (!copy) return;
 
             copy.remove();
-            element.classList.remove("board-game-1825-tile--dragged");
+            element.classList.remove("board-game-1825-dragged");
 
-            if (endEvent.type === "pointerup") dropTile(visualisation, left, top, startRect.width, startRect.height);
+            if (endEvent.type === "pointerup") drop(visualisation, left, top, startRect.width, startRect.height);
         };
 
         element.addEventListener("pointermove", onPointerMove);
         element.addEventListener("pointerup", onEnd);
         element.addEventListener("pointercancel", onEnd);
+    };
+
+    /**
+     * Creates the drawing of the tile's copy while it's dragged.  It's drawn afresh rather than
+     * cloned, so its clip is its own: a clone's would be the hidden tile's, which clips away
+     * everything, track and all.
+     */
+    const createTileCopyDrawing = (visualisation) => {
+
+        const drawing = document.createElement("div");
+        drawing.classList.add("board-game-1825-hex");
+        drawTile(visualisation, drawing);
+
+        return drawing;
     };
 
     /**
@@ -2380,7 +2417,8 @@
 
             tileElementsSetUp.add(element);
 
-            element.addEventListener("pointerdown", downEvent => dragTile(visualisation, downEvent));
+            element.addEventListener("pointerdown", downEvent =>
+                dragPiece(visualisation, downEvent, () => createTileCopyDrawing(visualisation), dropTile));
 
             element.addEventListener("contextmenu", event => {
 
@@ -2728,10 +2766,12 @@
     // The railway companies, by their initials, which a certificate names its company by
     // (companyCode): the price of one share, in pounds, the colours of the text and of the stripes
     // of the band, each from one x to another, where the text is centred, the width of the initials
-    // and their baseline, and the lines of the name, with their widths and baselines.
+    // and their baseline, and the lines of the name, with their widths and baselines.  The colours
+    // of its tokens, which are the rulebook's, needn't be its certificates'.
     const SHARE_COMPANIES = [
         {
             code: "LNWR",
+            tokenColour: "#1b1820",
             price: 100,
             colour: "#b8254f",
             stripes: [
@@ -2750,6 +2790,7 @@
         },
         {
             code: "GWR",
+            tokenColour: "#0f5237",
             price: 90,
             colour: "#12553a",
             stripes: [{ from: 0, to: 48 }, { from: 53, to: 65 }],
@@ -2761,6 +2802,7 @@
         },
         {
             code: "GER",
+            tokenColour: "#1d3fb5",
             price: 76,
             colour: "#3556c9",
             stripes: [{ from: 0, to: 57 }, { from: 60.5, to: 64 }],
@@ -2772,6 +2814,7 @@
         },
         {
             code: "LSWR",
+            tokenColour: "#1f9c3d",
             price: 76,
             colour: "#0d8f2f",
             stripes: [{ from: 0, to: 51.5 }, { from: 55, to: 70 }],
@@ -2786,6 +2829,8 @@
         },
         {
             code: "SECR",
+            tokenColour: "#f5cf1f",
+            tokenTextColour: "#000",
             price: 71,
             colour: "#12836e",
             stripes: [{ from: 0, to: 43 }, { from: 62, to: 69 }],
@@ -2800,6 +2845,7 @@
         },
         {
             code: "LBSC",
+            tokenColour: "#e2731a",
             price: 67,
             colour: "#b9622a",
             stripes: [{ from: 0, to: 62 }, { from: 65, to: 68.5 }],
@@ -3172,6 +3218,13 @@
 
         const element = document.createElement("div");
         element.classList.add("board-game-1825-share-price-index__content");
+        element.style.setProperty("--spi-breadth", String(SPI_BREADTH));
+        element.style.setProperty("--spi-length", String(SPI_LENGTH));
+
+        // The index itself, in its shape, which holds the tokens on it.
+        const space = document.createElement("div");
+        space.classList.add("board-game-1825-share-price-index__space");
+        element.appendChild(space);
 
         const svg = createSvgElement("svg", {
             viewBox: "0 0 " + SPI_BREADTH + " " + SPI_LENGTH,
@@ -3180,7 +3233,8 @@
             "aria-label": "Share price index"
         });
 
-        element.appendChild(svg);
+        space.appendChild(svg);
+        Ren.VisualisationContainers.registerChildrenElement(visualisation, space);
 
         const index = createSvgElement("g", { transform: "translate(" + SPI_BREADTH + " 0) rotate(90)" });
         svg.appendChild(index);
@@ -3268,6 +3322,293 @@
             element
         };
     };
+
+    /**
+     * Creates the token tray, shown in a popup window (isPopup), which is dragged by the tray's
+     * background: it holds the companies' tokens that aren't in use, each where it's been put.
+     */
+    const createTokenTray = (_tabularData, visualisation) => {
+
+        // The tray's popup window's content, which is the tray's visualisation's element.
+        visualisation.element?.classList.add("board-game-1825-token-tray-popup");
+
+        const tray = document.createElement("div");
+        tray.classList.add("board-game-1825-token-tray");
+
+        Ren.VisualisationContainers.registerChildrenElement(visualisation, tray);
+
+        tray.addEventListener("mousedown", event => {
+
+            if (event.button === 0 && event.target === tray) dragPopupWindow(tray, event);
+        });
+
+        return {
+            element: tray
+        };
+    };
+
+    // How near, in the board's units, a token must be dropped to a station's centre to go on it.
+    const TOKEN_SNAP_DISTANCE = 24;
+
+    /**
+     * Positions the token's element by where it is: on the board, with its centre at boardX and
+     * boardY, in the board's units; on the share price index, with its centre at spiX and spiY, in
+     * the index's units; or in the token tray, at trayX and trayY, in pixels from its top left.
+     */
+    const applyTokenPosition = (visualisation) => {
+
+        const { element, boardX, boardY, spiX, spiY, trayX, trayY } = visualisation;
+        const onBoard = Number.isFinite(boardX) && Number.isFinite(boardY);
+        const onIndex = !onBoard && Number.isFinite(spiX) && Number.isFinite(spiY);
+
+        element.classList.toggle("board-game-1825-token--on-board", onBoard);
+        element.classList.toggle("board-game-1825-token--on-index", onIndex);
+        element.classList.toggle("board-game-1825-token--in-tray", !onBoard && !onIndex);
+
+        element.style.setProperty("--token-x", String(onBoard ? boardX : onIndex ? spiX : trayX ?? 0));
+        element.style.setProperty("--token-y", String(onBoard ? boardY : onIndex ? spiY : trayY ?? 0));
+    };
+
+    /**
+     * Gets where a token dropped at the given point on the board, in its units, goes: the centre of
+     * the nearest station, on the hex there or the uppermost tile on it, or of the hex, if it's
+     * near enough, and otherwise the point itself.
+     */
+    const getTokenPlaceOnBoard = (board, x, y) => {
+
+        let place = { x, y };
+        const hex = getHexAtBoardPoint(board, x, y);
+
+        if (hex) {
+
+            const tile = Ren.VisualisationContainers.getChildren(board)
+                .filter(child => child.visualisationTypeName === "BoardGame1825Tile" &&
+                    child.column === hex.column && child.row === hex.row)
+                .pop();
+
+            const tileType = tile && getTileType(tile.tileCode);
+            const { largeStations = [] } = tileType ? getTileHex(tileType, tile.rotation) : hex;
+            const hexCentre = getHexCentre(hex.column, hex.row);
+
+            const centres = largeStations
+                .filter(station => !station.isTown && !station.dot)
+                .map(getStationCentre);
+
+            // Nearest to the token, of the stations, or of the hex's centre if it has none.
+            let nearestDistance = TOKEN_SNAP_DISTANCE;
+
+            for (const centre of centres.length ? centres : [{ x: 0, y: 0 }]) {
+
+                const centreX = hexCentre.x + centre.x;
+                const centreY = hexCentre.y + centre.y;
+                const distance = Math.hypot(x - centreX, y - centreY);
+
+                if (distance < nearestDistance) {
+
+                    place = { x: centreX, y: centreY };
+                    nearestDistance = distance;
+                }
+            }
+        }
+
+        // To a tenth of a unit, which is finer than a pixel.
+        return { boardX: Math.round(place.x * 10) / 10, boardY: Math.round(place.y * 10) / 10 };
+    };
+
+    /**
+     * Gets the element of the given class under the given point on the screen that holds a
+     * container's children, with the container, or null for none.
+     */
+    const getContainerAt = (clientX, clientY, className) => {
+
+        const element = document.elementFromPoint(clientX, clientY)?.closest("." + className);
+
+        const container = element && Ren.VisualisationContainers.getVisualisationById(
+            element.getAttribute(Ren.VisualisationContainers.CHILDREN_ATTRIBUTE_NAME)
+        );
+
+        return container ? { element, container } : null;
+    };
+
+    /**
+     * Drops the token, dragged to where its top left corner is at the given point on the screen: on
+     * the board, where it goes onto a station it's near, on the share price index, or in the token
+     * tray.  Dropped anywhere else, it stays where it was.
+     */
+    const dropToken = (visualisation, left, top, width, height) => {
+
+        const centreX = left + width / 2;
+        const centreY = top + height / 2;
+
+        const point = getBoardPointAt(centreX, centreY);
+
+        if (point) {
+
+            const place = getTokenPlaceOnBoard(point.board, point.x, point.y);
+
+            movePiece(visualisation, point.board, null, place, applyTokenPosition);
+            return;
+        }
+
+        const index = getContainerAt(centreX, centreY, "board-game-1825-share-price-index__space");
+
+        if (index) {
+
+            const rect = index.element.getBoundingClientRect();
+
+            const place = {
+                spiX: Math.round((centreX - rect.left) / rect.width * SPI_BREADTH),
+                spiY: Math.round((centreY - rect.top) / rect.height * SPI_LENGTH)
+            };
+
+            movePiece(visualisation, index.container, null, place, applyTokenPosition);
+            return;
+        }
+
+        const tray = getContainerAt(centreX, centreY, "board-game-1825-token-tray");
+
+        if (tray) {
+
+            // In the tray's own pixels, which its window's zoom scales, by the token's centre, as
+            // tokens are different sizes on the board.
+            const rect = tray.element.getBoundingClientRect();
+            const scale = rect.width / tray.element.offsetWidth || 1;
+
+            const place = {
+                trayX: Math.round((centreX - rect.left) / scale - TOKEN_TRAY_SIZE / 2),
+                trayY: Math.round((centreY - rect.top) / scale - TOKEN_TRAY_SIZE / 2)
+            };
+
+            movePiece(visualisation, tray.container, null, place, applyTokenPosition);
+        }
+    };
+
+    // A token's width, in pixels in the token tray, and in the board's and the share price index's
+    // units on those: on the board, it's a little smaller than a station.
+    const TOKEN_TRAY_SIZE = 34;
+    const TOKEN_BOARD_SIZE = 34;
+    const TOKEN_SPI_SIZE = 122;
+
+    /**
+     * Creates a token's drawing: a disc in its company's colour, with the company's initials.
+     */
+    const createTokenDrawing = (visualisation) => {
+
+        const company = SHARE_COMPANIES.find(candidate => candidate.code === visualisation.companyCode);
+
+        const drawing = document.createElement("div");
+        drawing.classList.add("board-game-1825-token__drawing");
+
+        const svg = createSvgElement("svg", {
+            viewBox: "0 0 100 100",
+            class: "board-game-1825-token__disc",
+            role: "img",
+            "aria-label": (company ? company.code + " " : "") + "token"
+        });
+
+        svg.appendChild(createSvgElement("circle", {
+            cx: 50,
+            cy: 50,
+            r: 48,
+            fill: company?.tokenColour ?? "#888",
+            stroke: "rgba(0, 0, 0, 0.45)",
+            "stroke-width": 3
+        }));
+
+        if (company) {
+
+            const initials = createSvgElement("text", {
+                x: 50,
+                y: 60,
+                fill: company.tokenTextColour ?? "#fff",
+                "font-family": SHARE_CERTIFICATE_FONT,
+                "font-weight": "bold",
+                "font-size": 28,
+                "text-anchor": "middle",
+                textLength: company.code.length > 3 ? 78 : 66,
+                lengthAdjust: "spacingAndGlyphs"
+            });
+
+            initials.textContent = company.code;
+            svg.appendChild(initials);
+        }
+
+        drawing.appendChild(svg);
+
+        return drawing;
+    };
+
+    // The tokens' elements whose dragging has been set up.
+    const tokenElementsSetUp = new WeakSet();
+
+    /**
+     * Creates a token, of the company with its companyCode, which is dragged with the main mouse
+     * button between the token tray, the board and the share price index, and contained by whichever
+     * it's on, so moves with it (see applyTokenPosition).  Its position is set on the visualisation,
+     * so Ctrl+S saves it in the report's settings.
+     */
+    const createToken = (_tabularData, visualisation) => {
+
+        const element = visualisation.element;
+
+        element.classList.add("board-game-1825-token", Ren.ContextMenuRegistry.SUPPRESSED_CLASS_NAME);
+        element.style.setProperty("--token-tray-size", String(TOKEN_TRAY_SIZE));
+        element.style.setProperty("--token-board-size", String(TOKEN_BOARD_SIZE));
+        element.style.setProperty("--token-spi-size", String(TOKEN_SPI_SIZE));
+
+        if (!tokenElementsSetUp.has(element)) {
+
+            tokenElementsSetUp.add(element);
+
+            element.addEventListener("pointerdown", downEvent =>
+                dragPiece(visualisation, downEvent, () => createTokenDrawing(visualisation), dropToken));
+
+            // No menu, as for a tile, rather than the browser's.
+            element.addEventListener("contextmenu", event => event.preventDefault());
+        }
+
+        applyTokenPosition(visualisation);
+
+        return {
+            element: createTokenDrawing(visualisation)
+        };
+    };
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825TokenTray",
+            tagName: "ren-board-game-1825-token-tray",
+            renderImmediately: true,
+            availableOptions: {},
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createTokenTray
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825Token",
+            tagName: "ren-board-game-1825-token",
+            renderImmediately: true,
+            availableOptions: {
+                companyCode: "String",
+                boardX: "Number",
+                boardY: "Number",
+                spiX: "Number",
+                spiY: "Number",
+                trayX: "Number",
+                trayY: "Number"
+            },
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createToken
+        },
+        { selfClosing: true });
 
     Ren.Extensions.registerVisualisationType(
         {

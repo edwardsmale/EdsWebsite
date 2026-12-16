@@ -5086,6 +5086,462 @@
             "containerSlot": "SPI",
             "containerVisualisationId": "1825-tiles",
             "visualisationId": "1825-share-price-index"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825TokenTray",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1543,
+            "popupTop": 722,
+            "popupWidth": 294,
+            "popupHeight": 120,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Tokens",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1543,
+            "visualisationTop": 722,
+            "visualisationWidth": 294,
+            "visualisationHeight": 104,
+            "visualisationId": "1825-tokens"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LNWR",
+            "containerOrder": 1,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 10,
+            "trayY": 8,
+            "visualisationId": "1825-token-lnwr-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LNWR",
+            "containerOrder": 2,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 10,
+            "trayY": 22,
+            "visualisationId": "1825-token-lnwr-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LNWR",
+            "containerOrder": 3,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 10,
+            "trayY": 36,
+            "visualisationId": "1825-token-lnwr-3"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LNWR",
+            "containerOrder": 4,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 10,
+            "trayY": 50,
+            "visualisationId": "1825-token-lnwr-4"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LNWR",
+            "containerOrder": 5,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 10,
+            "trayY": 64,
+            "visualisationId": "1825-token-lnwr-5"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LNWR",
+            "containerOrder": 6,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 10,
+            "trayY": 78,
+            "visualisationId": "1825-token-lnwr-6"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GWR",
+            "containerOrder": 7,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 58,
+            "trayY": 8,
+            "visualisationId": "1825-token-gwr-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GWR",
+            "containerOrder": 8,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 58,
+            "trayY": 22,
+            "visualisationId": "1825-token-gwr-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GWR",
+            "containerOrder": 9,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 58,
+            "trayY": 36,
+            "visualisationId": "1825-token-gwr-3"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GWR",
+            "containerOrder": 10,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 58,
+            "trayY": 50,
+            "visualisationId": "1825-token-gwr-4"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GWR",
+            "containerOrder": 11,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 58,
+            "trayY": 64,
+            "visualisationId": "1825-token-gwr-5"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GWR",
+            "containerOrder": 12,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 58,
+            "trayY": 78,
+            "visualisationId": "1825-token-gwr-6"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GER",
+            "containerOrder": 13,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 106,
+            "trayY": 8,
+            "visualisationId": "1825-token-ger-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GER",
+            "containerOrder": 14,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 106,
+            "trayY": 22,
+            "visualisationId": "1825-token-ger-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GER",
+            "containerOrder": 15,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 106,
+            "trayY": 36,
+            "visualisationId": "1825-token-ger-3"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GER",
+            "containerOrder": 16,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 106,
+            "trayY": 50,
+            "visualisationId": "1825-token-ger-4"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "GER",
+            "containerOrder": 17,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 106,
+            "trayY": 64,
+            "visualisationId": "1825-token-ger-5"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LSWR",
+            "containerOrder": 18,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 154,
+            "trayY": 8,
+            "visualisationId": "1825-token-lswr-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LSWR",
+            "containerOrder": 19,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 154,
+            "trayY": 22,
+            "visualisationId": "1825-token-lswr-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LSWR",
+            "containerOrder": 20,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 154,
+            "trayY": 36,
+            "visualisationId": "1825-token-lswr-3"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LSWR",
+            "containerOrder": 21,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 154,
+            "trayY": 50,
+            "visualisationId": "1825-token-lswr-4"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LSWR",
+            "containerOrder": 22,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 154,
+            "trayY": 64,
+            "visualisationId": "1825-token-lswr-5"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "SECR",
+            "containerOrder": 23,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 202,
+            "trayY": 8,
+            "visualisationId": "1825-token-secr-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "SECR",
+            "containerOrder": 24,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 202,
+            "trayY": 22,
+            "visualisationId": "1825-token-secr-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "SECR",
+            "containerOrder": 25,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 202,
+            "trayY": 36,
+            "visualisationId": "1825-token-secr-3"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "SECR",
+            "containerOrder": 26,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 202,
+            "trayY": 50,
+            "visualisationId": "1825-token-secr-4"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "SECR",
+            "containerOrder": 27,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 202,
+            "trayY": 64,
+            "visualisationId": "1825-token-secr-5"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LBSC",
+            "containerOrder": 28,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 250,
+            "trayY": 8,
+            "visualisationId": "1825-token-lbsc-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LBSC",
+            "containerOrder": 29,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 250,
+            "trayY": 22,
+            "visualisationId": "1825-token-lbsc-2"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LBSC",
+            "containerOrder": 30,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 250,
+            "trayY": 36,
+            "visualisationId": "1825-token-lbsc-3"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Token",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LBSC",
+            "containerOrder": 31,
+            "containerVisualisationId": "1825-tokens",
+            "trayX": 250,
+            "trayY": 50,
+            "visualisationId": "1825-token-lbsc-4"
         }
     ]
 }
