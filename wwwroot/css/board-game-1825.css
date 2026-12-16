@@ -172,16 +172,16 @@
     background-color: #22271e;
 }
 
-/* Popped in, the tray's window without Ren's light lines along its bottom and its title bar's.
-   The window and its title bar are Ren's, without classes of the tray's, so are found by its
-   content, and the title bar's line is Ren's popped-in window's title bar's, which this must be
+/* Popped in, the tray's window, and a private company's card's, without Ren's light lines along
+   its bottom and its title bar's.  The window and its title bar are Ren's, without classes of the
+   page's, so are found by its content, and the title bar's line is Ren's popped-in window's title bar's, which this must be
    as specific as. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup) {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-private-company-popup) {
     border-color: transparent;
     box-shadow: none;
 }
 
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup) .ren-report-popup-window__title-bar {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-private-company-popup) .ren-report-popup-window__title-bar {
     border-bottom-color: transparent;
 }
 
@@ -280,4 +280,22 @@
     z-index: 2147483647;
     pointer-events: none;
     filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.7));
+}
+
+/* A private company's card (see createPrivateCompany in js/board-game-1825.js), in a popup window
+   without padding round it.  It's as wide as the window, which is dragged by it, as the open hand
+   shows. */
+.board-game-1825-private-company-popup {
+    padding: 0;
+}
+
+.board-game-1825-private-company {
+    cursor: grab;
+    user-select: none;
+}
+
+.board-game-1825-private-company__drawing {
+    display: block;
+    width: 100%;
+    height: auto;
 }

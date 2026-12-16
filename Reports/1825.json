@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026-12-15 22:57:02",
+    "lastUpdated": "2026-12-16 09:28:39",
     "lastUpdatedBy": "Ed",
     "settingsVersion": "Fox",
     "raiseReport": true,
@@ -3342,6 +3342,98 @@
             "trayX": 10,
             "trayY": 534,
             "visualisationId": "1825-tile-68-1"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825PrivateCompany",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "SwanseaAndMumbles",
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1543,
+            "popupTop": 32,
+            "popupWidth": 144,
+            "popupHeight": 94,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Swansea and Mumbles",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1543,
+            "visualisationTop": 32,
+            "visualisationWidth": 144,
+            "visualisationHeight": 78,
+            "visualisationId": "1825-private-company-swansea-and-mumbles"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825PrivateCompany",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "CromfordAndHighPeak",
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1695,
+            "popupTop": 32,
+            "popupWidth": 145,
+            "popupHeight": 94,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Cromford and High Peak",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1695,
+            "visualisationTop": 32,
+            "visualisationWidth": 145,
+            "visualisationHeight": 78,
+            "visualisationId": "1825-private-company-cromford-and-high-peak"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825PrivateCompany",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "CanterburyAndWhitstable",
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1544,
+            "popupTop": 131,
+            "popupWidth": 144,
+            "popupHeight": 94,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Canterbury and Whitstable",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1544,
+            "visualisationTop": 131,
+            "visualisationWidth": 144,
+            "visualisationHeight": 78,
+            "visualisationId": "1825-private-company-canterbury-and-whitstable"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825PrivateCompany",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "companyCode": "LiverpoolAndManchester",
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1695,
+            "popupTop": 130,
+            "popupWidth": 145,
+            "popupHeight": 94,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Liverpool & Manchester",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1695,
+            "visualisationTop": 130,
+            "visualisationWidth": 145,
+            "visualisationHeight": 78,
+            "visualisationId": "1825-private-company-liverpool-and-manchester"
         }
     ]
 }

@@ -12,6 +12,8 @@
  *   Russet), holding the tiles that aren't on the board.
  * - BoardGame1825Tile, one tile, of a type in TILE_TYPES, which is dragged from the tray onto a
  *   hex on the board, and turned by right-clicking it.  It's contained by the tray or the board.
+ * - BoardGame1825PrivateCompany, the card of one of the private companies in PRIVATE_COMPANIES, in
+ *   a popup window of its own.
  *
  * Hexes have their points at the top and bottom, and odd rows sit half a hex to the left of even
  * ones.  The hexes' contents are positioned as in the 1825_01 app's XML layouts, in its pixels,
@@ -2033,8 +2035,7 @@
 
     /**
      * Moves the tile tray's popup window, from a press of the main mouse button on the tray's
-     * background (not on a tile, a tab's header or a scrollbar), by handing the press to the
-     * window's title bar, so that Ren drags, places and saves it as it does from there.
+     * background (not on a tile, a tab's header or a scrollbar).
      */
     const dragTrayWindow = (tray, event) => {
 
@@ -2050,7 +2051,17 @@
         // Not on a scrollbar of a tab's tiles, which is outside its client area.
         if (event.offsetX > target.clientWidth || event.offsetY > target.clientHeight) return;
 
-        const dragHandle = tray.closest(".ren-report-popup-window")
+        dragPopupWindow(tray, event);
+    };
+
+    /**
+     * Moves the popup window the given element is in, from a press of the mouse on the element, by
+     * handing the press to the window's title bar, so that Ren drags, places and saves it as it
+     * does from there.
+     */
+    const dragPopupWindow = (element, event) => {
+
+        const dragHandle = element.closest(".ren-report-popup-window")
             ?.querySelector(":scope > .ren-report-popup-window__title-bar .ren-report-popup-window__title-bar-drag-handle");
 
         if (!dragHandle) return;
@@ -2371,6 +2382,305 @@
         };
     };
 
+    // A private company's card, in the units it's drawn in, in the shape of the real cards, which are
+    // 63mm by 41mm: where its top is, the column its price is in, up to a double line, and the middle
+    // of the rest, which its name is centred on.
+    const PRIVATE_COMPANY_WIDTH = 300;
+    const PRIVATE_COMPANY_HEIGHT = PRIVATE_COMPANY_WIDTH * 41 / 63;
+    const PRIVATE_COMPANY_TOP = 3;
+    const PRIVATE_COMPANY_PRICE_X = 37;
+    const PRIVATE_COMPANY_LINES_X = [72, 76];
+    const PRIVATE_COMPANY_NAME_X = 186;
+
+    const PRIVATE_COMPANY_INK = "#15151c";
+    const PRIVATE_COMPANY_FONT = "Clarendon, 'Clarendon BT', 'Bookman Old Style', Rockwell, Georgia, serif";
+    const PRIVATE_COMPANY_SMALL_FONT = "Verdana, Arial, sans-serif";
+    const PRIVATE_COMPANY_REVENUE_FONT = "Optima, Candara, 'Gill Sans MT', sans-serif";
+
+    // The private companies, by the code a card names its company by (companyCode), measured from
+    // photos of the cards.  Each has its price and revenue, in pounds, the lines of its name, with
+    // their widths and baselines, and its picture, as SVG markup in the card's units, drawn in
+    // outline.  "and" is a small line of its own in the names that spell it out.
+    const PRIVATE_COMPANIES = [
+        {
+            code: "SwanseaAndMumbles",
+            name: "Swansea and Mumbles Railway",
+            price: 30,
+            revenue: 5,
+            revenueX: 134,
+            lines: [
+                { text: "Swansea", y: 41, width: 166 },
+                { text: "and", y: 55, isSmall: true },
+                { text: "Mumbles", y: 84, width: 160 },
+                { text: "Railway", y: 101, isSmall: true }
+            ],
+            // A horse in harness, walking to the left.
+            picture: `
+                <path d="M128 168 H262" stroke-width="1.8" />
+                <path d="M168 145 L160 150 L161 159 L156 162 L154 149 L163 141" />
+                <path d="M209 145 L204 155 L207 167 H201 L199 155 L202 146" />
+                <path d="M219 127 C227 132 225 146 229 159 C223 155 222 147 220 139" fill="#15151c" />
+                <path fill="#fff" d="M146 110 L149 115 C158 116 166 121 174 125 C184 128 199 121 210 123
+                    C218 125 221 133 220 140 C219 147 223 150 221 156 L223 167 H216 L215 156
+                    C213 150 209 148 206 145 C196 149 184 149 176 146 L176 156 L178 167 H171 L170 155
+                    L167 146 C162 143 160 138 158 134 C156 130 154 129 152 128 L146 135
+                    C142 137 139 134 140 130 L143 117 Z" />
+                <path d="M146 110 L149 115 C158 116 166 121 174 125 C166 125 158 123 151 118 Z" fill="#15151c" />
+                <circle cx="146.5" cy="120" r="0.9" fill="#15151c" />
+                <path d="M141.5 125 L149 128 L150 117 M148 128 C158 125 170 125 184 127" stroke-width="0.9" />
+                <path d="M167 122 C163 129 163 138 168 145" stroke-width="2.4" />
+                <path d="M166 134 L246 138 M184 126 L183 148 M205 122 L207 145 M184 127 L219 128" />`
+        },
+        {
+            code: "CromfordAndHighPeak",
+            name: "Cromford and High Peak Railway",
+            price: 75,
+            revenue: 12,
+            revenueX: 84,
+            lines: [
+                { text: "Cromford", y: 41, width: 206 },
+                { text: "and", y: 55, isSmall: true },
+                { text: "High Peak", y: 84, width: 200 },
+                { text: "Railway", y: 101, isSmall: true }
+            ],
+            // A mill, with its chimney, and its waterwheel over a stream.
+            picture: `
+                <path d="M82 158 C92 153 100 156 110 153 L136 152 M196 157 L214 160 M90 161 L104 159 M112 160 L132 157 M146 159 L176 158" />
+                <path d="M115 153 L118 90 H125 L128 153 Z M116.5 90 H126.5 M117.5 95 H125.5" fill="#fff" />
+                <path d="M136 122 V154 H196 V122 Z" fill="#fff" />
+                <path d="M133 122 L139 107 H193 L199 122 Z" fill="#fff" />
+                <path d="M139 110.5 H193 M137 115 H196" stroke-width="0.6" />
+                <path d="M144 128 H150 V135 H144 Z M157 128 H163 V135 H157 Z M170 128 H176 V135 H170 Z M183 128 H188 V135 H183 Z" />
+                <path d="M152 154 V146 C152 140 161 140 161 146 V154 Z" fill="#15151c" />
+                <circle cx="207" cy="144" r="16" fill="#fff" />
+                <circle cx="207" cy="144" r="12.5" />
+                <circle cx="207" cy="144" r="2" fill="#15151c" />
+                <path d="M207 128 V160 M191 144 H223 M195.7 132.7 L218.3 155.3 M218.3 132.7 L195.7 155.3" stroke-width="0.9" />
+                <path d="M218 158 C230 163 244 162 256 168 C268 173 276 174 288 177 M214 162 C226 168 236 170 246 176 C256 181 266 182 280 185" />
+                <path d="M228 165 L240 168 M244 170 L256 174 M258 176 L272 179" stroke-width="0.8" />`
+        },
+        {
+            code: "CanterburyAndWhitstable",
+            name: "Canterbury and Whitstable Railway",
+            price: 130,
+            revenue: 20,
+            revenueX: 124,
+            lines: [
+                { text: "Canterbury", y: 41, width: 212 },
+                { text: "and", y: 55, isSmall: true },
+                { text: "Whitstable", y: 84, width: 198 },
+                { text: "Railway", y: 101, isSmall: true }
+            ],
+            // The locomotive Invicta, with its chimney at the left, and its tender.
+            picture: `
+                <path d="M114 172 H260" stroke-width="1.6" />
+                <path d="M133 130 H192 V151 H133 Z" fill="#fff" />
+                <path d="M124 94 H131 V148 H124 Z M122.5 94 H132.5" fill="#fff" />
+                <path d="M124 148 H133 M186 130 V151 M160 130 V151 M128 152 H198 V156 H128 Z" />
+                <path d="M172 130 V125 H178 V130 M183 130 C183 124 189 124 189 130" />
+                <path d="M137 122 L143 118 L156 142 L150 146 Z" fill="#fff" />
+                <path d="M140 120 L134 110 M134 110 L152 124 M153 144 L172 159" />
+                <circle cx="144" cy="159" r="13" />
+                <circle cx="144" cy="159" r="10.5" />
+                <circle cx="173" cy="159" r="13" />
+                <circle cx="173" cy="159" r="10.5" />
+                <path d="M144 146 V172 M131 159 H157 M134.8 149.8 L153.2 168.2 M153.2 149.8 L134.8 168.2
+                    M173 146 V172 M160 159 H186 M163.8 149.8 L182.2 168.2 M182.2 149.8 L163.8 168.2" stroke-width="0.7" />
+                <path d="M144 163 H173" stroke-width="2" />
+                <path d="M198 154 H204 M192 156 V164 H199 V156" />
+                <path d="M204 141 H257 V157 H204 Z M232 141 V133 H257 V141 M235 136 H254" fill="#fff" />
+                <circle cx="243" cy="162" r="10" fill="#fff" />
+                <circle cx="243" cy="162" r="7.5" />
+                <circle cx="243" cy="162" r="1.5" fill="#15151c" />
+                <circle cx="215" cy="162" r="10" fill="#fff" />
+                <circle cx="215" cy="162" r="7.5" />
+                <circle cx="215" cy="162" r="1.5" fill="#15151c" />`
+        },
+        {
+            code: "LiverpoolAndManchester",
+            name: "Liverpool & Manchester Railway",
+            price: 210,
+            revenue: 30,
+            revenueX: 130,
+            lines: [
+                { text: "Liverpool &", y: 42, width: 200 },
+                { text: "Manchester", y: 77, width: 198 },
+                { text: "Railway", y: 95, isSmall: true }
+            ],
+            // The locomotive Rocket, with its chimney at the left, and its tender, with its barrel.
+            picture: `
+                <path d="M120 171 H264" stroke-width="1.6" />
+                <path d="M141 123 H181 V142 H141 Z" fill="#fff" />
+                <path d="M130 90 H135 V124 L142 128 V144 H130 Z" fill="#fff" />
+                <path d="M128 90 L126.5 84 L130 87 L132.5 83 L135 87 L138.5 84 L137 90 Z" fill="#fff" />
+                <path d="M134 108 L146 123 M151 123 V142 M171 123 V142" stroke-width="0.8" />
+                <path d="M155 123 V117 H160 V123 M165 123 C165 117 171 117 171 123" />
+                <path d="M181 120 H193 V151 H181 Z" fill="#fff" />
+                <path d="M132 146 H196 V150 H132 Z" fill="#fff" />
+                <circle cx="147" cy="155" r="16" />
+                <circle cx="147" cy="155" r="13.5" />
+                <path d="M147 139 V171 M131 155 H163 M135.7 143.7 L158.3 166.3 M158.3 143.7 L135.7 166.3" stroke-width="0.7" />
+                <circle cx="147" cy="155" r="2" fill="#15151c" />
+                <path d="M190 117 L195 124 L178 136 L173 129 Z" fill="#fff" />
+                <path d="M175.5 132.5 L150 152" stroke-width="2" />
+                <circle cx="187" cy="163" r="8" fill="#fff" />
+                <circle cx="187" cy="163" r="5.5" />
+                <path d="M196 149 H204" />
+                <path d="M204 142 H256 V153 H204 Z M221 142 V153 M239 142 V153" fill="#fff" />
+                <circle cx="230" cy="130" r="12" fill="#fff" />
+                <circle cx="230" cy="130" r="9" />
+                <circle cx="216" cy="162" r="9" fill="#fff" />
+                <circle cx="216" cy="162" r="6.5" />
+                <circle cx="216" cy="162" r="1.5" fill="#15151c" />
+                <circle cx="244" cy="162" r="9" fill="#fff" />
+                <circle cx="244" cy="162" r="6.5" />
+                <circle cx="244" cy="162" r="1.5" fill="#15151c" />`
+        }
+    ];
+
+    // The private company cards' visualisations, by their cards' elements, for their resized windows.
+    const privateCompaniesByElement = new WeakMap();
+
+    // The narrowest, in pixels, a private company card's window can be resized to.
+    const PRIVATE_COMPANY_MIN_WINDOW_WIDTH = 60;
+
+    /**
+     * Keeps a private company card's popup window in the card's shape as it's resized, which Ren
+     * reports each step of: dragging a side sets the height from the width, dragging the top or
+     * bottom the width from the height, and dragging the corner both, from whichever is larger for
+     * the shape.  Setting them through the popup saves them too.  Other windows are ignored.
+     */
+    const keepPrivateCompanyShape = (popupWindow, resizeType) => {
+
+        const card = popupWindow.querySelector(".board-game-1825-private-company");
+        const popup = card && privateCompaniesByElement.get(card)?.popup;
+
+        if (!popup) return;
+
+        // The window's borders, if it has any, which aren't part of the card.
+        const borderX = popupWindow.offsetWidth - popupWindow.clientWidth;
+        const borderY = popupWindow.offsetHeight - popupWindow.clientHeight;
+        const ratio = PRIVATE_COMPANY_WIDTH / PRIVATE_COMPANY_HEIGHT;
+
+        // Its layout size, not its size on the screen, which its zoom would scale.
+        const widthFromWidth = popupWindow.offsetWidth - borderX;
+        const widthFromHeight = (popupWindow.offsetHeight - borderY) * ratio;
+
+        const width = Math.max(
+            PRIVATE_COMPANY_MIN_WINDOW_WIDTH,
+            resizeType === "width" ? widthFromWidth
+                : resizeType === "height" ? widthFromHeight
+                : Math.max(widthFromWidth, widthFromHeight)
+        );
+
+        popup.setWidth(width + borderX);
+        popup.setHeight(width / ratio + borderY);
+    };
+
+    Ren.Messages.Events.popupManuallyResized.handle(keepPrivateCompanyShape);
+
+    /**
+     * Creates a private company's card, for the company with its companyCode, shown in a popup
+     * window (isPopup), which it fills the width of and is dragged by: its price, at the left of a
+     * double line, and its name, picture and revenue at the right.  A card of no known company is
+     * blank.
+     */
+    const createPrivateCompany = (_tabularData, visualisation) => {
+
+        // The card's popup window's content, which is the card's visualisation's element.
+        visualisation.element?.classList.add("board-game-1825-private-company-popup");
+
+        const company = PRIVATE_COMPANIES.find(candidate => candidate.code === visualisation.companyCode);
+
+        const card = document.createElement("div");
+        card.classList.add("board-game-1825-private-company");
+        privateCompaniesByElement.set(card, visualisation);
+
+        const svg = createSvgElement("svg", {
+            viewBox: "0 " + PRIVATE_COMPANY_TOP + " " + PRIVATE_COMPANY_WIDTH + " " + PRIVATE_COMPANY_HEIGHT,
+            class: "board-game-1825-private-company__drawing",
+            role: "img",
+            "aria-label": company
+                ? company.name + ", price \u00a3" + company.price + ", revenue \u00a3" + company.revenue
+                : "Private company"
+        });
+
+        card.appendChild(svg);
+
+        card.addEventListener("mousedown", event => {
+
+            if (event.button === 0) dragPopupWindow(card, event);
+        });
+
+        if (!company) return { element: card };
+
+        const addLabel = (text, x, y, attributes) => {
+
+            const label = createSvgElement("text", Object.assign({
+                x,
+                y,
+                fill: PRIVATE_COMPANY_INK,
+                "font-family": PRIVATE_COMPANY_FONT,
+                "font-weight": "bold",
+                "text-anchor": "middle"
+            }, attributes));
+
+            // Lining figures, as some serifs, such as Georgia, have numbers that drop below the line.
+            label.style.fontVariantNumeric = "lining-nums";
+            label.textContent = text;
+            svg.appendChild(label);
+        };
+
+        for (const x of PRIVATE_COMPANY_LINES_X) {
+
+            svg.appendChild(createSvgElement("line", {
+                x1: x,
+                y1: PRIVATE_COMPANY_TOP,
+                x2: x,
+                y2: PRIVATE_COMPANY_TOP + PRIVATE_COMPANY_HEIGHT,
+                stroke: PRIVATE_COMPANY_INK,
+                "stroke-width": 1.5
+            }));
+        }
+
+        addLabel("\u00a3", PRIVATE_COMPANY_PRICE_X, 156, { "font-size": 29 });
+        addLabel(String(company.price), PRIVATE_COMPANY_PRICE_X, 187, { "font-size": 28 });
+
+        for (const line of company.lines) {
+
+            addLabel(line.text, PRIVATE_COMPANY_NAME_X, line.y, line.isSmall
+                ? { "font-family": PRIVATE_COMPANY_SMALL_FONT, "font-size": 10.5, "letter-spacing": 1.2 }
+                // Stretched to its width on the card, whichever font it's in.
+                : { "font-size": 32, textLength: line.width, lengthAdjust: "spacingAndGlyphs" });
+        }
+
+        const picture = createSvgElement("g", {
+            fill: "none",
+            stroke: PRIVATE_COMPANY_INK,
+            "stroke-width": 1.2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+        });
+
+        picture.innerHTML = company.picture;
+        svg.appendChild(picture);
+
+        addLabel("REVENUE", company.revenueX, 189, {
+            "font-family": PRIVATE_COMPANY_REVENUE_FONT,
+            "font-size": 14.5,
+            "font-weight": "normal",
+            "text-anchor": "start",
+            textLength: 76,
+            lengthAdjust: "spacingAndGlyphs"
+        });
+
+        addLabel("\u00a3 " + company.revenue, company.revenueX + 94, 189, { "font-size": 18, "text-anchor": "start" });
+
+        return {
+            element: card
+        };
+    };
+
     // The page opens in edit mode, once Ren has put its Edit switch in the report's header, which
     // it does as the page loads, before this, as Ren's handler was added first.
     Ren.Messages.Events.pageLoaded.handle(() => {
@@ -2410,6 +2720,22 @@
                 suppressLoadingAnimation: true
             },
             getCreateFunction: () => createTile
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825PrivateCompany",
+            tagName: "ren-board-game-1825-private-company",
+            renderImmediately: true,
+            availableOptions: {
+                companyCode: "String"
+            },
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createPrivateCompany
         },
         { selfClosing: true });
 
