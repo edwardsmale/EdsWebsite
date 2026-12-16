@@ -9,13 +9,16 @@
  * - BoardGame1825GameStatus, the game status diagram printed in the sea, also contained by the
  *   board.  The board's other printing, such as its logo, is StaticSvg (see js/static-svg.js).
  * - BoardGame1825TileTray, a popup window with a tab for each colour of tile (Yellow, Green and
- *   Russet), holding the tiles that aren't on the board.
+ *   Russet), holding the tiles that aren't on the board, and one for the share price index.
+ * - BoardGame1825SharePriceIndex, the share price index, contained by the tile tray.
  * - BoardGame1825Tile, one tile, of a type in TILE_TYPES, which is dragged from the tray onto a
  *   hex on the board, and turned by right-clicking it.  It's contained by the tray or the board.
  * - BoardGame1825PrivateCompany, the card of one of the private companies in PRIVATE_COMPANIES, in
  *   a popup window of its own.
  * - BoardGame1825ShareCertificate, a share certificate of one of the railway companies in
  *   SHARE_COMPANIES, its director's or an ordinary one, also in a popup window of its own.
+ * - BoardGame1825TrainCard, the card of one of the trains in TRAINS, also in a popup window of its
+ *   own.
  *
  * Hexes have their points at the top and bottom, and odd rows sit half a hex to the left of even
  * ones.  The hexes' contents are positioned as in the 1825_01 app's XML layouts, in its pixels,
@@ -48,6 +51,9 @@
     // The board's sea, and the land off the playing area round its coasts.
     const SEA_COLOUR = "#001490";
     const OUTLAND_COLOUR = "#183A2E";
+
+    // The share price index, and its tab in the tile tray.
+    const SPI_COLOUR = "#001490";
 
     const SIDES = ["TopLeft", "TopRight", "Right", "BottomRight", "BottomLeft", "Left"];
 
@@ -1986,11 +1992,14 @@
     // The tile tray's tabs, one for each colour of tile, holding the tiles of that colour.
     const TILE_TRAY_TABS = ["Yellow", "Green", "Russet"];
 
+    // Its tab for the share price index, at the right of the others, also the name of its slot.
+    const TILE_TRAY_SPI_TAB = "SPI";
+
     /**
      * Creates the tile tray, shown in a popup window (isPopup): a tabbed module with a tab for
      * each colour of tile, holding the tiles of that colour that aren't on the board, each where
-     * it's been put in the tab.  Each tab is one of the tray's slots for the tiles it contains
-     * (containerSlot, its colour).
+     * it's been put in the tab, and one for the share price index.  Each tab is one of the tray's
+     * slots for what it contains (containerSlot, its colour, or SPI).
      */
     const createTileTray = (_tabularData, visualisation) => {
 
@@ -2003,9 +2012,12 @@
         const tabIdPrefix = Ren.TextUtils.cleanForCssClassName(visualisation.visualisationId ?? "board-game-1825-tiles");
 
         const { element: tabbedModule } = Ren.CreateTabbedModule(null, {
-            tabs: TILE_TRAY_TABS.map(colour => ({
-                tabId: tabIdPrefix + "-" + colour.toLowerCase(),
-                headerHtml: "<h2>" + colour + "</h2>",
+            tabs: [...TILE_TRAY_TABS, TILE_TRAY_SPI_TAB].map(name => ({
+                tabId: tabIdPrefix + "-" + name.toLowerCase(),
+                tabAttributes: name === TILE_TRAY_SPI_TAB
+                    ? [{ name: "class", value: "board-game-1825-tile-tray__tab--spi" }]
+                    : [],
+                headerHtml: "<h2>" + name + "</h2>",
                 contentHtml: "",
                 tabContentGuid: Ren.RandomUtils.generateRandomClassName("tab-content")
             }))
@@ -2017,15 +2029,19 @@
         const contents = tabbedModule.querySelectorAll(":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-content");
         const headers = tabbedModule.querySelectorAll(":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-header");
 
-        TILE_TRAY_TABS.forEach((colour, index) => {
+        [...TILE_TRAY_TABS, TILE_TRAY_SPI_TAB].forEach((name, index) => {
 
-            // Each tab's header in its tiles' colour.
+            const isSpi = name === TILE_TRAY_SPI_TAB;
+
+            // Each tab's header in its tiles' colour, or the share price index's.
             headers[index]?.classList.add("board-game-1825-tile-tray__tab-header");
-            headers[index]?.style.setProperty("--tile-tray-tab-colour", HEX_COLOURS[colour]);
+            headers[index]?.style.setProperty("--tile-tray-tab-colour", isSpi ? SPI_COLOUR : HEX_COLOURS[name]);
 
-            contents[index].classList.add("board-game-1825-tile-tray__tiles", "board-game-1825-tile-tray__tiles--" + colour.toLowerCase());
+            // Only the tabs for tiles have the class that lets tiles be dropped in them (see getTrayTabAt).
+            contents[index].classList.add("board-game-1825-tile-tray__tab-content");
+            if (!isSpi) contents[index].classList.add("board-game-1825-tile-tray__tiles", "board-game-1825-tile-tray__tiles--" + name.toLowerCase());
 
-            Ren.VisualisationContainers.registerChildrenElement(visualisation, contents[index], colour);
+            Ren.VisualisationContainers.registerChildrenElement(visualisation, contents[index], name);
         });
 
         tray.addEventListener("mousedown", event => dragTrayWindow(tray, event));
@@ -2046,7 +2062,7 @@
         const target = event.target;
         const isBackground = target === tray ||
             target.classList.contains("board-game-1825-tile-tray__tabs") ||
-            target.classList.contains("board-game-1825-tile-tray__tiles");
+            target.classList.contains("board-game-1825-tile-tray__tab-content");
 
         if (!isBackground) return;
 
@@ -2891,6 +2907,397 @@
             element: card
         };
     };
+
+    // A train card, in the units it's drawn in, 18 to a millimetre of the real ones, which are 52mm
+    // by 38mm.
+    const TRAIN_CARD_WIDTH = 936;
+    const TRAIN_CARD_HEIGHT = 684;
+    const TRAIN_CARD_INK = "#17151f";
+    const TRAIN_CARD_FONT = "Futura, 'Century Gothic', 'Trebuchet MS', Arial, sans-serif";
+    const TRAIN_CARD_CAPTION_FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+
+    // The trains, by their numbers, which a card names its train by (trainNumber), measured from
+    // photos of the cards: the price, in pounds, where the number, price and caption are, as their
+    // left ends, widths and baselines, and the picture of the train, as SVG markup.  A picture's y
+    // is 0 at the rails, which are at railsY, and negative above them.  Its shapes are solid, other
+    // than those in its groups of black lines, such as its wheels, and of white ones, over them.
+    const TRAINS = [
+        {
+            number: 2,
+            price: 180,
+            caption: "MATTHEW KIRTLEY, 1856",
+            numberPlace: { x: 112, y: 255, width: 117 },
+            pricePlace: { x: 622, y: 163, width: 240 },
+            captionPlace: { x: 222, y: 614, width: 577 },
+            railsY: 522,
+            picture: `
+                <g fill="none" stroke="#17151f" stroke-width="2.5">
+                    <path d="M155 0 H868" stroke-width="3" />
+                    <circle cx="255" cy="-34" r="33" /><circle cx="391" cy="-53" r="52" /><circle cx="519" cy="-34" r="33" />
+                    <circle cx="627" cy="-33" r="32" /><circle cx="717" cy="-33" r="32" /><circle cx="804" cy="-33" r="32" />
+                    <path d="M342 -193 H384 L387 -135 M470 -150 V-168 H507 V-143 M500 -176 H520 M255 -36 H519 M582 -24 H830" />
+                </g>
+                <path d="M226 -207 H252 V-196 H249 L251 -143 H262 V-70 H222 C208 -80 206 -118 214 -138 L229 -143 V-196 H226 Z" />
+                <path d="M268 -136 H427 V-146 H458 V-160 H472 V-146 H510 V-70 H268 Z" />
+                <path d="M327 -134 V-168 C327 -184 334 -186 337 -193 H349 C352 -186 360 -184 360 -168 V-134 Z" />
+                <path d="M465 -117 H557 V-70 H465 Z" />
+                <path d="M170 -64 H562 V-50 H170 Z M170 -80 H180 V-64 H170 Z" />
+                <path d="M234 -50 H276 L262 -22 H248 Z M498 -50 H540 L526 -22 H512 Z M352 -64 C362 -82 420 -82 430 -64 L402 -36 H380 Z" />
+                <path d="M577 -126 L584 -134 H832 V-70 H577 Z M762 -146 H817 V-133 H762 Z" />
+                <path d="M572 -71 H866 V-55 H572 Z" />
+                <path d="M577 -55 H846 C834 -50 826 -40 820 -18 H790 C784 -48 741 -48 733 -18 H701 C695 -48 652 -48 643 -18 H611 C605 -38 592 -44 577 -46 Z" />
+                <g fill="none" stroke="#fff" stroke-width="3">
+                    <path d="M265 -142 V-72 M222 -76 C245 -68 262 -70 272 -76 L502 -141 M464 -70 V-118 H557 M427 -136 V-118" />
+                    <path d="M338 -68 C350 -108 428 -112 446 -68" />
+                    <path d="M577 -121 H832 M608 -84 H648 L640 -76 H616 Z M696 -84 H736 L728 -76 H704 Z M782 -84 H822 L814 -76 H790 Z" />
+                </g>`
+        },
+        {
+            number: 3,
+            price: 300,
+            caption: "PATRICK STIRLING, 1870",
+            numberPlace: { x: 88, y: 294, width: 120 },
+            pricePlace: { x: 572, y: 192, width: 275 },
+            captionPlace: { x: 204, y: 656, width: 576 },
+            railsY: 566,
+            picture: `
+                <g fill="none" stroke="#17151f" stroke-width="2.5">
+                    <path d="M92 0 H897" stroke-width="3" />
+                    <circle cx="132" cy="-30" r="29" /><circle cx="240" cy="-30" r="29" /><circle cx="512" cy="-35" r="33" />
+                    <circle cx="630" cy="-26" r="25" /><circle cx="732" cy="-26" r="25" /><circle cx="832" cy="-26" r="25" />
+                    <path d="M92 -66 H560 M582 -150 V-165 H886 V-150 M666 -165 V-150 M736 -165 V-150 M806 -165 V-150" />
+                    <path d="M92 -34 C98 -64 160 -66 172 -44 C184 -22 202 -22 214 -44 C226 -66 264 -66 276 -18" stroke-width="7" />
+                </g>
+                <path d="M171 -216 H196 V-206 H192 L194 -158 H209 V-52 H162 V-132 C162 -150 166 -156 174 -158 L176 -206 H171 Z" />
+                <path d="M212 -156 H452 C460 -164 463 -176 464 -190 L461 -198 H478 L475 -190 C476 -176 480 -164 490 -156 V-76 H212 Z" />
+                <path d="M495 -184 H534 V-118 H547 V-70 H495 Z M492 -76 H547 V-66 H492 Z" />
+                <path d="M126 -66 L160 -84 V-60 Z M64 -62 H70 V-58 H94 V-50 H70 V-46 H64 Z M530 -64 H548 L562 -20 H540 Z" />
+                <circle cx="372" cy="-62" r="61" fill="#fff" stroke="#17151f" stroke-width="3" />
+                <path d="M317 -88 C335 -134 409 -134 427 -88 C404 -116 340 -116 317 -88 Z" />
+                <path d="M272 -62 L370 -55" fill="none" stroke="#17151f" stroke-width="6" />
+                <path d="M362 -70 C372 -76 382 -70 381 -60 C380 -50 366 -48 362 -54 Z" />
+                <path d="M574 -142 L584 -150 H884 V-64 H574 Z" />
+                <path d="M569 -60 H888 V-56 H904 V-46 H886 L872 -14 H814 C808 -50 756 -50 750 -14 H714 C708 -50 656 -50 650 -14 H569 Z" />
+                <g fill="none" stroke="#fff" stroke-width="3.5">
+                    <path d="M210 -154 V-74 H300 M302 -74 C308 -158 436 -158 442 -74 H545 M280 -76 V-118 H318 M428 -118 H492 M493 -150 V-76 M581 -140 V-70" />
+                </g>`
+        },
+        {
+            number: 4,
+            price: 430,
+            caption: "FRANCIS WEBB, 1891",
+            numberPlace: { x: 85, y: 283, width: 130 },
+            pricePlace: { x: 560, y: 197, width: 287 },
+            captionPlace: { x: 250, y: 648, width: 472 },
+            railsY: 550,
+            picture: `
+                <g fill="none" stroke="#17151f" stroke-width="2.5">
+                    <path d="M167 0 H820" stroke-width="3" />
+                    <circle cx="245" cy="-27" r="26" />
+                    <circle cx="602" cy="-26" r="25" /><circle cx="695" cy="-26" r="25" /><circle cx="785" cy="-26" r="25" />
+                    <path d="M602 -26 H785 M625 -110 V-123 H817 V-110 M680 -123 V-110 M735 -123 V-110 M402 -165 H450" />
+                </g>
+                <path d="M207 -198 H230 C234 -194 234 -190 230 -187 H207 C203 -190 203 -194 207 -198 Z M209 -183 H228 L230 -138 H207 Z" />
+                <path d="M200 -135 H235 V-70 H200 Z M194 -106 H200 V-98 H194 Z M241 -135 H445 V-60 H241 Z" />
+                <path d="M290 -137 V-170 C290 -188 321 -188 321 -170 V-137 Z" />
+                <path d="M402 -137 C402 -146 408 -148 408 -154 L404 -166 H426 L421 -154 C421 -148 428 -146 428 -137 Z" />
+                <path d="M447 -168 H489 V-161 H478 C470 -146 474 -126 488 -113 H447 Z" />
+                <path d="M425 -111 H530 V-60 H425 Z" />
+                <path d="M167 -60 H535 V-52 H167 Z M207 -52 H214 L211 -12 H207 Z M200 -70 H300 V-64 H200 Z" />
+                <circle cx="351" cy="-49" r="48" fill="#fff" stroke="#17151f" stroke-width="3" />
+                <circle cx="473" cy="-49" r="48" fill="#fff" stroke="#17151f" stroke-width="3" />
+                <path d="M307 -68 C318 -108 384 -108 395 -68 H374 C368 -82 334 -82 328 -68 Z M429 -68 C440 -108 506 -108 517 -68 H496 C490 -82 456 -82 450 -68 Z" />
+                <path d="M303 -60 H399 M425 -60 H521" fill="none" stroke="#17151f" stroke-width="5" />
+                <path d="M351 -46 H473" fill="none" stroke="#17151f" stroke-width="6" />
+                <circle cx="351" cy="-49" r="8" /><circle cx="473" cy="-49" r="8" />
+                <path d="M542 -96 L556 -108 H815 V-58 H542 Z M567 -129 H613 V-115 H567 Z M572 -115 H608 V-108 H572 Z" />
+                <path d="M533 -57 H835 V-52 L822 -47 H533 Z" />
+                <g fill="none" stroke="#fff" stroke-width="3.5">
+                    <path d="M238 -138 V-74 M297 -66 C304 -114 398 -114 405 -66 M446 -138 V-112 M424 -64 V-112 H530 M419 -66 C426 -112 520 -112 527 -66" />
+                </g>`
+        },
+        {
+            number: 5,
+            price: 550,
+            caption: "JOHN McINTOSH, 1900",
+            numberPlace: { x: 95, y: 270, width: 119 },
+            pricePlace: { x: 551, y: 194, width: 297 },
+            captionPlace: { x: 232, y: 652, width: 499 },
+            railsY: 554,
+            picture: `
+                <g fill="none" stroke="#17151f" stroke-width="2.5">
+                    <path d="M43 0 H848" stroke-width="3" />
+                    <circle cx="101" cy="-26" r="25" /><circle cx="193" cy="-26" r="25" />
+                    <circle cx="565" cy="-23" r="22" /><circle cx="643" cy="-23" r="22" />
+                    <circle cx="721" cy="-23" r="22" /><circle cx="798" cy="-23" r="22" />
+                    <path d="M66 -62 V-84 M495 -172 V-62" />
+                </g>
+                <path d="M136 -190 H163 L158 -176 V-157 H164 L170 -148 V-66 H126 V-120 C126 -140 130 -154 141 -157 V-176 Z" />
+                <path d="M176 -151 H423 V-62 H340 V-86 H176 Z" />
+                <path d="M256 -152 L260 -178 C262 -190 281 -190 283 -178 L287 -152 Z M386 -152 L390 -178 C392 -186 404 -186 406 -178 L410 -152 Z" />
+                <path d="M403 -179 H498 V-172 H403 Z M425 -168 H495 V-160 C470 -158 460 -146 464 -134 C468 -120 480 -114 495 -114 V-60 H425 Z" />
+                <path d="M60 -63 H498 V-56 H60 Z M42 -62 H48 V-60 H60 V-54 H48 V-52 H42 Z M130 -31 H162 V-23 H130 Z M231 -57 H244 V-32 H231 Z M480 -56 H495 V-20 H478 L486 -34 Z" />
+                <circle cx="303" cy="-48" r="47" fill="#fff" stroke="#17151f" stroke-width="3" />
+                <circle cx="438" cy="-48" r="47" fill="#fff" stroke="#17151f" stroke-width="3" />
+                <path d="M258 -62 C266 -110 340 -110 348 -62 H324 C318 -76 288 -76 282 -62 Z M394 -62 C402 -106 474 -106 482 -62 H459 C453 -76 423 -76 417 -62 Z" />
+                <path d="M258 -60 H348 M393 -60 H483" fill="none" stroke="#17151f" stroke-width="5" />
+                <path d="M303 -43 H438" fill="none" stroke="#17151f" stroke-width="7" />
+                <circle cx="303" cy="-48" r="9" /><circle cx="438" cy="-48" r="9" />
+                <path d="M538 -132 H840 V-123 H538 Z M528 -120 H836 V-58 H513 V-112 H528 Z" />
+                <path d="M515 -56 H528 L524 -26 L514 -32 Z M836 -50 H852 V-42 H836 Z" />
+                <path d="M540 -55 H682 L672 -42 L660 -18 H642 C628 -38 582 -38 568 -18 H552 L546 -42 Z M696 -55 H838 L828 -42 L816 -18 H798 C784 -38 738 -38 724 -18 H708 L702 -42 Z" />
+                <g fill="none" stroke="#fff" stroke-width="3.5">
+                    <path d="M173 -150 V-84 H256 M250 -64 C256 -116 350 -116 356 -64 M386 -64 C390 -90 404 -98 423 -104 V-168 M528 -121 H838" />
+                    <circle cx="565" cy="-25" r="7" /><circle cx="643" cy="-25" r="7" /><circle cx="721" cy="-25" r="7" /><circle cx="798" cy="-25" r="7" />
+                </g>`
+        }
+    ];
+
+    /**
+     * Creates a train card, for the train with its trainNumber, shown in a popup window of its own
+     * (see createCard): the number, which is how many stations the train can run to, its price, and
+     * the locomotive's picture over its designer's name and year.  A card of no known train is blank.
+     */
+    const createTrainCard = (_tabularData, visualisation) => {
+
+        const train = TRAINS.find(candidate => candidate.number === Number(visualisation.trainNumber));
+
+        const { card, svg } = createCard(visualisation, {
+            width: TRAIN_CARD_WIDTH,
+            height: TRAIN_CARD_HEIGHT,
+            cssClass: "board-game-1825-train-card",
+            label: train
+                ? train.number + " train, \u00a3" + train.price + ", " + train.caption
+                : "Train card"
+        });
+
+        if (!train) return { element: card };
+
+        // Text from its place's left end, stretched to its width, whichever font it's in, with an
+        // outline of the given width to thicken it.
+        const addLabel = (text, place, size, outlineWidth, fontFamily) => {
+
+            const label = createSvgElement("text", {
+                x: place.x,
+                y: place.y,
+                fill: TRAIN_CARD_INK,
+                stroke: TRAIN_CARD_INK,
+                "stroke-width": outlineWidth,
+                "font-family": fontFamily,
+                "font-size": size,
+                textLength: place.width,
+                lengthAdjust: "spacingAndGlyphs"
+            });
+
+            label.textContent = text;
+            svg.appendChild(label);
+        };
+
+        addLabel(String(train.number), train.numberPlace, 246, 9, TRAIN_CARD_FONT);
+        addLabel("\u00a3" + train.price, train.pricePlace, 114, 2, TRAIN_CARD_FONT);
+        addLabel(train.caption, train.captionPlace, 43, 0, TRAIN_CARD_CAPTION_FONT);
+
+        const picture = createSvgElement("g", {
+            fill: TRAIN_CARD_INK,
+            transform: "translate(0 " + train.railsY + ")"
+        });
+
+        picture.innerHTML = train.picture;
+        svg.appendChild(picture);
+
+        return {
+            element: card
+        };
+    };
+
+    // The share price index, in the units it's drawn in, ten to a millimetre of the real one, which
+    // is 290mm by 102mm.  It's drawn as it's read, with its long sides at the top and bottom, and
+    // then turned a quarter clockwise, to stand on end.
+    const SPI_LENGTH = 2900;
+    const SPI_BREADTH = 1020;
+    const SPI_MARGIN = 25;
+
+    // The share price index's lettering, which was drawn by a plotter: the characters it uses of the
+    // Hershey Fonts' serif medium italic, each as its advance and the SVG path of its pen strokes, in
+    // units of which its capitals and figures are 662 high, with y upwards from the baseline.
+    //
+    // The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U. S.
+    // National Bureau of Standards.  The format of the font data in the distribution these were
+    // converted from was originally created by James Hurt, Cognition, Inc., 900 Technology Park Drive,
+    // Billerica, MA 01821 (mit-eddie!ci-dandelion!hurt).
+    const PLOTTER_CAP_HEIGHT = 662;
+    const PLOTTER_GLYPHS = {
+        "0": { advance: 662, path: "M378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L220 0L284 0L378 31.5L441 94.5L504 189L536 284L567 410L567 504L536 598L504 630L441 662L378 662M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L220 0M284 0L346 31.5L410 94.5L472 189L504 284L536 410L536 504L504 598L441 662" },
+        "1": { advance: 662, path: "M378 536L220 0M441 662L252 0M441 662L346 567L252 504L189 472M410 567L284 504L189 472" },
+        "2": { advance: 662, path: "M220 536L252 504L220 472L189 504L189 536L220 598L252 630L346 662L441 662L536 630L567 567L567 504L536 441L472 378L378 315L252 252L158 189L94.5 126L31.5 0M441 662L504 630L536 567L536 504L504 441L441 378L252 252M63 63L94.5 94.5L158 94.5L315 31.5L410 31.5L472 63L504 126M158 94.5L315 0L410 0L472 31.5L504 126" },
+        "3": { advance: 662, path: "M220 536L252 504L220 472L189 504L189 536L220 598L252 630L346 662L441 662L536 630L567 567L567 504L536 441L441 378L346 346M441 662L504 630L536 567L536 504L504 441L441 378M284 346L346 346L441 315L472 284L504 220L504 126L472 63L441 31.5L346 0L220 0L126 31.5L94.5 63L63 126L63 158L94.5 189L126 158L94.5 126M346 346L410 315L441 284L472 220L472 126L441 63L410 31.5L346 0" },
+        "4": { advance: 662, path: "M504 630L315 0M536 662L346 0M536 662L63 189L567 189" },
+        "5": { advance: 662, path: "M284 662L126 346M284 662L598 662M284 630L441 630L598 662M126 346L158 378L252 410L346 410L441 378L472 346L504 284L504 189L472 94.5L410 31.5L315 0L220 0L126 31.5L94.5 63L63 126L63 158L94.5 189L126 158L94.5 126M346 410L410 378L441 346L472 284L472 189L441 94.5L378 31.5L315 0" },
+        "6": { advance: 662, path: "M536 567L504 536L536 504L567 536L567 567L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 126L126 63L158 31.5L220 0L315 0L410 31.5L472 94.5L504 158L504 252L472 315L441 346L378 378L284 378L220 346L158 284L126 220M378 662L315 630L252 567L189 472L158 378L126 252L126 94.5L158 31.5M315 0L378 31.5L441 94.5L472 158L472 284L441 346" },
+        "7": { advance: 662, path: "M189 662L126 472M598 662L567 567L504 472L346 284L284 189L252 126L220 0M504 472L315 284L252 189L220 126L189 0M158 567L252 662L315 662L472 567M189 598L252 630L315 630L472 567L536 567L567 598L598 662" },
+        "8": { advance: 662, path: "M346 662L252 630L220 598L189 536L189 441L220 378L284 346L378 346L504 378L536 410L567 472L567 567L536 630L441 662L346 662M346 662L284 630L252 598L220 536L220 441L252 378L284 346M378 346L472 378L504 410L536 472L536 567L504 630L441 662M284 346L158 315L94.5 252L63 189L63 94.5L94.5 31.5L189 0L315 0L441 31.5L472 63L504 126L504 220L472 284L441 315L378 346M284 346L189 315L126 252L94.5 189L94.5 94.5L126 31.5L189 0M315 0L410 31.5L441 63L472 126L472 252L441 315" },
+        "9": { advance: 662, path: "M536 441L504 378L441 315L378 284L284 284L220 315L189 346L158 410L158 504L189 567L252 630L346 662L441 662L504 630L536 598L567 536L567 410L536 284L504 189L441 94.5L378 31.5L284 0L189 0L126 31.5L94.5 94.5L94.5 126L126 158L158 126L126 94.5M220 315L189 378L189 504L220 567L284 630L346 662M504 630L536 567L536 410L504 284L472 189L410 94.5L346 31.5L284 0" },
+        "B": { advance: 756, path: "M284 662L94.5 0M315 662L126 0M189 662L536 662L630 630L662 567L662 504L630 410L598 378L504 346M536 662L598 630L630 567L630 504L598 410L567 378L504 346M220 346L504 346L567 315L598 252L598 189L567 94.5L504 31.5L378 0L0 0M504 346L536 315L567 252L567 189L536 94.5L472 31.5L378 0" },
+        "C": { advance: 662, path: "M567 598L598 598L630 662L598 472L598 536L567 598L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L252 0L346 0L410 31.5L472 94.5L504 158M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L189 31.5L252 0" },
+        "E": { advance: 724, path: "M284 662L94.5 0M315 662L126 0M441 472L378 220M189 662L662 662L630 472L630 662M220 346L410 346M0 0L472 0L536 158L441 0" },
+        "G": { advance: 693, path: "M567 598L598 598L630 662L598 472L598 536L567 598L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L252 0L315 0L410 31.5L472 94.5L536 220M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L189 31.5L252 0M315 0L378 31.5L441 94.5L504 220M410 220L630 220" },
+        "L": { advance: 630, path: "M284 662L94.5 0M315 662L126 0M189 662L410 662M0 0L472 0L536 189L441 0" },
+        "N": { advance: 788, path: "M284 662L94.5 0M284 662L504 94.5M284 567L504 0M693 662L504 0M189 662L284 662M598 662L788 662M0 0L189 0" },
+        "R": { advance: 756, path: "M284 662L94.5 0M315 662L126 0M189 662L536 662L630 630L662 567L662 504L630 410L598 378L504 346L220 346M536 662L598 630L630 567L630 504L598 410L567 378L504 346M378 346L441 315L472 284L504 31.5L536 0L598 0L630 63L630 94.5M472 284L536 63L567 31.5L598 31.5L630 63M0 0L220 0" },
+        "S": { advance: 724, path: "M598 598L630 598L662 662L630 472L630 536L598 598L567 630L472 662L346 662L252 630L189 567L189 504L220 441L252 410L472 284L536 220M189 504L252 441L472 315L504 284L536 220L536 126L504 63L472 31.5L378 0L252 0L158 31.5L126 63L94.5 126L94.5 189L63 0L94.5 63L126 63" },
+        "W": { advance: 819, path: "M252 662L189 0M284 662L220 63M504 662L189 0M504 662L441 0M536 662L472 63M756 662L441 0M158 662L378 662M662 662L850 662" }
+    };
+
+    // The width of the plotter's pen, and the heights of the prices and the companies' initials.
+    const SPI_PEN_WIDTH = 3;
+    const SPI_PRICE_HEIGHT = 59;
+    const SPI_INITIALS_HEIGHT = 34;
+
+    // Its prices, in pounds, row by row, each row going on from the end of the one before.  The first
+    // square holds two, 0 and 5, either side of a diagonal line.
+    const SPI_PRICES = [
+        [[0, 5], 10, 16, 24, 34, 42, 49, 55, 61],
+        [67, 71, 76, 82, 90, 100, 112, 126, 142],
+        [160, 180, 205, 230, 255, 280, 300, 320, 340]
+    ];
+
+    /**
+     * Creates the share price index, which fills the tile tray's tab for it, as large as fits with
+     * its shape: a square for each price, with the initials of the companies whose shares start at
+     * that price (see SHARE_COMPANIES).
+     */
+    const createSharePriceIndex = (_tabularData, visualisation) => {
+
+        visualisation.element.classList.add("board-game-1825-share-price-index");
+
+        const element = document.createElement("div");
+        element.classList.add("board-game-1825-share-price-index__content");
+
+        const svg = createSvgElement("svg", {
+            viewBox: "0 0 " + SPI_BREADTH + " " + SPI_LENGTH,
+            class: "board-game-1825-share-price-index__drawing",
+            role: "img",
+            "aria-label": "Share price index"
+        });
+
+        element.appendChild(svg);
+
+        const index = createSvgElement("g", { transform: "translate(" + SPI_BREADTH + " 0) rotate(90)" });
+        svg.appendChild(index);
+
+        index.appendChild(createSvgElement("rect", { width: SPI_LENGTH, height: SPI_BREADTH, fill: SPI_COLOUR }));
+
+        const columnWidth = (SPI_LENGTH - 2 * SPI_MARGIN) / SPI_PRICES[0].length;
+        const rowHeight = (SPI_BREADTH - 2 * SPI_MARGIN) / SPI_PRICES.length;
+        const right = SPI_LENGTH - SPI_MARGIN;
+        const bottom = SPI_BREADTH - SPI_MARGIN;
+
+        const addLine = (x1, y1, x2, y2) => index.appendChild(createSvgElement("line", {
+            x1, y1, x2, y2, stroke: "#fff", "stroke-width": 8
+        }));
+
+        // Text in the plotter's lettering, of the given height, from the left end of its baseline.
+        const addLabel = (text, x, y, height) => {
+
+            const scale = height / PLOTTER_CAP_HEIGHT;
+
+            const label = createSvgElement("g", {
+                transform: "translate(" + x + " " + y + ") scale(" + scale + " " + -scale + ")",
+                fill: "none",
+                stroke: "#fff",
+                "stroke-width": SPI_PEN_WIDTH / scale,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round"
+            });
+
+            let glyphX = 0;
+
+            for (const character of text) {
+
+                const glyph = PLOTTER_GLYPHS[character];
+
+                if (!glyph) continue;
+
+                label.appendChild(createSvgElement("path", { d: glyph.path, transform: "translate(" + glyphX + " 0)" }));
+                glyphX += glyph.advance;
+            }
+
+            index.appendChild(label);
+        };
+
+        for (let column = 1; column < SPI_PRICES[0].length; column++) {
+
+            addLine(SPI_MARGIN + column * columnWidth, SPI_MARGIN, SPI_MARGIN + column * columnWidth, bottom);
+        }
+
+        for (let row = 1; row < SPI_PRICES.length; row++) {
+
+            addLine(SPI_MARGIN, SPI_MARGIN + row * rowHeight, right, SPI_MARGIN + row * rowHeight);
+        }
+
+        index.appendChild(createSvgElement("rect", {
+            x: SPI_MARGIN,
+            y: SPI_MARGIN,
+            width: right - SPI_MARGIN,
+            height: bottom - SPI_MARGIN,
+            fill: "none",
+            stroke: "#fff",
+            "stroke-width": 13
+        }));
+
+        SPI_PRICES.forEach((prices, row) => prices.forEach((price, column) => {
+
+            const x = SPI_MARGIN + column * columnWidth;
+            const y = SPI_MARGIN + row * rowHeight;
+
+            if (Array.isArray(price)) {
+
+                addLine(x, y + rowHeight, x + columnWidth, y);
+                addLabel(String(price[0]), x + 32, y + 190, SPI_PRICE_HEIGHT);
+                addLabel(String(price[1]), x + 222, y + 190, SPI_PRICE_HEIGHT);
+                return;
+            }
+
+            addLabel(String(price), x + 33, y + 190, SPI_PRICE_HEIGHT);
+
+            SHARE_COMPANIES.filter(company => company.price === price)
+                .forEach((company, line) => addLabel(company.code, x + 30, y + 53 + 50 * line, SPI_INITIALS_HEIGHT));
+        }));
+
+        return {
+            element
+        };
+    };
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825SharePriceIndex",
+            tagName: "ren-board-game-1825-share-price-index",
+            renderImmediately: true,
+            availableOptions: {},
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createSharePriceIndex
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825TrainCard",
+            tagName: "ren-board-game-1825-train-card",
+            renderImmediately: true,
+            availableOptions: {
+                trainNumber: "Number"
+            },
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createTrainCard
+        },
+        { selfClosing: true });
 
     Ren.Extensions.registerVisualisationType(
         {

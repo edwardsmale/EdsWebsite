@@ -223,11 +223,29 @@
     display: none;
 }
 
-/* Each tab's tiles fill the tray below the tabs' headers, which are 25px high, as Ren's own
+/* The share price index's tab, at the right of the tray, away from the tiles' tabs, with white text
+   on its dark blue, which is dimmed less than the tiles' colours when it isn't selected. */
+.board-game-1825-tile-tray__tab--spi {
+    margin-left: auto;
+}
+
+.board-game-1825-tile-tray__tab--spi > .board-game-1825-tile-tray__tab-header h2 {
+    color: #fff;
+}
+
+.board-game-1825-tile-tray__tab--spi:not(.ren-tabbed-module__tab--selected) > .board-game-1825-tile-tray__tab-header {
+    filter: brightness(0.8);
+}
+
+.board-game-1825-tile-tray__tab--spi:not(.ren-tabbed-module__tab--selected) > .board-game-1825-tile-tray__tab-header:hover {
+    filter: brightness(0.95);
+}
+
+/* Each tab's contents fill the tray below the tabs' headers, which are 25px high, as Ren's own
    rule for a tab's content takes them to be, with its background, by which the tray's window is
    dragged.  Ren sizes a tab's content to fit what's in it, by its inline style, which the tray's
    tabs override, to fill it whatever is in them. */
-.board-game-1825-tile-tray__tiles {
+.board-game-1825-tile-tray__tab-content {
     top: 25px;
     bottom: 0;
     left: 0;
@@ -239,6 +257,31 @@
     background: #22271e;
     border-top: none;
     cursor: grab;
+}
+
+/* The share price index (see createSharePriceIndex), filling its tab but for a small margin.  Ren
+   stretches its height, as it does a tile's in the tray, which this is as specific as, by naming
+   its class twice. */
+.board-game-1825-share-price-index.board-game-1825-share-price-index {
+    position: absolute;
+    inset: 8px;
+    width: auto;
+    height: auto;
+    cursor: default;
+    user-select: none;
+}
+
+.board-game-1825-share-price-index__content {
+    position: absolute;
+    inset: 0;
+}
+
+.board-game-1825-share-price-index__drawing {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
 /* A tile (see createTile): moved by dragging it, as the open hand shows, and touches drag it
@@ -305,7 +348,8 @@
     height: auto;
 }
 
-/* A share certificate's window has a thin shadow all round, so each shows in a stack of them. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-share-certificate) {
+/* A share certificate's window, and a train card's, has a thin shadow all round, so each shows in a
+   stack of them. */
+.ren-report-popup-window--popped-in:has(.board-game-1825-share-certificate, .board-game-1825-train-card) {
     box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
 }
