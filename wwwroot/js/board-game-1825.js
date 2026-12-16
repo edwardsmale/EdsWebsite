@@ -2892,13 +2892,6 @@
         };
     };
 
-    // The page opens in edit mode, once Ren has put its Edit switch in the report's header, which
-    // it does as the page loads, before this, as Ren's handler was added first.
-    Ren.Messages.Events.pageLoaded.handle(() => {
-
-        if (!Ren.ReportEditModeModule.getIsEditMode()) Ren.ReportEditModeModule.toggleEditMode();
-    });
-
     Ren.Extensions.registerVisualisationType(
         {
             visualisationTypeName: "BoardGame1825TileTray",
