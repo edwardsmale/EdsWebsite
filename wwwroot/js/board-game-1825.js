@@ -23,6 +23,10 @@
  *   SHARE_COMPANIES, its director's or an ordinary one, also in a popup window of its own.
  * - BoardGame1825TrainCard, the card of one of the trains in TRAINS, also in a popup window of its
  *   own.
+ * - BoardGame1825Bank, the bank's money.
+ * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
+ *   are laid out over, by the cards' playerNumber and ownerCompanyCode, and which contains the
+ *   tokens given to companies' directors (see arrangePlayers).
  *
  * Hexes have their points at the top and bottom, and odd rows sit half a hex to the left of even
  * ones.  The hexes' contents are positioned as in the 1825_01 app's XML layouts, in its pixels,
@@ -2241,7 +2245,7 @@
      */
     const movePiece = (visualisation, container, slot, place, applyPosition) => {
 
-        for (const key of ["column", "row", "trayX", "trayY", "boardX", "boardY", "spiX", "spiY", "containerSlot"]) {
+        for (const key of ["column", "row", "trayX", "trayY", "boardX", "boardY", "spiX", "spiY", "playerNumber", "containerSlot"]) {
             delete visualisation[key];
         }
 
@@ -2261,6 +2265,9 @@
         applyPosition(visualisation);
 
         Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
+
+        // A token may have been given to a player, or taken from one.
+        if (isToken(visualisation)) arrangePlayers();
     };
 
     /**
@@ -2351,6 +2358,8 @@
 
             copy.style.left = left + "px";
             copy.style.top = top + "px";
+
+            if (isToken(visualisation)) highlightPlayerPanelAt(left + startRect.width / 2, top + startRect.height / 2);
         };
 
         const onEnd = endEvent => {
@@ -2363,6 +2372,7 @@
 
             copy.remove();
             element.classList.remove("board-game-1825-dragged");
+            highlightPlayerPanelAt();
 
             if (endEvent.type === "pointerup") drop(visualisation, left, top, startRect.width, startRect.height);
         };
@@ -2662,6 +2672,9 @@
 
             if (event.button === 0) dragPopupWindow(card, event);
         });
+
+        // Put with the others its player holds, if it's held.
+        if (isHeld(visualisation)) arrangePlayers();
 
         return { card, svg };
     };
@@ -3382,17 +3395,25 @@
     /**
      * Positions the token's element by where it is: on the board, with its centre at boardX and
      * boardY, in the board's units; on the share price index, with its centre at spiX and spiY, in
-     * the index's units; or in the token tray, at trayX and trayY, in pixels from its top left.
+     * the index's units; or in the token tray, at trayX and trayY, in pixels from its top left.  One
+     * given to a player is placed with what they hold (see arrangePlayer).
      */
     const applyTokenPosition = (visualisation) => {
 
         const { element, boardX, boardY, spiX, spiY, trayX, trayY } = visualisation;
         const onBoard = Number.isFinite(boardX) && Number.isFinite(boardY);
         const onIndex = !onBoard && Number.isFinite(spiX) && Number.isFinite(spiY);
+        const isWithPlayer = isHeld(visualisation);
 
         element.classList.toggle("board-game-1825-token--on-board", onBoard);
         element.classList.toggle("board-game-1825-token--on-index", onIndex);
-        element.classList.toggle("board-game-1825-token--in-tray", !onBoard && !onIndex);
+        element.classList.toggle("board-game-1825-token--with-player", isWithPlayer);
+        element.classList.toggle("board-game-1825-token--in-tray", !onBoard && !onIndex && !isWithPlayer);
+
+        if (isWithPlayer) {
+            arrangePlayers();
+            return;
+        }
 
         element.style.setProperty("--token-x", String(onBoard ? boardX : onIndex ? spiX : trayX ?? 0));
         element.style.setProperty("--token-y", String(onBoard ? boardY : onIndex ? spiY : trayY ?? 0));
@@ -3461,13 +3482,22 @@
 
     /**
      * Drops the token, dragged to where its top left corner is at the given point on the screen: on
-     * the board, where it goes onto a station it's near, on the share price index, or in the token
-     * tray.  Dropped anywhere else, it stays where it was.
+     * the board, where it goes onto a station it's near, on the share price index, in the token
+     * tray, or on its company's director's panel (see giveTokenToPlayer).  Dropped anywhere else, it
+     * stays where it was.
      */
     const dropToken = (visualisation, left, top, width, height) => {
 
         const centreX = left + width / 2;
         const centreY = top + height / 2;
+
+        const playerNumber = getPlayerNumberAt(centreX, centreY);
+
+        if (playerNumber !== null) {
+
+            giveTokenToPlayer(visualisation, playerNumber);
+            return;
+        }
 
         const point = getBoardPointAt(centreX, centreY);
 
@@ -3572,8 +3602,8 @@
 
     /**
      * Creates a token, of the company with its companyCode, which is dragged with the main mouse
-     * button between the token tray, the board and the share price index, and contained by whichever
-     * it's on, so moves with it (see applyTokenPosition).  Its position is set on the visualisation,
+     * button between the token tray, the board, the share price index and the players, and contained
+     * by whichever it's on, so moves with it (see applyTokenPosition).  Its position is set on it,
      * so Ctrl+S saves it in the report's settings.
      */
     const createToken = (_tabularData, visualisation) => {
@@ -3584,6 +3614,7 @@
         element.style.setProperty("--token-tray-size", String(TOKEN_TRAY_SIZE));
         element.style.setProperty("--token-board-size", String(TOKEN_BOARD_SIZE));
         element.style.setProperty("--token-spi-size", String(TOKEN_SPI_SIZE));
+        element.style.setProperty("--token-held-size", String(HELD_TOKEN_SIZE));
 
         if (!tokenElementsSetUp.has(element)) {
 
@@ -3600,6 +3631,617 @@
 
         return {
             element: createTokenDrawing(visualisation)
+        };
+    };
+
+    // The most and fewest players the game, Unit 1, is for, and for each number of them, the money
+    // each starts with, in pounds, and the most certificates each may hold, private companies'
+    // included (the rulebook's tables 1 and 3).
+    const MIN_PLAYERS = 2;
+    const MAX_PLAYERS = 5;
+    const STARTING_MONEY = { 2: 1200, 3: 830, 4: 630, 5: 504 };
+    const CERTIFICATE_LIMITS = { 2: 24, 3: 16, 4: 12, 5: 10 };
+
+    // The real cards' widths, in millimetres, by their types, which keep their sizes in proportion
+    // when a player holds them.
+    const CARD_MILLIMETRES = {
+        BoardGame1825PrivateCompany: 63,
+        BoardGame1825ShareCertificate: 64,
+        BoardGame1825TrainCard: 52
+    };
+
+    // How a player's holdings are laid out, in pixels: the most a millimetre of a card is, which is
+    // less when that's needed to fit them in, the part of each card in a fan that shows beyond the
+    // one over it, in millimetres, and the sizes of tokens, labels and the gaps between them.
+    const HELD_PIXELS_PER_MILLIMETRE = 1.6;
+    const HELD_MIN_PIXELS_PER_MILLIMETRE = 0.4;
+    const HELD_CERTIFICATE_STEP = 5;
+    const HELD_PRIVATE_COMPANY_STEP = 16;
+    const HELD_TRAIN_STEP = 16;
+    const HELD_TOKEN_SIZE = 22;
+    const HELD_TOKEN_STEP = 13;
+    const HELD_LABEL_HEIGHT = 15;
+    const HELD_LABEL_MIN_WIDTH = 72;
+    const HELD_GAP = 4;
+    const HELD_GROUP_GAP = 8;
+
+    const isPlayers = (visualisation) => visualisation?.visualisationTypeName === "BoardGame1825Players";
+    const isShare = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825ShareCertificate";
+    const isPrivateCompany = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825PrivateCompany";
+    const isTrain = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825TrainCard";
+    const isToken = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825Token";
+
+    /**
+     * Gets a value indicating whether the piece is in the players' section: a certificate or private
+     * company a player holds, a train a company owns, or a token given to its company's director.
+     */
+    const isHeld = (visualisation) =>
+        isToken(visualisation) ? isPlayers(Ren.VisualisationContainers.getContainer(visualisation))
+            : isTrain(visualisation) ? Boolean(visualisation.ownerCompanyCode)
+            : (isShare(visualisation) || isPrivateCompany(visualisation)) && Number.isFinite(visualisation.playerNumber);
+
+    const getHeldPieces = () => Ren.VisualisationCollection.getVisualisations().filter(isHeld);
+
+    /**
+     * Gets the code of the company that the train or token belongs to.
+     */
+    const getOwnerCode = (visualisation) =>
+        isTrain(visualisation) ? visualisation.ownerCompanyCode : visualisation.companyCode;
+
+    /**
+     * Gets the number of the player who's the company's director, holding its director's
+     * certificate, or undefined for none.
+     */
+    const getDirectorNumber = (companyCode, pieces = getHeldPieces()) => pieces
+        .find(piece => isShare(piece) && piece.isDirector === true && piece.companyCode === companyCode)
+        ?.playerNumber;
+
+    // The players' section, as it was last created: its visualisation, its element, and where each
+    // player's companies are in it, by player number, for trains dropped on them.
+    let playersVisualisation = null;
+    let playersElement = null;
+    const companyPlacesByPlayer = new Map();
+
+    /**
+     * Gets the player's panel under the given point on the screen, or null for none.
+     */
+    const getPlayerPanelAt = (clientX, clientY) =>
+        document.elementsFromPoint(clientX, clientY)
+            .find(element => element.classList.contains("board-game-1825-player")) ?? null;
+
+    /**
+     * Gets the number of the player whose panel is under the given point on the screen, or null for
+     * none.
+     */
+    const getPlayerNumberAt = (clientX, clientY) => {
+
+        const panel = getPlayerPanelAt(clientX, clientY);
+
+        return panel ? Number(panel.dataset.playerNumber) : null;
+    };
+
+    /**
+     * Highlights the player's panel under the given point on the screen, which what's being dragged
+     * would be dropped on, and no other.  Without a point, none is.
+     */
+    const highlightPlayerPanelAt = (clientX, clientY) => {
+
+        const target = clientX === undefined ? null : getPlayerPanelAt(clientX, clientY);
+
+        playersElement?.querySelectorAll(".board-game-1825-player").forEach(panel =>
+            panel.classList.toggle("board-game-1825-player--drop-target", panel === target));
+    };
+
+    const getCardWindow = (visualisation) => visualisation.element?.closest(".ren-report-popup-window");
+
+    /**
+     * Sets the width of the card's popup window, without its borders, and its height to match.
+     */
+    const setCardWidth = (visualisation, popupWindow, width) => {
+
+        const { ratio } = cardsByElement.get(popupWindow.querySelector(".board-game-1825-card"));
+        const borderX = popupWindow.offsetWidth - popupWindow.clientWidth;
+        const borderY = popupWindow.offsetHeight - popupWindow.clientHeight;
+
+        visualisation.popup.setWidth(Math.round(width + borderX));
+        visualisation.popup.setHeight(Math.round(width / ratio + borderY));
+    };
+
+    /**
+     * Gets a player's holdings in the groups they're shown in, from left to right: the private
+     * companies, and then each company the player has shares in, or runs, in the order the companies
+     * operate, with its trains and tokens, if the player has those.
+     */
+    const getHoldingGroups = (playerNumber, pieces) => {
+
+        const theirs = pieces.filter(piece => piece.playerNumber === playerNumber);
+        const groups = [];
+
+        const getPrice = piece => PRIVATE_COMPANIES.find(company => company.code === piece.companyCode)?.price ?? 0;
+        const privateCompanies = theirs.filter(isPrivateCompany).sort((first, second) => getPrice(first) - getPrice(second));
+
+        if (privateCompanies.length) {
+            groups.push({ label: "Private", isPrivate: true, certificates: privateCompanies, trains: [], tokens: [] });
+        }
+
+        for (const company of SHARE_COMPANIES) {
+
+            // The director's certificate first, as it's on top of the fan.
+            const certificates = theirs
+                .filter(piece => isShare(piece) && piece.companyCode === company.code)
+                .sort((first, second) => Number(second.isDirector === true) - Number(first.isDirector === true));
+
+            const trains = theirs
+                .filter(piece => isTrain(piece) && piece.ownerCompanyCode === company.code)
+                .sort((first, second) => first.trainNumber - second.trainNumber);
+
+            const tokens = theirs.filter(piece => isToken(piece) && piece.companyCode === company.code);
+
+            if (!certificates.length && !trains.length && !tokens.length) continue;
+
+            const shares = certificates.reduce((total, piece) => total + (piece.isDirector === true ? 2 : 1), 0);
+
+            groups.push({ company, label: company.code + " " + shares * 10 + "%", certificates, trains, tokens });
+        }
+
+        return groups;
+    };
+
+    const getFanWidth = (count, size, step) => count ? size + (count - 1) * step : 0;
+
+    const getCertificateStep = (group) => group.isPrivate ? HELD_PRIVATE_COMPANY_STEP : HELD_CERTIFICATE_STEP;
+
+    /**
+     * Gets the width, in pixels, of the group of a player's holdings, with its cards at the given
+     * scale, in pixels to a millimetre.
+     */
+    const getGroupWidth = (group, scale) => Math.max(
+        HELD_LABEL_MIN_WIDTH,
+        getFanWidth(group.certificates.length, CARD_MILLIMETRES.BoardGame1825ShareCertificate * scale, getCertificateStep(group) * scale),
+        getFanWidth(group.trains.length, CARD_MILLIMETRES.BoardGame1825TrainCard * scale, HELD_TRAIN_STEP * scale),
+        getFanWidth(group.tokens.length, HELD_TOKEN_SIZE, HELD_TOKEN_STEP)
+    );
+
+    /**
+     * Lays out what the player holds in their panel, each group as a label over a fan of its
+     * certificates, over its trains, over its tokens.  The cards are their own popup windows, which
+     * are put over the panel, and the tokens are in the players' section.
+     */
+    const arrangePlayer = (panel, pieces) => {
+
+        const playerNumber = Number(panel.dataset.playerNumber);
+        const groups = getHoldingGroups(playerNumber, pieces);
+
+        const certificateCount = groups.reduce((total, group) => total + group.certificates.length, 0);
+        const limit = CERTIFICATE_LIMITS[playersVisualisation.players.length];
+        const count = panel.querySelector(".board-game-1825-player__certificates");
+
+        count.textContent = certificateCount + "/" + limit;
+        count.classList.toggle("board-game-1825-player__certificates--over-limit", certificateCount > limit);
+
+        const holdings = panel.querySelector(".board-game-1825-player__holdings");
+        const rect = holdings.getBoundingClientRect();
+        const tokensRect = playersElement.querySelector(".board-game-1825-players__tokens").getBoundingClientRect();
+
+        holdings.replaceChildren();
+
+        // As large as fits: three rows, of certificates, trains and tokens, whether or not the player
+        // has them all, so cards are the same size in each panel until one's too full, across its width.
+        const certificateHeight = 41;
+        const trainHeight = 38;
+
+        let scale = Math.min(
+            HELD_PIXELS_PER_MILLIMETRE,
+            (rect.height - HELD_LABEL_HEIGHT - HELD_TOKEN_SIZE - 3 * HELD_GAP) / (certificateHeight + trainHeight)
+        );
+
+        const getWidth = () => groups.reduce((total, group) => total + getGroupWidth(group, scale), 0) +
+            (groups.length - 1) * HELD_GROUP_GAP;
+
+        while (scale > HELD_MIN_PIXELS_PER_MILLIMETRE && getWidth() > rect.width) scale -= 0.02;
+
+        const trainTop = HELD_LABEL_HEIGHT + certificateHeight * scale + HELD_GAP;
+        const tokenTop = trainTop + trainHeight * scale + HELD_GAP;
+
+        // A fan of cards, from left to right.  Share certificates have the first, the director's if
+        // it's there, on top, with the edges of the others, which are alike, beyond it at its right.
+        // Private companies and trains have the last on top, so each one's left side, with its price
+        // or number, shows.
+        const placeFan = (cards, left, top, step, isFirstOnTop) => {
+
+            const places = cards.map((card, index) => ({ card, index }));
+
+            (isFirstOnTop ? places.reverse() : places).forEach(({ card, index }) => {
+
+                const popupWindow = getCardWindow(card);
+
+                setCardWidth(card, popupWindow, CARD_MILLIMETRES[card.visualisationTypeName] * scale);
+
+                card.popup.setLeftPos(Math.round(rect.left + window.scrollX + left + index * step * scale));
+                card.popup.setTopPos(Math.round(rect.top + window.scrollY + top));
+
+                popupWindow.classList.add("board-game-1825-held-card");
+                Ren.PopupWindowOrder.sendToPageLayer(popupWindow);
+            });
+        };
+
+        const places = [];
+        let left = 0;
+
+        for (const group of groups) {
+
+            const width = getGroupWidth(group, scale);
+
+            const label = document.createElement("div");
+            label.classList.add("board-game-1825-player__label");
+            label.textContent = group.label;
+            label.style.left = left + "px";
+            label.style.width = width + "px";
+
+            if (group.company) {
+                label.style.background = group.company.tokenColour;
+                label.style.color = group.company.tokenTextColour ?? "#fff";
+                places.push({ companyCode: group.company.code, centreX: left + width / 2 });
+            }
+
+            holdings.appendChild(label);
+
+            placeFan(group.certificates, left, HELD_LABEL_HEIGHT, getCertificateStep(group), !group.isPrivate);
+            placeFan(group.trains, left, trainTop, HELD_TRAIN_STEP, false);
+
+            group.tokens.forEach((token, index) => {
+
+                token.element.style.setProperty("--token-x", String(rect.left - tokensRect.left + left + index * HELD_TOKEN_STEP));
+                token.element.style.setProperty("--token-y", String(rect.top - tokensRect.top + tokenTop));
+            });
+
+            left += width + HELD_GROUP_GAP;
+        }
+
+        companyPlacesByPlayer.set(playerNumber, places);
+    };
+
+    let arrangeTimer = 0;
+    let arrangeAttempts = 0;
+
+    /**
+     * Arranges what the players hold, shortly, and once for changes made together.
+     */
+    const arrangePlayers = () => {
+
+        window.clearTimeout(arrangeTimer);
+        arrangeTimer = window.setTimeout(arrangePlayersNow, 30);
+    };
+
+    const arrangePlayersNow = () => {
+
+        if (!playersElement?.isConnected) return;
+
+        const pieces = getHeldPieces();
+
+        // As the page loads, some of the cards' windows may not have been set up yet.
+        const isReady = playersElement.offsetWidth > 0 && pieces.every(piece =>
+            isToken(piece) ? piece.element : piece.popup?.setLeftPos && getCardWindow(piece)?.querySelector(".board-game-1825-card"));
+
+        if (!isReady) {
+
+            if (arrangeAttempts++ < 50) arrangeTimer = window.setTimeout(arrangePlayersNow, 200);
+            return;
+        }
+
+        arrangeAttempts = 0;
+
+        // A company's trains and tokens go with its director.  While it has none, in receivership,
+        // they stay with whoever had them.
+        for (const piece of pieces) {
+
+            if (isTrain(piece) || isToken(piece)) {
+                piece.playerNumber = getDirectorNumber(getOwnerCode(piece), pieces) ?? piece.playerNumber;
+            }
+        }
+
+        playersElement.querySelectorAll(".board-game-1825-player").forEach(panel => arrangePlayer(panel, pieces));
+
+        updatePlayerButtons(pieces);
+    };
+
+    /**
+     * Puts a card dragged within or out of the players' section, or into it, where it was dropped:
+     * a share certificate or private company dropped on a player's panel is theirs, and a train
+     * belongs to the company there they're the director of, the nearest if there are several.  A
+     * card dropped anywhere else is no one's, stays there, and is the size it was before it was held.
+     * A train dropped on a player who's no company's director goes back to where it was.
+     */
+    const dropCard = (visualisation, popupWindow, startLeft, startTop) => {
+
+        const rect = popupWindow.getBoundingClientRect();
+        const centreX = rect.left + rect.width / 2;
+        const centreY = rect.top + rect.height / 2;
+        const playerNumber = getPlayerNumberAt(centreX, centreY);
+        const wasHeld = isHeld(visualisation);
+
+        if (playerNumber === null) {
+
+            if (!wasHeld) return;
+
+            delete visualisation.playerNumber;
+            delete visualisation.ownerCompanyCode;
+
+            popupWindow.classList.remove("board-game-1825-held-card");
+
+            if (visualisation.bankWidth) {
+
+                setCardWidth(visualisation, popupWindow, visualisation.bankWidth);
+
+                const newRect = popupWindow.getBoundingClientRect();
+
+                visualisation.popup.setLeftPos(Math.round(centreX - newRect.width / 2 + window.scrollX));
+                visualisation.popup.setTopPos(Math.round(centreY - newRect.height / 2 + window.scrollY));
+            }
+
+            delete visualisation.bankWidth;
+        }
+        else {
+
+            if (isTrain(visualisation)) {
+
+                const holdings = getPlayerPanelAt(centreX, centreY).querySelector(".board-game-1825-player__holdings");
+                const x = centreX - holdings.getBoundingClientRect().left;
+
+                const [place] = (companyPlacesByPlayer.get(playerNumber) ?? [])
+                    .filter(({ companyCode }) => getDirectorNumber(companyCode) === playerNumber)
+                    .sort((first, second) => Math.abs(first.centreX - x) - Math.abs(second.centreX - x));
+
+                if (!place) {
+
+                    visualisation.popup.setLeftPos(startLeft);
+                    visualisation.popup.setTopPos(startTop);
+                    arrangePlayers();
+                    return;
+                }
+
+                visualisation.ownerCompanyCode = place.companyCode;
+            }
+
+            visualisation.playerNumber = playerNumber;
+
+            if (!wasHeld) visualisation.bankWidth = popupWindow.clientWidth;
+        }
+
+        Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
+        arrangePlayers();
+    };
+
+    /**
+     * Gives the token to the player, if they're its company's director, with the rest of the
+     * company's tokens that are in the token tray, if it came from there.  Otherwise it stays where
+     * it was.
+     */
+    const giveTokenToPlayer = (visualisation, playerNumber) => {
+
+        if (getDirectorNumber(visualisation.companyCode) !== playerNumber) return;
+
+        const container = Ren.VisualisationContainers.getContainer(visualisation);
+
+        const tokens = container?.visualisationTypeName === "BoardGame1825TokenTray"
+            ? Ren.VisualisationContainers.getChildren(container)
+                .filter(child => isToken(child) && child.companyCode === visualisation.companyCode)
+            : [visualisation];
+
+        tokens.forEach(token =>
+            movePiece(token, playersVisualisation, null, { playerNumber }, applyTokenPosition));
+    };
+
+    // Whether a card's window, or the players', is being dragged.  Ren drags them (see
+    // dragPopupWindow), so what they're dropped on is found once it has finished.
+    let isWindowBeingDragged = false;
+
+    document.addEventListener("mousedown", event => {
+
+        // A press on a card is handed to its window's title bar, as another press, which is ignored.
+        if (event.button !== 0 || isWindowBeingDragged || !(event.target instanceof Element)) return;
+
+        const popupWindow = event.target.closest(".ren-report-popup-window");
+        const { visualisation } = cardsByElement.get(popupWindow?.querySelector(".board-game-1825-card")) ?? {};
+
+        if (!visualisation && !popupWindow?.querySelector(".board-game-1825-players")) return;
+        if (event.target.closest(".ren-report-popup-window__resize-handle, .ren-report-popup-window__window-buttons")) return;
+
+        const startRect = popupWindow.getBoundingClientRect();
+        const startLeft = startRect.left + window.scrollX;
+        const startTop = startRect.top + window.scrollY;
+
+        isWindowBeingDragged = true;
+
+        const onMouseMove = () => {
+
+            if (!visualisation) return;
+
+            const rect = popupWindow.getBoundingClientRect();
+
+            highlightPlayerPanelAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        };
+
+        const onMouseUp = () => {
+
+            document.removeEventListener("mousemove", onMouseMove);
+            document.removeEventListener("mouseup", onMouseUp, true);
+
+            window.setTimeout(() => {
+
+                isWindowBeingDragged = false;
+                highlightPlayerPanelAt();
+
+                const rect = popupWindow.getBoundingClientRect();
+
+                const hasMoved = Math.hypot(rect.left + window.scrollX - startLeft, rect.top + window.scrollY - startTop) >=
+                    PIECE_DRAG_THRESHOLD;
+
+                // Pressed but not moved, a held card has been brought to the front of its fan, so is
+                // put back in it.
+                if (visualisation && hasMoved) dropCard(visualisation, popupWindow, startLeft, startTop);
+                else arrangePlayers();
+            });
+        };
+
+        document.addEventListener("mousemove", onMouseMove);
+        document.addEventListener("mouseup", onMouseUp, true);
+    }, true);
+
+    // The cards go with the players' window as it's resized.
+    Ren.Messages.Events.popupManuallyResized.handle(popupWindow => {
+
+        if (popupWindow.querySelector(".board-game-1825-players")) arrangePlayers();
+    });
+
+    /**
+     * Enables the buttons that add and remove a player for the number of players there are.  The
+     * last player can be removed only with nothing held.
+     */
+    const updatePlayerButtons = (pieces) => {
+
+        const { players } = playersVisualisation;
+        const removeButton = playersElement.querySelector(".board-game-1825-players__button--remove");
+        const addButton = playersElement.querySelector(".board-game-1825-players__button--add");
+        const hasHoldings = pieces.some(piece => piece.playerNumber === players.length);
+
+        addButton.disabled = players.length >= MAX_PLAYERS;
+        removeButton.disabled = players.length <= MIN_PLAYERS || hasHoldings;
+        removeButton.title = hasHoldings
+            ? "The last player can't be removed while holding anything"
+            : "Remove the last player";
+    };
+
+    /**
+     * Creates a player's panel: their name, which can be edited, their money, how many certificates
+     * they have of the most allowed, and the space for what they hold (see arrangePlayer).
+     */
+    const createPlayerPanel = (visualisation, player, playerNumber, cash) => {
+
+        const panel = document.createElement("section");
+        panel.classList.add("board-game-1825-player");
+        panel.dataset.playerNumber = String(playerNumber);
+
+        const header = document.createElement("div");
+        header.classList.add("board-game-1825-player__header");
+
+        const name = document.createElement("input");
+        name.classList.add("board-game-1825-player__name");
+        name.value = player.name;
+        name.spellcheck = false;
+        name.autocomplete = "off";
+        name.setAttribute("aria-label", "Player " + playerNumber + "'s name");
+
+        name.addEventListener("change", () => {
+
+            player.name = name.value.trim() || "Player " + playerNumber;
+            name.value = player.name;
+
+            Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
+        });
+
+        name.addEventListener("keydown", event => {
+
+            if (event.key === "Enter") name.blur();
+        });
+
+        const money = document.createElement("span");
+        money.classList.add("board-game-1825-player__money");
+        money.textContent = "\u00a3" + cash.toLocaleString("en-GB");
+
+        const certificates = document.createElement("span");
+        certificates.classList.add("board-game-1825-player__certificates");
+        certificates.title = "Certificates held, of the most allowed";
+
+        const holdings = document.createElement("div");
+        holdings.classList.add("board-game-1825-player__holdings");
+
+        header.append(name, money, certificates);
+        panel.append(header, holdings);
+
+        return panel;
+    };
+
+    /**
+     * Creates the players' section, shown in a popup window (isPopup), which is dragged by its
+     * background: a panel for each of the players, two to five of them, side by side, always all
+     * showing, so anything can be dragged to any of them at any time.  Their names are set on the
+     * visualisation, so Ctrl+S saves them.  Their money is the section's own state, as the bank's
+     * balance is, so isn't saved.
+     */
+    const createPlayers = (_tabularData, visualisation) => {
+
+        const state = { cash: [] };
+
+        visualisation.element?.classList.add("board-game-1825-players-popup");
+        visualisation.players ??= [];
+
+        while (visualisation.players.length < MIN_PLAYERS) {
+            visualisation.players.push({ name: "Player " + (visualisation.players.length + 1) });
+        }
+
+        const element = document.createElement("div");
+        element.classList.add("board-game-1825-players");
+
+        const panels = document.createElement("div");
+        panels.classList.add("board-game-1825-players__panels");
+
+        const buttons = document.createElement("div");
+        buttons.classList.add("board-game-1825-players__buttons");
+
+        // Over the panels, as tokens are given to the section, and placed in its panels.
+        const tokens = document.createElement("div");
+        tokens.classList.add("board-game-1825-players__tokens");
+
+        const showPanels = () => {
+
+            const { players } = visualisation;
+
+            state.cash = players.map(() => STARTING_MONEY[players.length]);
+
+            panels.replaceChildren(...players.map((player, index) =>
+                createPlayerPanel(visualisation, player, index + 1, state.cash[index])));
+
+            arrangePlayers();
+        };
+
+        const addButton = (modifier, text, title, change) => {
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.classList.add("board-game-1825-players__button", "board-game-1825-players__button--" + modifier);
+            button.textContent = text;
+            button.title = title;
+
+            button.addEventListener("click", () => {
+
+                change(visualisation.players);
+                showPanels();
+
+                Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
+            });
+
+            buttons.appendChild(button);
+        };
+
+        addButton("add", "+", "Add a player", players => players.push({ name: "Player " + (players.length + 1) }));
+        addButton("remove", "\u2212", "Remove the last player", players => players.pop());
+
+        element.append(panels, buttons, tokens);
+
+        element.addEventListener("mousedown", event => {
+
+            if (event.button === 0 && !event.target.closest("input, button, .board-game-1825-token")) dragPopupWindow(element, event);
+        });
+
+        playersVisualisation = visualisation;
+        playersElement = element;
+
+        Ren.VisualisationContainers.registerChildrenElement(visualisation, tokens);
+        showPanels();
+
+        return {
+            element
         };
     };
 
@@ -3633,6 +4275,22 @@
 
     Ren.Extensions.registerVisualisationType(
         {
+            visualisationTypeName: "BoardGame1825Players",
+            tagName: "ren-board-game-1825-players",
+            renderImmediately: true,
+            availableOptions: {
+                players: "Array"
+            },
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createPlayers
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
             visualisationTypeName: "BoardGame1825Token",
             tagName: "ren-board-game-1825-token",
             renderImmediately: true,
@@ -3643,7 +4301,8 @@
                 spiX: "Number",
                 spiY: "Number",
                 trayX: "Number",
-                trayY: "Number"
+                trayY: "Number",
+                playerNumber: "Number"
             },
             synchronisedOptions: {},
             defaultOptions: {
@@ -3673,7 +4332,10 @@
             tagName: "ren-board-game-1825-train-card",
             renderImmediately: true,
             availableOptions: {
-                trainNumber: "Number"
+                trainNumber: "Number",
+                ownerCompanyCode: "String",
+                playerNumber: "Number",
+                bankWidth: "Number"
             },
             synchronisedOptions: {},
             defaultOptions: {
@@ -3724,7 +4386,9 @@
             tagName: "ren-board-game-1825-private-company",
             renderImmediately: true,
             availableOptions: {
-                companyCode: "String"
+                companyCode: "String",
+                playerNumber: "Number",
+                bankWidth: "Number"
             },
             synchronisedOptions: {},
             defaultOptions: {
@@ -3741,7 +4405,9 @@
             renderImmediately: true,
             availableOptions: {
                 companyCode: "String",
-                isDirector: "Boolean"
+                isDirector: "Boolean",
+                playerNumber: "Number",
+                bankWidth: "Number"
             },
             synchronisedOptions: {},
             defaultOptions: {

@@ -181,12 +181,12 @@
    light lines along their bottoms and their title bars'.  The windows and their title bars are
    Ren's, without classes of the page's, so are found by their content, and the title bar's line is
    Ren's popped-in window's title bar's, which this must be as specific as. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-card-popup) {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) {
     border-color: transparent;
     box-shadow: none;
 }
 
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
     border-bottom-color: transparent;
 }
 
@@ -235,6 +235,162 @@
     user-select: none;
 }
 
+/* The players' section (see createPlayers), in a popup window that's dragged by its background.  It
+   stays under all the other windows, even when it's clicked, which would otherwise bring it to the
+   front, as the cards the players hold are windows laid out over it. */
+.ren-report-popup-window:has(.board-game-1825-players-popup) {
+    z-index: 4000000 !important;
+}
+
+.board-game-1825-players-popup {
+    padding: 0;
+    background-color: #22271e;
+}
+
+.board-game-1825-players {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 4px;
+    overflow: hidden;
+    background: #22271e;
+    color: #e8ebe2;
+    font-family: Calibri, Arial, sans-serif;
+    cursor: grab;
+    user-select: none;
+}
+
+.board-game-1825-players__panels {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+}
+
+.board-game-1825-players__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.board-game-1825-players__button {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 3px;
+    background: #465040;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.board-game-1825-players__button:hover {
+    background: #5b6853;
+}
+
+.board-game-1825-players__button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* The tokens given to players, which are over their panels, and only they take the mouse. */
+.board-game-1825-players__tokens {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* A player's panel, outlined while what's being dragged would be dropped on it. */
+.board-game-1825-player {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 3px;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #343d30;
+}
+
+.board-game-1825-player--drop-target {
+    background: #465240;
+    outline: 2px solid #c9d6a8;
+}
+
+.board-game-1825-player__header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    height: 20px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.board-game-1825-player__name {
+    flex: 1;
+    min-width: 0;
+    height: 20px;
+    margin: 0;
+    padding: 0 3px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: bold;
+}
+
+.board-game-1825-player__name:hover,
+.board-game-1825-player__name:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.board-game-1825-player__certificates {
+    opacity: 0.75;
+}
+
+.board-game-1825-player__certificates--over-limit {
+    color: #ff8a75;
+    font-weight: bold;
+    opacity: 1;
+}
+
+.board-game-1825-player__holdings {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+/* A company's initials and the player's share of it, over the certificates, in its token's colour. */
+.board-game-1825-player__label {
+    position: absolute;
+    top: 0;
+    box-sizing: border-box;
+    height: 13px;
+    padding: 0 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #55614e;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 13px;
+    white-space: nowrap;
+}
+
+/* A card a player holds is moved but not resized, so its window's invisible title bar and resize
+   handles, which reach over the cards next to it, don't take the mouse from them. */
+.board-game-1825-held-card .ren-report-popup-window__title-bar,
+.board-game-1825-held-card [class*="ren-report-popup-window__resize-handle"] {
+    pointer-events: none;
+}
+
 /* A token (see createToken), at --token-x and --token-y in what it's on.  Ren stretches the height
    of each visualisation in a popup that fills its space, tokens included, which this is as specific
    as, by naming its class twice.  Touches drag it rather than scroll the page. */
@@ -253,6 +409,14 @@
     left: calc(var(--token-x) * 1px);
     top: calc(var(--token-y) * 1px);
     width: calc(var(--token-tray-size) * 1px);
+}
+
+/* Given to a player, in pixels from the top left of the players' section. */
+.board-game-1825-token--with-player {
+    left: calc(var(--token-x) * 1px);
+    top: calc(var(--token-y) * 1px);
+    width: calc(var(--token-held-size) * 1px);
+    pointer-events: auto;
 }
 
 /* On the board, centred on a point in its units, over the hexes and tiles. */
