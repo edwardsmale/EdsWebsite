@@ -172,16 +172,16 @@
     background-color: #22271e;
 }
 
-/* Popped in, the tray's window, and a private company's card's, without Ren's light lines along
-   its bottom and its title bar's.  The window and its title bar are Ren's, without classes of the
-   page's, so are found by its content, and the title bar's line is Ren's popped-in window's title bar's, which this must be
-   as specific as. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-private-company-popup) {
+/* Popped in, the tray's window, and those of cards, such as the private companies', without Ren's
+   light lines along their bottoms and their title bars'.  The windows and their title bars are
+   Ren's, without classes of the page's, so are found by their content, and the title bar's line is
+   Ren's popped-in window's title bar's, which this must be as specific as. */
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-card-popup) {
     border-color: transparent;
     box-shadow: none;
 }
 
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-private-company-popup) .ren-report-popup-window__title-bar {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
     border-bottom-color: transparent;
 }
 
@@ -282,20 +282,25 @@
     filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.7));
 }
 
-/* A private company's card (see createPrivateCompany in js/board-game-1825.js), in a popup window
-   without padding round it.  It's as wide as the window, which is dragged by it, as the open hand
-   shows. */
-.board-game-1825-private-company-popup {
+/* A card, such as a private company's or a share certificate (see createCard in
+   js/board-game-1825.js), in a popup window without padding round it.  It's as wide as the window,
+   which is dragged by it, as the open hand shows. */
+.board-game-1825-card-popup {
     padding: 0;
 }
 
-.board-game-1825-private-company {
+.board-game-1825-card {
     cursor: grab;
     user-select: none;
 }
 
-.board-game-1825-private-company__drawing {
+.board-game-1825-card__drawing {
     display: block;
     width: 100%;
     height: auto;
+}
+
+/* A share certificate's window has a thin shadow all round, so each shows in a stack of them. */
+.ren-report-popup-window--popped-in:has(.board-game-1825-share-certificate) {
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
 }

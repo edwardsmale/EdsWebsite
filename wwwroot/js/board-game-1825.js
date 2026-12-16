@@ -14,6 +14,8 @@
  *   hex on the board, and turned by right-clicking it.  It's contained by the tray or the board.
  * - BoardGame1825PrivateCompany, the card of one of the private companies in PRIVATE_COMPANIES, in
  *   a popup window of its own.
+ * - BoardGame1825ShareCertificate, a share certificate of one of the railway companies in
+ *   SHARE_COMPANIES, its director's or an ordinary one, also in a popup window of its own.
  *
  * Hexes have their points at the top and bottom, and odd rows sit half a hex to the left of even
  * ones.  The hexes' contents are positioned as in the 1825_01 app's XML layouts, in its pixels,
@@ -2538,36 +2540,36 @@
         }
     ];
 
-    // The private company cards' visualisations, by their cards' elements, for their resized windows.
-    const privateCompaniesByElement = new WeakMap();
+    // The cards, such as the private companies' and share certificates, by their elements: each one's
+    // visualisation, and its shape, as its width over its height, for its resized window.
+    const cardsByElement = new WeakMap();
 
-    // The narrowest, in pixels, a private company card's window can be resized to.
-    const PRIVATE_COMPANY_MIN_WINDOW_WIDTH = 60;
+    // The narrowest, in pixels, a card's window can be resized to.
+    const CARD_MIN_WINDOW_WIDTH = 60;
 
     /**
-     * Keeps a private company card's popup window in the card's shape as it's resized, which Ren
-     * reports each step of: dragging a side sets the height from the width, dragging the top or
-     * bottom the width from the height, and dragging the corner both, from whichever is larger for
-     * the shape.  Setting them through the popup saves them too.  Other windows are ignored.
+     * Keeps a card's popup window in the card's shape as it's resized, which Ren reports each step
+     * of: dragging a side sets the height from the width, dragging the top or bottom the width from
+     * the height, and dragging the corner both, from whichever is larger for the shape.  Setting
+     * them through the popup saves them too.  Other windows are ignored.
      */
-    const keepPrivateCompanyShape = (popupWindow, resizeType) => {
+    const keepCardShape = (popupWindow, resizeType) => {
 
-        const card = popupWindow.querySelector(".board-game-1825-private-company");
-        const popup = card && privateCompaniesByElement.get(card)?.popup;
+        const { visualisation, ratio } = cardsByElement.get(popupWindow.querySelector(".board-game-1825-card")) ?? {};
+        const popup = visualisation?.popup;
 
         if (!popup) return;
 
         // The window's borders, if it has any, which aren't part of the card.
         const borderX = popupWindow.offsetWidth - popupWindow.clientWidth;
         const borderY = popupWindow.offsetHeight - popupWindow.clientHeight;
-        const ratio = PRIVATE_COMPANY_WIDTH / PRIVATE_COMPANY_HEIGHT;
 
         // Its layout size, not its size on the screen, which its zoom would scale.
         const widthFromWidth = popupWindow.offsetWidth - borderX;
         const widthFromHeight = (popupWindow.offsetHeight - borderY) * ratio;
 
         const width = Math.max(
-            PRIVATE_COMPANY_MIN_WINDOW_WIDTH,
+            CARD_MIN_WINDOW_WIDTH,
             resizeType === "width" ? widthFromWidth
                 : resizeType === "height" ? widthFromHeight
                 : Math.max(widthFromWidth, widthFromHeight)
@@ -2577,32 +2579,27 @@
         popup.setHeight(width / ratio + borderY);
     };
 
-    Ren.Messages.Events.popupManuallyResized.handle(keepPrivateCompanyShape);
+    Ren.Messages.Events.popupManuallyResized.handle(keepCardShape);
 
     /**
-     * Creates a private company's card, for the company with its companyCode, shown in a popup
-     * window (isPopup), which it fills the width of and is dragged by: its price, at the left of a
-     * double line, and its name, picture and revenue at the right.  A card of no known company is
-     * blank.
+     * Creates a blank card, and the SVG it's drawn in, of the given width and height, in the card's
+     * units, from its top, if that isn't 0.  It's shown in a popup window (isPopup), which it fills
+     * the width of, is dragged by, and keeps in its shape.  The label describes it to screen readers.
      */
-    const createPrivateCompany = (_tabularData, visualisation) => {
+    const createCard = (visualisation, { width, height, top = 0, cssClass, label }) => {
 
         // The card's popup window's content, which is the card's visualisation's element.
-        visualisation.element?.classList.add("board-game-1825-private-company-popup");
-
-        const company = PRIVATE_COMPANIES.find(candidate => candidate.code === visualisation.companyCode);
+        visualisation.element?.classList.add("board-game-1825-card-popup");
 
         const card = document.createElement("div");
-        card.classList.add("board-game-1825-private-company");
-        privateCompaniesByElement.set(card, visualisation);
+        card.classList.add("board-game-1825-card", cssClass);
+        cardsByElement.set(card, { visualisation, ratio: width / height });
 
         const svg = createSvgElement("svg", {
-            viewBox: "0 " + PRIVATE_COMPANY_TOP + " " + PRIVATE_COMPANY_WIDTH + " " + PRIVATE_COMPANY_HEIGHT,
-            class: "board-game-1825-private-company__drawing",
+            viewBox: "0 " + top + " " + width + " " + height,
+            class: "board-game-1825-card__drawing",
             role: "img",
-            "aria-label": company
-                ? company.name + ", price \u00a3" + company.price + ", revenue \u00a3" + company.revenue
-                : "Private company"
+            "aria-label": label
         });
 
         card.appendChild(svg);
@@ -2610,6 +2607,28 @@
         card.addEventListener("mousedown", event => {
 
             if (event.button === 0) dragPopupWindow(card, event);
+        });
+
+        return { card, svg };
+    };
+
+    /**
+     * Creates a private company's card, for the company with its companyCode, shown in a popup
+     * window of its own (see createCard): its price, at the left of a double line, and its name,
+     * picture and revenue at the right.  A card of no known company is blank.
+     */
+    const createPrivateCompany = (_tabularData, visualisation) => {
+
+        const company = PRIVATE_COMPANIES.find(candidate => candidate.code === visualisation.companyCode);
+
+        const { card, svg } = createCard(visualisation, {
+            width: PRIVATE_COMPANY_WIDTH,
+            height: PRIVATE_COMPANY_HEIGHT,
+            top: PRIVATE_COMPANY_TOP,
+            cssClass: "board-game-1825-private-company",
+            label: company
+                ? company.name + ", price \u00a3" + company.price + ", revenue \u00a3" + company.revenue
+                : "Private company"
         });
 
         if (!company) return { element: card };
@@ -2681,6 +2700,198 @@
         };
     };
 
+    // A share certificate, in the units it's drawn in, five to a millimetre of the real ones, which
+    // are 64mm by 41mm.  Its band is down its left, and the rest is measured from photos of them.
+    const SHARE_CERTIFICATE_WIDTH = 320;
+    const SHARE_CERTIFICATE_HEIGHT = 205;
+    const SHARE_CERTIFICATE_SHARES_X = 82;
+    const SHARE_CERTIFICATE_PRICE_RIGHT = 303;
+    const SHARE_CERTIFICATE_BOTTOM_BASELINE = 190;
+    const SHARE_CERTIFICATE_FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+
+    // The railway companies, by their initials, which a certificate names its company by
+    // (companyCode): the price of one share, in pounds, the colours of the text and of the stripes
+    // of the band, each from one x to another, where the text is centred, the width of the initials
+    // and their baseline, and the lines of the name, with their widths and baselines.
+    const SHARE_COMPANIES = [
+        {
+            code: "LNWR",
+            price: 100,
+            colour: "#b8254f",
+            stripes: [
+                { from: 0, to: 64, colour: "#16121a" },
+                { from: 48.5, to: 52.5, colour: "#b8254f" },
+                { from: 56, to: 59.5, colour: "#fff" }
+            ],
+            numberX: 30,
+            centreX: 198,
+            initialsWidth: 178,
+            initialsY: 68,
+            lines: [
+                { text: "London & North Western", y: 94, width: 206 },
+                { text: "Railway Company", y: 117, width: 143 }
+            ]
+        },
+        {
+            code: "GWR",
+            price: 90,
+            colour: "#12553a",
+            stripes: [{ from: 0, to: 48 }, { from: 53, to: 65 }],
+            numberX: 30,
+            centreX: 197,
+            initialsWidth: 162,
+            initialsY: 70,
+            lines: [{ text: "Great Western Railway Co.", y: 96, width: 216 }]
+        },
+        {
+            code: "GER",
+            price: 76,
+            colour: "#3556c9",
+            stripes: [{ from: 0, to: 57 }, { from: 60.5, to: 64 }],
+            numberX: 38,
+            centreX: 196,
+            initialsWidth: 131,
+            initialsY: 67,
+            lines: [{ text: "Great Eastern Railway Co.", y: 95, width: 211 }]
+        },
+        {
+            code: "LSWR",
+            price: 76,
+            colour: "#0d8f2f",
+            stripes: [{ from: 0, to: 51.5 }, { from: 55, to: 70 }],
+            numberX: 29,
+            centreX: 188,
+            initialsWidth: 184,
+            initialsY: 64,
+            lines: [
+                { text: "London & South Western", y: 85, width: 206 },
+                { text: "Railway Company", y: 108, width: 143 }
+            ]
+        },
+        {
+            code: "SECR",
+            price: 71,
+            colour: "#12836e",
+            stripes: [{ from: 0, to: 43 }, { from: 62, to: 69 }],
+            numberX: 25,
+            centreX: 201,
+            initialsWidth: 189,
+            initialsY: 65,
+            lines: [
+                { text: "South Eastern & Chatham", y: 91, width: 216 },
+                { text: "Railway", y: 113, width: 61 }
+            ]
+        },
+        {
+            code: "LBSC",
+            price: 67,
+            colour: "#b9622a",
+            stripes: [{ from: 0, to: 62 }, { from: 65, to: 68.5 }],
+            numberX: 36,
+            centreX: 194,
+            initialsWidth: 159,
+            initialsY: 64,
+            lines: [
+                { text: "London Brighton & South", y: 91, width: 212 },
+                { text: "Coast Railway Company", y: 112, width: 195 }
+            ]
+        }
+    ];
+
+    /**
+     * Creates a share certificate, of the company with its companyCode, shown in a popup window of
+     * its own (see createCard): the company's band, initials and name, and the certificate's price.
+     * A certificate is of one share, or, if it's the director's (isDirector), of two, with a 2 on
+     * its band.  One of no known company is blank.
+     */
+    const createShareCertificate = (_tabularData, visualisation) => {
+
+        const company = SHARE_COMPANIES.find(candidate => candidate.code === visualisation.companyCode);
+        const isDirector = visualisation.isDirector === true;
+        const price = company ? company.price * (isDirector ? 2 : 1) : 0;
+
+        const { card, svg } = createCard(visualisation, {
+            width: SHARE_CERTIFICATE_WIDTH,
+            height: SHARE_CERTIFICATE_HEIGHT,
+            cssClass: "board-game-1825-share-certificate",
+            label: company
+                ? company.code + (isDirector ? " director's certificate, 2 shares" : ", 1 share") + ", \u00a3" + price
+                : "Share certificate"
+        });
+
+        if (!company) return { element: card };
+
+        // Text of medium weight, between Arial's normal and bold, has an outline to thicken it.
+        const addLabel = (text, x, y, size, attributes) => {
+
+            const label = createSvgElement("text", Object.assign({
+                x,
+                y,
+                fill: company.colour,
+                stroke: company.colour,
+                "stroke-width": 0.4,
+                "font-family": SHARE_CERTIFICATE_FONT,
+                "font-size": size,
+                "text-anchor": "middle",
+                lengthAdjust: attributes?.textLength ? "spacingAndGlyphs" : undefined
+            }, attributes));
+
+            label.textContent = text;
+            svg.appendChild(label);
+        };
+
+        for (const stripe of company.stripes) {
+
+            svg.appendChild(createSvgElement("rect", {
+                x: stripe.from,
+                y: 0,
+                width: stripe.to - stripe.from,
+                height: SHARE_CERTIFICATE_HEIGHT,
+                fill: stripe.colour ?? company.colour
+            }));
+        }
+
+        // The initials, each centred on an x of its own, evenly spaced.  The first and last are
+        // about half a letter in from the ends of the initials' width.
+        const letterWidth = 30;
+        const firstX = company.centreX - (company.initialsWidth - letterWidth) / 2;
+        const spacing = (company.initialsWidth - letterWidth) / (company.code.length - 1);
+        const initialsX = [...company.code].map((_letter, index) => firstX + spacing * index).join(" ");
+
+        addLabel(company.code, initialsX, company.initialsY, 42, { "stroke-width": 1.4 });
+
+        for (const line of company.lines) {
+
+            addLabel(line.text, company.centreX, line.y, 16.5, { textLength: line.width });
+        }
+
+        if (isDirector) {
+
+            addLabel("DIRECTOR", company.centreX, company.lines.length > 1 ? 141 : 126, 21, { textLength: 108 });
+            addLabel("2", company.numberX, SHARE_CERTIFICATE_BOTTOM_BASELINE - 1, 40, { fill: "#fff", stroke: "#fff", "stroke-width": 0.8 });
+        }
+
+        addLabel(
+            isDirector ? "SHARES" : "1 SHARE",
+            SHARE_CERTIFICATE_SHARES_X,
+            SHARE_CERTIFICATE_BOTTOM_BASELINE,
+            20,
+            { "text-anchor": "start", textLength: isDirector ? 85 : 95 }
+        );
+
+        const priceText = "\u00a3" + price;
+
+        addLabel(priceText, SHARE_CERTIFICATE_PRICE_RIGHT, SHARE_CERTIFICATE_BOTTOM_BASELINE, 38, {
+            "font-weight": "bold",
+            "text-anchor": "end",
+            textLength: priceText.length > 3 ? 104 : 81
+        });
+
+        return {
+            element: card
+        };
+    };
+
     // The page opens in edit mode, once Ren has put its Edit switch in the report's header, which
     // it does as the page loads, before this, as Ren's handler was added first.
     Ren.Messages.Events.pageLoaded.handle(() => {
@@ -2736,6 +2947,23 @@
                 suppressLoadingAnimation: true
             },
             getCreateFunction: () => createPrivateCompany
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825ShareCertificate",
+            tagName: "ren-board-game-1825-share-certificate",
+            renderImmediately: true,
+            availableOptions: {
+                companyCode: "String",
+                isDirector: "Boolean"
+            },
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createShareCertificate
         },
         { selfClosing: true });
 
