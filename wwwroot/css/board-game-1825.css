@@ -418,8 +418,14 @@
     height: auto;
 }
 
-/* A share certificate's window, and a train card's, has a thin shadow all round, so each shows in a
-   stack of them. */
+/* A card's window has a very subtle drop shadow, below it and to its right, as if it lay on the
+   table. */
+.ren-report-popup-window--popped-in:has(.board-game-1825-card-popup) {
+    box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* A share certificate's window, and a train card's, also has a thin shadow all round, so each shows
+   in a stack of them. */
 .ren-report-popup-window--popped-in:has(.board-game-1825-share-certificate, .board-game-1825-train-card) {
-    box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+    box-shadow: 3px 2px 2px 1px rgb(24, 24, 24, 0.34)
 }
