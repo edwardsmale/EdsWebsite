@@ -181,12 +181,12 @@
    light lines along their bottoms and their title bars'.  The windows and their title bars are
    Ren's, without classes of the page's, so are found by their content, and the title bar's line is
    Ren's popped-in window's title bar's, which this must be as specific as. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-card-popup) {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-card-popup) {
     border-color: transparent;
     box-shadow: none;
 }
 
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
     border-bottom-color: transparent;
 }
 
@@ -212,6 +212,27 @@
     overflow: hidden;
     background: #22271e;
     cursor: grab;
+}
+
+/* The bank (see createBank), in a small popup window, which is dragged by it. */
+.board-game-1825-bank-popup {
+    padding: 0;
+    background-color: #fff;
+}
+
+.board-game-1825-bank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    overflow: hidden;
+    background: #fff;
+    color: #000;
+    font-size: 16px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: grab;
+    user-select: none;
 }
 
 /* A token (see createToken), at --token-x and --token-y in what it's on.  Ren stretches the height

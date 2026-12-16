@@ -5542,6 +5542,28 @@
             "trayX": 250,
             "trayY": 50,
             "visualisationId": "1825-token-lbsc-4"
+        },
+        {
+            "visualisationTypeName": "BoardGame1825Bank",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1543,
+            "popupTop": 857,
+            "popupWidth": 140,
+            "popupHeight": 36,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Bank",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1543,
+            "visualisationTop": 857,
+            "visualisationWidth": 140,
+            "visualisationHeight": 20,
+            "visualisationId": "1825-bank"
         }
     ]
 }

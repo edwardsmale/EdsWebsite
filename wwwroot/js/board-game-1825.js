@@ -3347,6 +3347,35 @@
         };
     };
 
+    // Writes an amount of money as pounds and pence, such as 1,234.50 with a pound sign.
+    const MONEY_FORMAT = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+
+    /**
+     * Creates the bank, shown in a small popup window (isPopup), which is dragged by it: the money
+     * the bank has.  Its state is its own, not one of the visualisation's options, so isn't saved
+     * with the page.
+     */
+    const createBank = (_tabularData, visualisation) => {
+
+        const state = { bankBalance: 123.45 };
+
+        // The bank's popup window's content, which is the bank's visualisation's element.
+        visualisation.element?.classList.add("board-game-1825-bank-popup");
+
+        const bank = document.createElement("div");
+        bank.classList.add("board-game-1825-bank");
+        bank.textContent = "Bank " + MONEY_FORMAT.format(state.bankBalance);
+
+        bank.addEventListener("mousedown", event => {
+
+            if (event.button === 0) dragPopupWindow(bank, event);
+        });
+
+        return {
+            element: bank
+        };
+    };
+
     // How near, in the board's units, a token must be dropped to a station's centre to go on it.
     const TOKEN_SNAP_DISTANCE = 24;
 
@@ -3585,6 +3614,20 @@
                 suppressLoadingAnimation: true
             },
             getCreateFunction: () => createTokenTray
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825Bank",
+            tagName: "ren-board-game-1825-bank",
+            renderImmediately: true,
+            availableOptions: {},
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createBank
         },
         { selfClosing: true });
 
