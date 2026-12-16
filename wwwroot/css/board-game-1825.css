@@ -15,6 +15,11 @@
     padding: 0;
 }
 
+/* The page without the arrows Ren puts on its visualisations, which convert them to popups. */
+.ren-visualisation__convert-to-popup-button {
+    display: none;
+}
+
 /* Where the board goes: the space left below the page's content, which the board is sized to fit
    (its container query units are this space's). */
 .board-game-1825-space {
