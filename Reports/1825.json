@@ -5577,14 +5577,14 @@
             "popupLeft": 1608,
             "popupTop": 405,
             "popupWidth": 260,
-            "popupHeight": 112,
+            "popupHeight": 144,
             "popupIsPoppedIn": true,
             "popupTitle": "Game State",
             "resizeToFitContentOnLoad": false,
             "visualisationLeft": 1608,
             "visualisationTop": 405,
             "visualisationWidth": 260,
-            "visualisationHeight": 96,
+            "visualisationHeight": 128,
             "visualisationId": "1825-game-state"
         },
         {

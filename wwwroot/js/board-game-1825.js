@@ -3471,11 +3471,139 @@
     const getPlayerName = (playerNumber) =>
         playersVisualisation?.players[playerNumber - 1]?.name ?? "Player " + playerNumber;
 
+    // The shuffle's length, in milliseconds, which its cards' animation in the CSS adds up to, the
+    // number of cards in the pack it shows, and the time each card takes to be dealt, and between
+    // one being dealt and the next.
+    const SHUFFLE_TIME = 3000;
+    const SHUFFLE_CARD_COUNT = 8;
+    const DEAL_TIME = 600;
+    const DEAL_INTERVAL = 250;
+
+    /**
+     * Shows a pack of cards being shuffled, face down, in the centre of the browser's window, for a
+     * few seconds.  It covers the page, so nothing can be moved until it's done.
+     */
+    const showShuffle = async () => {
+
+        const shuffle = document.createElement("div");
+        shuffle.classList.add("board-game-1825-shuffle");
+
+        const pack = document.createElement("div");
+        pack.classList.add("board-game-1825-shuffle__pack");
+
+        for (let index = 0; index < SHUFFLE_CARD_COUNT; index++) {
+
+            const card = document.createElement("div");
+            card.classList.add("board-game-1825-shuffle__card");
+            card.textContent = "1825";
+
+            // Alternate cards go to each side, and back between each other.
+            card.style.setProperty("--card-index", String(index));
+            card.style.setProperty("--card-side", index % 2 ? "1" : "-1");
+
+            pack.appendChild(card);
+        }
+
+        const caption = document.createElement("div");
+        caption.classList.add("board-game-1825-shuffle__caption");
+        caption.setAttribute("role", "status");
+        caption.textContent = "Shuffling the private companies\u2026";
+
+        shuffle.append(pack, caption);
+        document.body.appendChild(shuffle);
+
+        await new Promise(resolve => window.setTimeout(resolve, SHUFFLE_TIME));
+
+        shuffle.remove();
+    };
+
+    /**
+     * Gets an array's items in a random order, each order as likely as any other.
+     */
+    const getShuffled = (items) => {
+
+        const shuffled = [...items];
+
+        for (let index = shuffled.length - 1; index > 0; index--) {
+
+            const other = Math.floor(Math.random() * (index + 1));
+            [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+        }
+
+        return shuffled;
+    };
+
+    /**
+     * Gets the cards dealt at the start of the game, one for each player, cheapest first: the
+     * private companies, and then, for a fifth player, the LNWR's director's certificate.
+     */
+    const getCardsToDeal = (playerCount) => {
+
+        const visualisations = Ren.VisualisationCollection.getVisualisations();
+
+        return [
+            ...PRIVATE_COMPANIES
+                .toSorted((first, second) => first.price - second.price)
+                .map(company => visualisations.find(piece => isPrivateCompany(piece) && piece.companyCode === company.code)),
+            visualisations.find(piece => isShare(piece) && piece.isDirector === true && piece.companyCode === "LNWR")
+        ].filter(Boolean).slice(0, playerCount);
+    };
+
+    /**
+     * Shuffles and deals the private companies, one card to each player, each shown going from the
+     * centre of the browser's window to its player.  Returns the number of the player dealt the
+     * cheapest, who goes first.
+     */
+    const dealPrivateCompanies = async () => {
+
+        const cards = getCardsToDeal(playersVisualisation.players.length);
+
+        await showShuffle();
+
+        const dealtCards = getShuffled(cards);
+
+        dealtCards.forEach((card, index) => {
+
+            // The size it goes back to when it's no longer held (see dropCard).
+            if (!isHeld(card)) card.bankWidth = getCardWindow(card).clientWidth;
+
+            card.playerNumber = index + 1;
+
+            Ren.VisualisationSettingsSynchroniser.commitChange(card);
+        });
+
+        // Now, rather than shortly, so the cards are where they're going.
+        window.clearTimeout(arrangeTimer);
+        arrangePlayersNow();
+
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+
+            dealtCards.forEach((card, index) => {
+
+                const popupWindow = getCardWindow(card);
+                const rect = popupWindow.getBoundingClientRect();
+                const x = window.innerWidth / 2 - (rect.left + rect.width / 2);
+                const y = window.innerHeight / 2 - (rect.top + rect.height / 2);
+
+                popupWindow.animate(
+                    [{ transform: "translate(" + x + "px, " + y + "px) scale(1.6)" }, { transform: "none" }],
+                    { duration: DEAL_TIME, delay: index * DEAL_INTERVAL, easing: "ease-in-out", fill: "backwards" }
+                );
+            });
+        }
+
+        return cards[0].playerNumber;
+    };
+
+    // Shows the game state again, for a change to what it shows that isn't its own, such as a
+    // player's name.
+    let refreshGameState = null;
+
     /**
      * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
-     * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal.  Its
-     * state is its own, as the bank's is, so isn't saved with the page.  What each player has isn't
-     * part of it.
+     * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal, with a
+     * button for shuffling and dealing the private companies while that's to be done.  Its state is
+     * its own, as the bank's is, so isn't saved with the page.  What each player has isn't part of it.
      */
     const createGameState = (_tabularData, visualisation) => {
 
@@ -3484,8 +3612,18 @@
         // The popup window's content, which is the visualisation's element.
         visualisation.element?.classList.add("board-game-1825-game-state-popup");
 
-        const element = document.createElement("dl");
+        const element = document.createElement("div");
         element.classList.add("board-game-1825-game-state");
+
+        const summary = document.createElement("dl");
+        summary.classList.add("board-game-1825-game-state__summary");
+
+        const dealButton = document.createElement("button");
+        dealButton.type = "button";
+        dealButton.classList.add("board-game-1825-game-state__button");
+        dealButton.textContent = "Shuffle and deal";
+
+        element.append(summary, dealButton);
 
         const showState = () => {
 
@@ -3501,7 +3639,9 @@
                 ["Priority Deal", priorityDealPlayerNumber ? getPlayerName(priorityDealPlayerNumber) : "No one yet"]
             ];
 
-            element.replaceChildren(...rows.flatMap(([name, value]) => {
+            dealButton.hidden = turnPart !== TURN_PARTS.ShuffleAndDeal;
+
+            summary.replaceChildren(...rows.flatMap(([name, value]) => {
 
                 const term = document.createElement("dt");
                 term.textContent = name;
@@ -3513,11 +3653,28 @@
             }));
         };
 
+        refreshGameState = showState;
         showState();
+
+        dealButton.addEventListener("click", async () => {
+
+            if (!playersVisualisation) return;
+
+            dealButton.disabled = true;
+
+            try {
+                state.playerNumber = await dealPrivateCompanies();
+                state.turnPart = TURN_PARTS.BuyPrivateCompany;
+                showState();
+            }
+            finally {
+                dealButton.disabled = false;
+            }
+        });
 
         element.addEventListener("mousedown", event => {
 
-            if (event.button === 0) dragPopupWindow(element, event);
+            if (event.button === 0 && !event.target.closest("button")) dragPopupWindow(element, event);
         });
 
         return {
@@ -4274,6 +4431,7 @@
             name.value = player.name;
 
             Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
+            refreshGameState?.();
         });
 
         name.addEventListener("keydown", event => {

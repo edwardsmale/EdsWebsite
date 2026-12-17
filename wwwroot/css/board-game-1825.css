@@ -243,13 +243,12 @@
 }
 
 .board-game-1825-game-state {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    align-content: center;
-    gap: 3px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
     box-sizing: border-box;
     height: 100%;
-    margin: 0;
     padding: 6px 10px;
     overflow: hidden;
     background: #22271e;
@@ -260,6 +259,37 @@
     white-space: nowrap;
     cursor: grab;
     user-select: none;
+}
+
+.board-game-1825-game-state__summary {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 3px 12px;
+    margin: 0;
+}
+
+.board-game-1825-game-state__button {
+    height: 24px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 3px;
+    background: #465040;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.board-game-1825-game-state__button[hidden] {
+    display: none;
+}
+
+.board-game-1825-game-state__button:hover {
+    background: #5b6853;
+}
+
+.board-game-1825-game-state__button:disabled {
+    opacity: 0.35;
+    cursor: default;
 }
 
 .board-game-1825-game-state dt {
@@ -273,6 +303,77 @@
     overflow: hidden;
     font-weight: bold;
     text-overflow: ellipsis;
+}
+
+/* The private companies being shuffled (see showShuffle), in the centre of the browser's window,
+   over everything, including Ren's popup windows (see .board-game-1825-dragged-copy). */
+.board-game-1825-shuffle {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 32px;
+    background: rgba(0, 0, 0, 0.35);
+    user-select: none;
+}
+
+.board-game-1825-shuffle__pack {
+    position: relative;
+    width: 189px;
+    height: 123px;
+}
+
+/* A card's back.  Each time, it goes to its side and back, a little after the card under it: four
+   times, which with the last card's delay is the shuffle's length. */
+.board-game-1825-shuffle__card {
+    --card-rest: translate(calc(var(--card-index) * 1px), calc(var(--card-index) * -1.5px));
+
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    border: 6px solid #f4f1e6;
+    border-radius: 8px;
+    outline: 1px solid #c9d6a8;
+    outline-offset: -12px;
+    background: #183a2e;
+    box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.5);
+    color: #c9d6a8;
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: bold;
+    transform: var(--card-rest);
+    animation: board-game-1825-shuffle-card 700ms ease-in-out calc(var(--card-index) * 25ms) 4 both;
+}
+
+.board-game-1825-shuffle__caption {
+    padding: 6px 14px;
+    border-radius: 4px;
+    background: #22271e;
+    color: #e8ebe2;
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 18px;
+}
+
+@keyframes board-game-1825-shuffle-card {
+    0%,
+    100% {
+        transform: var(--card-rest);
+    }
+
+    40%,
+    55% {
+        transform: translate(calc(var(--card-side) * 62%), calc(var(--card-index) * -3px)) rotate(calc(var(--card-side) * 7deg));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .board-game-1825-shuffle__card {
+        animation: none;
+    }
 }
 
 /* The players' section (see createPlayers), in a popup window that's dragged by its background.  It
