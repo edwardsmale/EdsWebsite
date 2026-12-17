@@ -24,6 +24,8 @@
  * - BoardGame1825TrainCard, the card of one of the trains in TRAINS, also in a popup window of its
  *   own.
  * - BoardGame1825Bank, the bank's money.
+ * - BoardGame1825GameState, the stage the game is at, whose turn it is, and who has the Priority
+ *   Deal, in a popup window.  It isn't the game status diagram, which is only printing.
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
  *   are laid out over, by the cards' playerNumber and ownerCompanyCode, and which contains the
  *   tokens given to companies' directors (see arrangePlayers).
@@ -3389,6 +3391,140 @@
         };
     };
 
+    // The stages of the game.  It starts with the private companies, which are shuffled, dealt to
+    // the players and paid for (the rulebook's section 3.1), and then has rounds of share dealing
+    // and railway operation in turn, until it's over.
+    const GAME_STAGES = Object.freeze({
+        PrivateCompanies: "PrivateCompanies",
+        ShareDealing: "ShareDealing",
+        RailwayOperation: "RailwayOperation",
+        GameOver: "GameOver"
+    });
+
+    // The game's phases, which set the tiles and trains in use.  The first 3 train bought starts
+    // Phase Two, and the first 5 train Phase Three (the rulebook's section 4.7).
+    const GAME_PHASES = Object.freeze({
+        One: "One",
+        Two: "Two",
+        Three: "Three"
+    });
+
+    // The parts of a turn, by the stage they're in.  A share dealing turn has only the one, as
+    // players sell and buy in it in any order.  Railway operation starts with the private companies'
+    // revenue, and then each company's turn has the other three parts, in this order.
+    const TURN_PARTS = Object.freeze({
+
+        // Private companies.
+        ShuffleAndDeal: "ShuffleAndDeal",
+        BuyPrivateCompany: "BuyPrivateCompany",
+
+        // Share dealing.
+        DealShares: "DealShares",
+
+        // Railway operation.
+        PayPrivateCompanies: "PayPrivateCompanies",
+        BuildRailway: "BuildRailway",
+        RunTrains: "RunTrains",
+        BuyTrains: "BuyTrains"
+    });
+
+    const GAME_STAGE_NAMES = {
+        [GAME_STAGES.PrivateCompanies]: "Private companies",
+        [GAME_STAGES.ShareDealing]: "Share dealing",
+        [GAME_STAGES.RailwayOperation]: "Railway operation",
+        [GAME_STAGES.GameOver]: "Game over"
+    };
+
+    const TURN_PART_NAMES = {
+        [TURN_PARTS.ShuffleAndDeal]: "Shuffle and deal",
+        [TURN_PARTS.BuyPrivateCompany]: "Buy private company",
+        [TURN_PARTS.DealShares]: "Sell and buy shares",
+        [TURN_PARTS.PayPrivateCompanies]: "Private companies' revenue",
+        [TURN_PARTS.BuildRailway]: "Build railway",
+        [TURN_PARTS.RunTrains]: "Run trains",
+        [TURN_PARTS.BuyTrains]: "Buy trains"
+    };
+
+    /**
+     * Creates the state of a new game: the private companies are about to be shuffled and dealt, so
+     * it's no player's turn yet, and no one has the Priority Deal until the first share dealing
+     * round ends.
+     */
+    const createNewGameState = () => ({
+        stage: GAME_STAGES.PrivateCompanies,
+        phase: GAME_PHASES.One,
+
+        // Which round of share dealing or railway operation it is: share dealing's are counted from
+        // the start of the game, and railway operation's since the last share dealing.
+        roundNumber: null,
+
+        // Whose turn it is, and which part of it.  In railway operation, it's a company's turn,
+        // which the player takes as its director or receiver.
+        playerNumber: null,
+        companyCode: null,
+        turnPart: TURN_PARTS.ShuffleAndDeal,
+
+        // The player who goes first in the next share dealing round, at the left of the last to buy.
+        priorityDealPlayerNumber: null
+    });
+
+    const getPlayerName = (playerNumber) =>
+        playersVisualisation?.players[playerNumber - 1]?.name ?? "Player " + playerNumber;
+
+    /**
+     * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
+     * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal.  Its
+     * state is its own, as the bank's is, so isn't saved with the page.  What each player has isn't
+     * part of it.
+     */
+    const createGameState = (_tabularData, visualisation) => {
+
+        const state = createNewGameState();
+
+        // The popup window's content, which is the visualisation's element.
+        visualisation.element?.classList.add("board-game-1825-game-state-popup");
+
+        const element = document.createElement("dl");
+        element.classList.add("board-game-1825-game-state");
+
+        const showState = () => {
+
+            const { stage, phase, roundNumber, playerNumber, companyCode, turnPart, priorityDealPlayerNumber } = state;
+
+            const turn = [companyCode, playerNumber && getPlayerName(playerNumber)].filter(Boolean).join(", ");
+
+            const rows = [
+                ["Stage", GAME_STAGE_NAMES[stage] + (roundNumber ? " " + roundNumber : "")],
+                ["Phase", phase],
+                ["Turn", turn || "No one yet"],
+                ["Part", TURN_PART_NAMES[turnPart] ?? ""],
+                ["Priority Deal", priorityDealPlayerNumber ? getPlayerName(priorityDealPlayerNumber) : "No one yet"]
+            ];
+
+            element.replaceChildren(...rows.flatMap(([name, value]) => {
+
+                const term = document.createElement("dt");
+                term.textContent = name;
+
+                const description = document.createElement("dd");
+                description.textContent = value;
+
+                return [term, description];
+            }));
+        };
+
+        showState();
+
+        element.addEventListener("mousedown", event => {
+
+            if (event.button === 0) dragPopupWindow(element, event);
+        });
+
+        return {
+            element
+        };
+    };
+
     // How near, in the board's units, a token must be dropped to a station's centre to go on it.
     const TOKEN_SNAP_DISTANCE = 24;
 
@@ -4270,6 +4406,20 @@
                 suppressLoadingAnimation: true
             },
             getCreateFunction: () => createBank
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825GameState",
+            tagName: "ren-board-game-1825-game-state",
+            renderImmediately: true,
+            availableOptions: {},
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createGameState
         },
         { selfClosing: true });
 

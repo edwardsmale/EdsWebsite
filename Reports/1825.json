@@ -5566,6 +5566,28 @@
             "visualisationId": "1825-bank"
         },
         {
+            "visualisationTypeName": "BoardGame1825GameState",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1608,
+            "popupTop": 405,
+            "popupWidth": 260,
+            "popupHeight": 112,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Game State",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1608,
+            "visualisationTop": 405,
+            "visualisationWidth": 260,
+            "visualisationHeight": 96,
+            "visualisationId": "1825-game-state"
+        },
+        {
             "visualisationTypeName": "BoardGame1825Players",
             "reportContext": {
                 "reportContextGuid": "report-context-1825",
