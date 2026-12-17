@@ -1,7 +1,9 @@
 /* The 1825 page sits on dark green, 90% of the window's height, with a small margin of its own
    and none of the site's padding round it, so the board below the page's content takes the height
-   left (the page names its modifier: see Reports/1825.cshtml). */
+   left (the page names its modifier: see Reports/1825.cshtml).  The body contains the page's margin,
+   which would otherwise push the body, as high as the window, down, and give it a scrollbar. */
 .site-body--board-game-1825 {
+    display: flow-root;
     background: #242d24;
 }
 
