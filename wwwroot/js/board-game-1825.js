@@ -3602,7 +3602,7 @@
     /**
      * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
      * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal, with a
-     * button that starts a new game, by shuffling and dealing the private companies, while that's to
+     * button that starts the game, by shuffling and dealing the private companies, while that's to
      * be done.  Its state is its own, as the bank's is, so isn't saved with the page.  What
      * each player has isn't part of it.
      */
@@ -3622,7 +3622,7 @@
         const dealButton = document.createElement("button");
         dealButton.type = "button";
         dealButton.classList.add("board-game-1825-game-state__button");
-        dealButton.textContent = "Start new game";
+        dealButton.textContent = "Start game";
 
         element.append(summary, dealButton);
 
