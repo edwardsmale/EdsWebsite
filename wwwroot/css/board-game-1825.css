@@ -493,21 +493,6 @@
     user-select: none;
 }
 
-/* Below the pack, which is in the centre. */
-.board-game-1825-shuffle__caption {
-    position: absolute;
-    top: calc(50% + 80px);
-    left: 50%;
-    padding: 6px 14px;
-    border-radius: 4px;
-    background: #22271e;
-    color: #e8ebe2;
-    font-family: Calibri, Arial, sans-serif;
-    font-size: 18px;
-    white-space: nowrap;
-    translate: -50% 0;
-}
-
 /* A card's back, blank, over its face while it's face down (see setFaceDown). */
 .board-game-1825-card-back {
     position: absolute;

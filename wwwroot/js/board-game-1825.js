@@ -3888,11 +3888,6 @@
         const shuffle = document.createElement("div");
         shuffle.classList.add("board-game-1825-shuffle");
 
-        const caption = document.createElement("div");
-        caption.classList.add("board-game-1825-shuffle__caption");
-        caption.textContent = "Shuffling the private companies\u2026";
-
-        shuffle.appendChild(caption);
         document.body.appendChild(shuffle);
 
         try {
