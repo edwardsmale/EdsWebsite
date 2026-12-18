@@ -3476,8 +3476,168 @@
     // one being dealt and the next.
     const SHUFFLE_TIME = 3000;
     const SHUFFLE_CARD_COUNT = 8;
-    const DEAL_TIME = 600;
-    const DEAL_INTERVAL = 250;
+    const DEAL_TIME = 700;
+    const DEAL_INTERVAL = 150;
+
+    // Once they're dealt, the time until the players are put in order, and the times their panels
+    // take to rise, wait there, and go to their new places, in milliseconds.
+    const REORDER_DELAY = 1000;
+    const REORDER_RISE_TIME = 700;
+    const REORDER_PAUSE = 500;
+    const REORDER_MOVE_TIME = 1100;
+
+    // The z-index of what's moving in these animations, over Ren's popup windows.
+    const MOVING_Z_INDEX = 2147483000;
+
+    const wait = (time) => new Promise(resolve => window.setTimeout(resolve, time));
+
+    /**
+     * Animates the element between the keyframes, staying at the last until the animation is
+     * cancelled.  It does so even if the browser asks for reduced motion, as it does wherever Windows has
+     * its animations off, such as over Remote Desktop, as these show what's happening in the game.
+     */
+    const animateMove = (element, keyframes, duration) => element.animate(keyframes, {
+        duration,
+        easing: "ease-in-out",
+        fill: "both"
+    });
+
+    /**
+     * Asks for the number of players and their names, in a dialog over the page, starting with the
+     * players there are.  Returns their names, or null if it's cancelled.  A player whose name is
+     * left blank is given their number.
+     */
+    const askForPlayers = () => new Promise(resolve => {
+
+        const { players } = playersVisualisation;
+        const getDefaultName = index => "Player " + (index + 1);
+
+        // Players who hold something, such as in a game saved with the page, can't be left out.
+        const fewestPlayers = Math.max(MIN_PLAYERS, ...getHeldPieces().map(piece => piece.playerNumber || 0));
+
+        const dialog = document.createElement("dialog");
+        dialog.classList.add("board-game-1825-new-game");
+        dialog.setAttribute("aria-label", "Start game");
+
+        const form = document.createElement("form");
+        form.method = "dialog";
+        form.classList.add("board-game-1825-new-game__form");
+
+        const title = document.createElement("h2");
+        title.classList.add("board-game-1825-new-game__title");
+        title.textContent = "Start game";
+
+        const counts = document.createElement("fieldset");
+        counts.classList.add("board-game-1825-new-game__counts");
+
+        const legend = document.createElement("legend");
+        legend.textContent = "Number of players";
+        counts.appendChild(legend);
+
+        const names = document.createElement("div");
+        names.classList.add("board-game-1825-new-game__names");
+
+        const nameInputs = Array.from({ length: MAX_PLAYERS }, (_item, index) => {
+
+            const label = document.createElement("label");
+            label.classList.add("board-game-1825-new-game__name");
+
+            const text = document.createElement("span");
+            text.textContent = getDefaultName(index);
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.maxLength = 30;
+            input.spellcheck = false;
+            input.autocomplete = "off";
+            input.placeholder = "Name";
+
+            // A name that's only a player's number is left to be filled in.
+            const name = players[index]?.name ?? "";
+            input.value = /^Player \d+$/.test(name) ? "" : name;
+
+            label.append(text, input);
+            names.appendChild(label);
+
+            return input;
+        });
+
+        // The names of players beyond the number chosen are hidden, but keep their space, so the
+        // dialog stays the same size, and what's in them, in case the number is raised again.
+        const showNames = (playerCount) => nameInputs.forEach((input, index) => {
+
+            input.disabled = index >= playerCount;
+            input.parentElement.style.visibility = input.disabled ? "hidden" : "";
+        });
+
+        const startingCount = Math.min(MAX_PLAYERS, Math.max(fewestPlayers, players.length));
+
+        for (let playerCount = MIN_PLAYERS; playerCount <= MAX_PLAYERS; playerCount++) {
+
+            const label = document.createElement("label");
+            label.classList.add("board-game-1825-new-game__count");
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "playerCount";
+            input.value = String(playerCount);
+            input.checked = playerCount === startingCount;
+            input.disabled = playerCount < fewestPlayers;
+
+            if (input.disabled) label.title = "Players who are holding anything can't be left out";
+
+            input.addEventListener("change", () => showNames(playerCount));
+
+            label.append(input, String(playerCount));
+            counts.appendChild(label);
+        }
+
+        const buttons = document.createElement("div");
+        buttons.classList.add("board-game-1825-new-game__buttons");
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.classList.add("board-game-1825-new-game__button");
+        cancelButton.textContent = "Cancel";
+        cancelButton.addEventListener("click", () => dialog.close());
+
+        const startButton = document.createElement("button");
+        startButton.value = "start";
+        startButton.classList.add("board-game-1825-new-game__button", "board-game-1825-new-game__button--start");
+        startButton.textContent = "Shuffle and deal";
+
+        buttons.append(cancelButton, startButton);
+        form.append(title, counts, names, buttons);
+        dialog.appendChild(form);
+
+        // Closed by either button, Enter or Escape.
+        dialog.addEventListener("close", () => {
+
+            dialog.remove();
+
+            resolve(dialog.returnValue !== "start" ? null : nameInputs
+                .filter(input => !input.disabled)
+                .map((input, index) => input.value.trim() || getDefaultName(index)));
+        });
+
+        showNames(startingCount);
+        document.body.appendChild(dialog);
+        dialog.showModal();
+        nameInputs[0].focus();
+    });
+
+    /**
+     * Sets the players to those with the given names.
+     */
+    const setPlayers = (names) => {
+
+        playersVisualisation.players = names.map((name, index) => ({ ...playersVisualisation.players[index], name }));
+
+        showPlayers();
+        refreshGameState?.();
+
+        Ren.VisualisationSettingsSynchroniser.commitChange(playersVisualisation);
+    };
 
     /**
      * Shows a pack of cards being shuffled, face down, in the centre of the browser's window, for a
@@ -3512,7 +3672,7 @@
         shuffle.append(pack, caption);
         document.body.appendChild(shuffle);
 
-        await new Promise(resolve => window.setTimeout(resolve, SHUFFLE_TIME));
+        await wait(SHUFFLE_TIME);
 
         shuffle.remove();
     };
@@ -3550,9 +3710,165 @@
     };
 
     /**
-     * Shuffles and deals the private companies, one card to each player, each shown going from the
-     * centre of the browser's window to its player.  Returns the number of the player dealt the
-     * cheapest, who goes first.
+     * Arranges what the players hold now, rather than shortly, so it's where it's going.
+     */
+    const arrangePlayersAtOnce = () => {
+
+        window.clearTimeout(arrangeTimer);
+        arrangePlayersNow();
+    };
+
+    /**
+     * Deals the card to the player, shown going from where it is to its place in their panel.
+     */
+    const dealCard = async (card, playerNumber) => {
+
+        const popupWindow = getCardWindow(card);
+        const startRect = popupWindow.getBoundingClientRect();
+
+        // The size it goes back to when it's no longer held (see dropCard).
+        if (!isHeld(card)) card.bankWidth = popupWindow.clientWidth;
+
+        card.playerNumber = playerNumber;
+
+        Ren.VisualisationSettingsSynchroniser.commitChange(card);
+        arrangePlayersAtOnce();
+
+        const rect = popupWindow.getBoundingClientRect();
+
+        const animation = animateMove(popupWindow, [
+            {
+                transform: "translate(" + (startRect.left - rect.left) + "px, " + (startRect.top - rect.top) + "px) " +
+                    "scale(" + startRect.width / rect.width + ")",
+                transformOrigin: "0 0",
+                zIndex: MOVING_Z_INDEX
+            },
+            { transform: "translate(0px, 0px) scale(1)", transformOrigin: "0 0", zIndex: MOVING_Z_INDEX }
+        ], DEAL_TIME);
+
+        await animation.finished;
+        animation.cancel();
+    };
+
+    /**
+     * Puts the players in the given order, of their numbers, with what they hold.  Their panels are
+     * shown rising until they're in line with the bottom of the board, and then, after a pause, going
+     * to their new places.  As the players' window would cut them off, copies of the panels are what
+     * move, with the cards over them, which are windows of their own.
+     */
+    const reorderPlayers = async (order) => {
+
+        const panelsElement = playersElement.querySelector(".board-game-1825-players__panels");
+        const getPanels = () => [...panelsElement.querySelectorAll(".board-game-1825-player")];
+        const pieces = getHeldPieces();
+
+        const movers = getPanels().map((panel, index) => {
+
+            const rect = panel.getBoundingClientRect();
+
+            const copy = panel.cloneNode(true);
+            copy.classList.add("board-game-1825-player--moving");
+            copy.style.left = rect.left + window.scrollX + "px";
+            copy.style.top = rect.top + window.scrollY + "px";
+            copy.style.width = rect.width + "px";
+            copy.style.height = rect.height + "px";
+
+            return {
+                copy,
+                rect,
+                newIndex: order.indexOf(index + 1),
+                windows: pieces
+                    .filter(piece => !isToken(piece) && piece.playerNumber === index + 1)
+                    .map(getCardWindow)
+                    .filter(Boolean),
+
+                // Each panel is over the one before, and under its own cards.
+                zIndex: MOVING_Z_INDEX + index * 2
+            };
+        });
+
+        // Up to the bottom of the board, or, if that isn't above theirs, by their own height, but not
+        // off the top of the browser's window.
+        const { top, bottom, height } = movers[0].rect;
+        const boardBottom = document.querySelector(".board-game-1825")?.getBoundingClientRect().bottom ?? bottom;
+        const boardRise = bottom - boardBottom;
+        const rise = Math.max(0, Math.min(boardRise > 0 ? boardRise : height, top));
+        const risen = "translate(0px, " + -rise + "px)";
+
+        try {
+            movers.forEach(({ copy }) => document.body.appendChild(copy));
+            panelsElement.style.visibility = "hidden";
+
+            const rises = movers.flatMap(({ copy, windows, zIndex }) =>
+                [copy, ...windows].map(element => {
+
+                    const layer = element === copy ? zIndex : zIndex + 1;
+
+                    return animateMove(element, [
+                        { transform: "translate(0px, 0px)", zIndex: layer },
+                        { transform: risen, zIndex: layer }
+                    ], REORDER_RISE_TIME);
+                }));
+
+            await Promise.all(rises.map(animation => animation.finished));
+            await wait(REORDER_PAUSE);
+
+            // Where the cards are now, risen, to go from there to where they're laid out next.
+            const startRects = new Map(movers.flatMap(({ windows }) =>
+                windows.map(popupWindow => [popupWindow, popupWindow.getBoundingClientRect()])));
+
+            const { players } = playersVisualisation;
+            playersVisualisation.players = order.map(playerNumber => players[playerNumber - 1]);
+
+            pieces.forEach(piece => {
+
+                const newIndex = order.indexOf(piece.playerNumber);
+
+                if (newIndex < 0) return;
+
+                piece.playerNumber = newIndex + 1;
+                Ren.VisualisationSettingsSynchroniser.commitChange(piece);
+            });
+
+            Ren.VisualisationSettingsSynchroniser.commitChange(playersVisualisation);
+
+            rises.forEach(animation => animation.cancel());
+            showPlayers();
+            arrangePlayersAtOnce();
+
+            const newRects = getPanels().map(panel => panel.getBoundingClientRect());
+
+            const moves = movers.flatMap(({ copy, rect, newIndex, windows, zIndex }) => [
+                animateMove(copy, [
+                    { transform: risen, zIndex },
+                    { transform: "translate(" + (newRects[newIndex].left - rect.left) + "px, 0px)", zIndex }
+                ], REORDER_MOVE_TIME),
+                ...windows.map(popupWindow => {
+
+                    const startRect = startRects.get(popupWindow);
+                    const newRect = popupWindow.getBoundingClientRect();
+                    const x = startRect.left - newRect.left;
+                    const y = startRect.top - newRect.top;
+
+                    return animateMove(popupWindow, [
+                        { transform: "translate(" + x + "px, " + y + "px)", zIndex: zIndex + 1 },
+                        { transform: "translate(0px, 0px)", zIndex: zIndex + 1 }
+                    ], REORDER_MOVE_TIME);
+                })
+            ]);
+
+            await Promise.all(moves.map(animation => animation.finished));
+            moves.forEach(animation => animation.cancel());
+        }
+        finally {
+            panelsElement.style.visibility = "";
+            movers.forEach(({ copy }) => copy.remove());
+        }
+    };
+
+    /**
+     * Shuffles the private companies and deals them, one card to each player in turn, and then puts
+     * the players in order of their cards' values, cheapest first, as that's who goes first.
      */
     const dealPrivateCompanies = async () => {
 
@@ -3560,39 +3876,26 @@
 
         await showShuffle();
 
-        const dealtCards = getShuffled(cards);
+        // Nothing can be moved or changed until it's done.
+        document.body.inert = true;
 
-        dealtCards.forEach((card, index) => {
+        try {
+            for (const [index, card] of getShuffled(cards).entries()) {
 
-            // The size it goes back to when it's no longer held (see dropCard).
-            if (!isHeld(card)) card.bankWidth = getCardWindow(card).clientWidth;
+                if (index) await wait(DEAL_INTERVAL);
 
-            card.playerNumber = index + 1;
+                await dealCard(card, index + 1);
+            }
 
-            Ren.VisualisationSettingsSynchroniser.commitChange(card);
-        });
+            await wait(REORDER_DELAY);
 
-        // Now, rather than shortly, so the cards are where they're going.
-        window.clearTimeout(arrangeTimer);
-        arrangePlayersNow();
+            const order = cards.map(card => card.playerNumber);
 
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-
-            dealtCards.forEach((card, index) => {
-
-                const popupWindow = getCardWindow(card);
-                const rect = popupWindow.getBoundingClientRect();
-                const x = window.innerWidth / 2 - (rect.left + rect.width / 2);
-                const y = window.innerHeight / 2 - (rect.top + rect.height / 2);
-
-                popupWindow.animate(
-                    [{ transform: "translate(" + x + "px, " + y + "px) scale(1.6)" }, { transform: "none" }],
-                    { duration: DEAL_TIME, delay: index * DEAL_INTERVAL, easing: "ease-in-out", fill: "backwards" }
-                );
-            });
+            if (order.some((playerNumber, index) => playerNumber !== index + 1)) await reorderPlayers(order);
         }
-
-        return cards[0].playerNumber;
+        finally {
+            document.body.inert = false;
+        }
     };
 
     // Shows the game state again, for a change to what it shows that isn't its own, such as a
@@ -3602,9 +3905,9 @@
     /**
      * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
      * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal, with a
-     * button that starts the game, by shuffling and dealing the private companies, while that's to
-     * be done.  Its state is its own, as the bank's is, so isn't saved with the page.  What
-     * each player has isn't part of it.
+     * button that starts the game, by asking who's playing, and then shuffling and dealing the
+     * private companies, while that's to be done.  Its state is its own, as the bank's is, so isn't
+     * saved with the page.  What each player has isn't part of it.
      */
     const createGameState = (_tabularData, visualisation) => {
 
@@ -3664,7 +3967,15 @@
             dealButton.disabled = true;
 
             try {
-                state.playerNumber = await dealPrivateCompanies();
+                const names = await askForPlayers();
+
+                if (!names) return;
+
+                setPlayers(names);
+                await dealPrivateCompanies();
+
+                // The player with the cheapest, as they're now in that order.
+                state.playerNumber = 1;
                 state.turnPart = TURN_PARTS.BuyPrivateCompany;
                 showState();
             }
@@ -3994,6 +4305,10 @@
     // player's companies are in it, by player number, for trains dropped on them.
     let playersVisualisation = null;
     let playersElement = null;
+
+    // Shows the players' panels again, for a change to who they are or their order.
+    let showPlayers = null;
+
     const companyPlacesByPlayer = new Map();
 
     /**
@@ -4531,6 +4846,7 @@
 
         playersVisualisation = visualisation;
         playersElement = element;
+        showPlayers = showPanels;
 
         Ren.VisualisationContainers.registerChildrenElement(visualisation, tokens);
         showPanels();

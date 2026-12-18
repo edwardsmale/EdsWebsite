@@ -310,6 +310,152 @@
     text-overflow: ellipsis;
 }
 
+/* The dialog that asks who's playing (see askForPlayers), in the centre of the browser's window. */
+.board-game-1825-new-game {
+    width: 340px;
+    max-width: calc(100vw - 2rem);
+    margin: auto;
+    padding: 20px 24px;
+    border: 1px solid #55614e;
+    border-radius: 6px;
+    background: #22271e;
+    box-shadow: 2px 4px 24px rgba(0, 0, 0, 0.6);
+    color: #e8ebe2;
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 16px;
+}
+
+.board-game-1825-new-game::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.board-game-1825-new-game__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.board-game-1825-new-game__title {
+    font-size: 22px;
+}
+
+.board-game-1825-new-game__counts {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+}
+
+.board-game-1825-new-game__counts legend {
+    padding: 0 0 6px;
+}
+
+/* A number of players: its radio button is invisible, over the whole of it. */
+.board-game-1825-new-game__count {
+    position: relative;
+    flex: 1;
+    padding: 4px 0;
+    border-radius: 3px;
+    background: #465040;
+    font-weight: bold;
+    text-align: center;
+}
+
+.board-game-1825-new-game__count input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.board-game-1825-new-game__count:hover {
+    background: #5b6853;
+}
+
+.board-game-1825-new-game__count:has(:checked) {
+    background: #c9d6a8;
+    color: #22271e;
+}
+
+.board-game-1825-new-game__count:has(:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.board-game-1825-new-game__count:has(:disabled) {
+    background: #465040;
+    opacity: 0.35;
+}
+
+.board-game-1825-new-game__count input:disabled {
+    cursor: default;
+}
+
+.board-game-1825-new-game__names {
+    display: grid;
+    gap: 8px;
+}
+
+.board-game-1825-new-game__name {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: center;
+    gap: 8px;
+}
+
+.board-game-1825-new-game__name input {
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #55614e;
+    border-radius: 3px;
+    background: #343d30;
+    color: inherit;
+}
+
+.board-game-1825-new-game__name input::placeholder {
+    color: #e8ebe2;
+    opacity: 0.45;
+}
+
+.board-game-1825-new-game__name input:focus {
+    border-color: #c9d6a8;
+    outline: none;
+}
+
+.board-game-1825-new-game__buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.board-game-1825-new-game__button {
+    height: 32px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 3px;
+    background: #465040;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.board-game-1825-new-game__button:hover {
+    background: #5b6853;
+}
+
+/* Bright green, as the button that shows the dialog is. */
+.board-game-1825-new-game__button--start {
+    background: #1f8a3b;
+}
+
+.board-game-1825-new-game__button--start:hover {
+    background: #27a349;
+}
+
 /* The private companies being shuffled (see showShuffle), in the centre of the browser's window,
    over everything, including Ren's popup windows (see .board-game-1825-dragged-copy). */
 .board-game-1825-shuffle {
@@ -372,12 +518,6 @@
     40%,
     55% {
         transform: translate(calc(var(--card-side) * 62%), calc(var(--card-index) * -3px)) rotate(calc(var(--card-side) * 7deg));
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .board-game-1825-shuffle__card {
-        animation: none;
     }
 }
 
@@ -466,6 +606,16 @@
 .board-game-1825-player--drop-target {
     background: #465240;
     outline: 2px solid #c9d6a8;
+}
+
+/* The copy of a player's panel that's shown moving as the players are put in order (see
+   reorderPlayers), outside the players' section, whose text it has the look of. */
+.board-game-1825-player--moving {
+    position: absolute;
+    box-shadow: 1px 3px 10px rgba(0, 0, 0, 0.6);
+    color: #e8ebe2;
+    font-family: Calibri, Arial, sans-serif;
+    user-select: none;
 }
 
 .board-game-1825-player__header {
