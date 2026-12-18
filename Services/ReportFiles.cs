@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace EdWeb.Services;
 
@@ -18,6 +20,18 @@ public class ReportFiles(IWebHostEnvironment environment, IConfiguration configu
             : Path.Combine(environment.ContentRootPath, "Reports");
 
     public string GetSettingsPath(string reportName) => Path.Combine(this.SettingsFolder, reportName + ".json");
+
+    /// <summary>
+    /// Writes a settings file, over any that's there.  It's written to a temporary file first, so a
+    /// failed write can't leave the settings half-saved.
+    /// </summary>
+    public static void WriteSettings(string settingsPath, JsonObject settings, JsonSerializerOptions options)
+    {
+        var temporaryPath = settingsPath + ".saving";
+
+        File.WriteAllText(temporaryPath, SettingsJsonFormatter.Format(settings, options) + Environment.NewLine);
+        File.Move(temporaryPath, settingsPath, overwrite: true);
+    }
 
     /// <summary>
     /// Gets a value indicating whether the request may save report settings: from this machine, or from an address listed

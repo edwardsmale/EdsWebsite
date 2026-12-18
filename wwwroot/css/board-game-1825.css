@@ -297,10 +297,16 @@
     margin: 0;
 }
 
+.board-game-1825-game-state__buttons {
+    display: flex;
+    gap: 8px;
+}
+
 /* Bright green, as starting the game is the first thing to do. */
 .board-game-1825-game-state__button {
+    flex: 1;
     height: 28px;
-    padding: 0 10px;
+    padding: 0 2px;
     border: none;
     border-radius: 3px;
     background: #1f8a3b;
@@ -317,6 +323,16 @@
 
 .board-game-1825-game-state__button:hover {
     background: #27a349;
+}
+
+.board-game-1825-game-state__button--load,
+.board-game-1825-game-state__button--new {
+    background: #465040;
+}
+
+.board-game-1825-game-state__button--load:hover,
+.board-game-1825-game-state__button--new:hover {
+    background: #5b6853;
 }
 
 .board-game-1825-game-state__button:disabled {
@@ -481,6 +497,53 @@
 
 .board-game-1825-new-game__button--start:hover {
     background: #27a349;
+}
+
+/* What the dialogs that save and load games (see createGamesDialog) are in the centre of, dimming the
+   page: over the popup windows on the page, but under Ren's floating ones, such as its questions,
+   which are stacked from 5555555 upward.  They look as the one that asks who's playing does. */
+.board-game-1825-games-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 5555000;
+    display: grid;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.board-game-1825-games-dialog > form {
+    width: 400px;
+}
+
+.board-game-1825-games-dialog__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.board-game-1825-games-dialog__item {
+    flex: none;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 3px;
+    background: #343d30;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.board-game-1825-games-dialog__item:hover {
+    background: #465040;
+}
+
+.board-game-1825-games-dialog__item--initial-setup {
+    font-style: italic;
+}
+
+.board-game-1825-games-dialog__item[aria-pressed="true"] {
+    background: #c9d6a8;
+    color: #22271e;
 }
 
 /* What dims the page while the private companies are shuffled (see shuffleCards), over everything,

@@ -3389,12 +3389,12 @@
 
     /**
      * Creates the bank, shown in a small popup window (isPopup), which is dragged by it: the money
-     * the bank has, which goes up by each payment it receives, and down by what it gives out.  Its state is its own, not one of the
-     * visualisation's options, so isn't saved with the page.
+     * the bank has, which goes up by each payment it receives, and down by what it gives out.  It's
+     * the visualisation's balance, so is saved with the game.
      */
     const createBank = (_tabularData, visualisation) => {
 
-        const state = { bankBalance: STARTING_BANK_BALANCE };
+        visualisation.balance ??= STARTING_BANK_BALANCE;
 
         // The bank's popup window's content, which is the bank's visualisation's element.
         visualisation.element?.classList.add("board-game-1825-bank-popup");
@@ -3403,20 +3403,20 @@
         bank.classList.add("board-game-1825-bank");
 
         const showBalance = () => {
-            bank.textContent = "Bank " + formatPounds(state.bankBalance);
+            bank.textContent = "Bank " + formatPounds(visualisation.balance);
         };
 
         showBalance();
 
         Ren.Messages.Requests.paymentReceived.handle((_playerNumber, amount) => {
 
-            state.bankBalance += amount;
+            visualisation.balance += amount;
             showBalance();
         });
 
         Ren.Messages.Requests.bankMoneyGiven.handle(amount => {
 
-            state.bankBalance -= amount;
+            visualisation.balance -= amount;
             showBalance();
         });
 
@@ -4156,16 +4156,23 @@
     // player's name.
     let refreshGameState = null;
 
+    // Gets a value indicating whether the game is being started, when it can't be saved, as cards and
+    // payments are on their way.
+    let isStartingGame = false;
+
     /**
      * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
      * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal, with a
      * button that starts the game, while that's to be done, by asking who's playing, shuffling and
-     * dealing the private companies, and having the players pay for them.  Its state is its own, as
-     * the bank's is, so isn't saved with the page.  What each player has isn't part of it.
+     * dealing the private companies, and having the players pay for them, and one that loads a saved
+     * game, at any time but then.  While a saved game is open, another goes back to the initial
+     * setup, for a new one.  Its state is the
+     * visualisation's gameState, so is saved with the game.  What each player has isn't part of it.
      */
     const createGameState = (_tabularData, visualisation) => {
 
-        const state = createNewGameState();
+        const state = { ...createNewGameState(), ...visualisation.gameState };
+        visualisation.gameState = state;
 
         // The popup window's content, which is the visualisation's element.
         visualisation.element?.classList.add("board-game-1825-game-state-popup");
@@ -4181,7 +4188,26 @@
         dealButton.classList.add("board-game-1825-game-state__button");
         dealButton.textContent = "Start game";
 
-        element.append(summary, dealButton);
+        const loadButton = document.createElement("button");
+        loadButton.type = "button";
+        loadButton.classList.add("board-game-1825-game-state__button", "board-game-1825-game-state__button--load");
+        loadButton.textContent = "Load game";
+
+        const newButton = document.createElement("button");
+        newButton.type = "button";
+        newButton.classList.add("board-game-1825-game-state__button", "board-game-1825-game-state__button--new");
+        newButton.textContent = "New game";
+
+        const buttons = document.createElement("div");
+        buttons.classList.add("board-game-1825-game-state__buttons");
+        buttons.append(loadButton, dealButton, newButton);
+
+        element.append(summary, buttons);
+
+        const isPlaying = () => state.turnPart !== TURN_PARTS.ShuffleAndDeal;
+
+        loadButton.addEventListener("click", () => showLoadDialog(isPlaying()));
+        newButton.addEventListener("click", () => startAfresh(isPlaying()));
 
         const showState = () => {
 
@@ -4198,6 +4224,9 @@
             ];
 
             dealButton.hidden = turnPart !== TURN_PARTS.ShuffleAndDeal;
+
+            // Only a saved game has an initial setup to go back to, at the page's own address.
+            newButton.hidden = !getOpenGameName();
 
             summary.replaceChildren(...rows.flatMap(([name, value]) => {
 
@@ -4225,6 +4254,9 @@
             if (!playersVisualisation) return;
 
             dealButton.disabled = true;
+            loadButton.disabled = true;
+            newButton.disabled = true;
+            isStartingGame = true;
 
             try {
                 const names = await askForPlayers();
@@ -4264,6 +4296,9 @@
             }
             finally {
                 dealButton.disabled = false;
+                loadButton.disabled = false;
+                newButton.disabled = false;
+                isStartingGame = false;
             }
         });
 
@@ -5143,13 +5178,11 @@
     /**
      * Creates the players' section, shown in a popup window (isPopup), which is dragged by its
      * background: a panel for each of the players, two to five of them, side by side, always all
-     * showing, so anything can be dragged to any of them at any time.  Their names are set on the
-     * visualisation, so Ctrl+S saves them.  Their money is the section's own state, as the bank's
-     * balance is, so isn't saved.
+     * showing, so anything can be dragged to any of them at any time.  Their names,
+     * their money (cash), and who has the Priority Deal are set on the visualisation, so are saved
+     * with the game.
      */
     const createPlayers = (_tabularData, visualisation) => {
-
-        const state = { cash: [], isMoneyGiven: false };
 
         visualisation.element?.classList.add("board-game-1825-players-popup");
         visualisation.players ??= [];
@@ -5171,15 +5204,15 @@
         const tokens = document.createElement("div");
         tokens.classList.add("board-game-1825-players__tokens");
 
+        // None until they're given what they start with.
+        const getCash = (playerNumber) => visualisation.cash?.[playerNumber - 1] ?? 0;
+
         const showPanels = () => {
 
             const { players } = visualisation;
 
-            // None until they're given what they start with.
-            state.cash = players.map((_player, index) => state.cash[index] ?? 0);
-
             panels.replaceChildren(...players.map((player, index) =>
-                createPlayerPanel(visualisation, player, index + 1, state.cash[index])));
+                createPlayerPanel(visualisation, player, index + 1, getCash(index + 1))));
 
             arrangePlayers();
         };
@@ -5215,13 +5248,14 @@
 
         playersVisualisation = visualisation;
         playersElement = element;
+        priorityDealPlayerNumber = visualisation.priorityDealPlayerNumber ?? null;
         showPlayers = showPanels;
 
         const showMoney = (playerNumber) => {
 
             const money = getPlayerMoneyElement(playerNumber);
 
-            if (money) money.textContent = formatPounds(state.cash[playerNumber - 1]);
+            if (money) money.textContent = formatPounds(getCash(playerNumber));
         };
 
         // Once the payment covers it, or, if it couldn't be shown, once the bank has it.
@@ -5231,25 +5265,25 @@
         Ren.Messages.Requests.setPriorityDeal.handle(playerNumber => {
 
             priorityDealPlayerNumber = playerNumber;
+            visualisation.priorityDealPlayerNumber = playerNumber;
             arrangePlayers();
         });
 
         playerMoney = {
-            isGiven: () => state.isMoneyGiven,
+            isGiven: () => Boolean(visualisation.cash),
             giveStartingMoney: () => {
 
                 const { players } = visualisation;
 
-                state.cash = players.map(() => STARTING_MONEY[players.length]);
-                state.isMoneyGiven = true;
+                visualisation.cash = players.map(() => STARTING_MONEY[players.length]);
                 showPanels();
 
-                Ren.Messages.Requests.bankMoneyGiven.notify(state.cash.reduce((total, cash) => total + cash, 0));
+                Ren.Messages.Requests.bankMoneyGiven.notify(visualisation.cash.reduce((total, cash) => total + cash, 0));
             },
             pay: (playerNumber, amount) => {
 
                 // It's shown once the payment covers it.
-                state.cash[playerNumber - 1] -= amount;
+                visualisation.cash[playerNumber - 1] -= amount;
 
                 Ren.Messages.Requests.paymentSent.notify(playerNumber, amount);
             }
@@ -5262,6 +5296,390 @@
             element
         };
     };
+
+    // The report's own settings, which every new game starts from, as they're called in the dialog
+    // that saves the game, and as the server calls them (see SavedGames.InitialSetupName).
+    const INITIAL_SETUP_NAME = "Initial Setup";
+    const SAVED_GAMES_URL = "/api/1825/games";
+    const SAVE_INITIAL_SETUP_URL = "/api/report-settings/save?reportName=1825";
+
+    const isInitialSetup = (name) => name.toLowerCase() === INITIAL_SETUP_NAME.toLowerCase();
+
+    // The settings that change as the game is played: not where the board and windows are.
+    const GAME_KEYS = [
+        "column", "row", "rotation", "trayX", "trayY", "boardX", "boardY", "spiX", "spiY",
+        "containerVisualisationId", "containerSlot", "playerNumber", "ownerCompanyCode",
+        "players", "cash", "priorityDealPlayerNumber", "balance", "gameState"
+    ];
+
+    /**
+     * Gets a 53-bit hash of the text, as a number (the cyrb53 algorithm).  It's for telling whether
+     * text has changed, not for security.
+     */
+    const getHash = (text) => {
+
+        let high = 0xdeadbeef;
+        let low = 0x41c6ce57;
+
+        for (let index = 0; index < text.length; index++) {
+
+            const code = text.charCodeAt(index);
+
+            high = Math.imul(high ^ code, 2654435761);
+            low = Math.imul(low ^ code, 1597334677);
+        }
+
+        high = Math.imul(high ^ (high >>> 16), 2246822507) ^ Math.imul(low ^ (low >>> 13), 3266489909);
+        low = Math.imul(low ^ (low >>> 16), 2246822507) ^ Math.imul(high ^ (high >>> 13), 3266489909);
+
+        return 4294967296 * (2097151 & low) + (high >>> 0);
+    };
+
+    /**
+     * Gets a hash of the state of the game in the given visualisations' settings, which is the same
+     * for the same state: whatever order the settings are in, and whether one is null or left out.
+     */
+    const getGameHash = (visualisations) => {
+
+        const getSorted = (value) =>
+            Array.isArray(value) ? value.map(getSorted)
+                : value && typeof value === "object"
+                    ? Object.fromEntries(Object.keys(value).sort()
+                        .filter(key => (value[key] ?? null) !== null)
+                        .map(key => [key, getSorted(value[key])]))
+                : value;
+
+        return getHash(JSON.stringify(getSorted(Object.fromEntries(visualisations.map(visualisation =>
+            [visualisation.visualisationId, Object.fromEntries(GAME_KEYS.map(key => [key, visualisation[key]]))])))));
+    };
+
+    const getCurrentHash = () => getGameHash(Ren.VisualisationsTransformer.transform(false));
+
+    // The hash of the game as it was last saved: to begin with, as it is in the settings the page came with.
+    let savedHash = null;
+
+    try {
+        const settings = JSON.parse(document.querySelector("script.js-ren-report-settings").textContent);
+        savedHash = getGameHash(settings.visualisations);
+    }
+    catch (error) {
+        console.warn("The game's settings couldn't be read, so it's taken to have unsaved changes.", error);
+    }
+
+    const hasUnsavedChanges = () => getCurrentHash() !== savedHash;
+
+    /**
+     * Posts the game as it is now to the given URL.  Returns the response's status, and, if it
+     * failed, the server's reason.
+     */
+    const postGame = async (url) => {
+
+        try {
+            const hash = getCurrentHash();
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ serializedReportSettings: Ren.ReportSerializer.serializeReportSettings() })
+            });
+
+            if (response.ok) savedHash = hash;
+
+            const details = response.ok ? null : await response.json().catch(() => null);
+
+            return { ok: response.ok, status: response.status, error: details?.Error ?? "" };
+        }
+        catch (error) {
+
+            console.error(error);
+
+            return { ok: false, status: 0, error: "The game couldn't be sent to the site." };
+        }
+    };
+
+    /**
+     * Creates a dialog with a list of the saved games, over the page, and buttons, the first of which
+     * cancels it.  Ren's questions are popup windows, which it's under, so it isn't a dialog element,
+     * as those go over everything.
+     */
+    const createGamesDialog = (titleText) => {
+
+        const overlay = document.createElement("div");
+        overlay.classList.add("board-game-1825-games-dialog");
+
+        const form = document.createElement("form");
+        form.classList.add("board-game-1825-new-game", "board-game-1825-new-game__form");
+        form.setAttribute("role", "dialog");
+        form.setAttribute("aria-modal", "true");
+        form.setAttribute("aria-label", titleText);
+
+        const title = document.createElement("h2");
+        title.classList.add("board-game-1825-new-game__title");
+        title.textContent = titleText;
+
+        const list = document.createElement("div");
+        list.classList.add("board-game-1825-games-dialog__list");
+        list.textContent = "Loading\u2026";
+
+        const buttons = document.createElement("div");
+        buttons.classList.add("board-game-1825-new-game__buttons");
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.classList.add("board-game-1825-new-game__button");
+        cancelButton.textContent = "Cancel";
+
+        buttons.appendChild(cancelButton);
+        form.append(title, list, buttons);
+        overlay.appendChild(form);
+
+        const close = () => overlay.remove();
+
+        cancelButton.addEventListener("click", close);
+
+        overlay.addEventListener("keydown", event => {
+
+            // Escape is for Ren's question, if it's being asked.
+            if (event.key === "Escape" && !document.querySelector(".ren-popup-message")) close();
+        });
+
+        return { overlay, form, list, buttons, cancelButton, close };
+    };
+
+    /**
+     * Lists the saved games in a dialog's list, each a button that chooses it by its name.  getNames
+     * gets the names to list from what the server says.
+     */
+    const listGames = async (list, getNames, onChoose) => {
+
+        try {
+            const response = await fetch(SAVED_GAMES_URL);
+
+            if (!response.ok) throw new Error("Listing the saved games failed: " + response.status);
+
+            const names = getNames(await response.json());
+
+            list.replaceChildren(...names.map(name => {
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.classList.add("board-game-1825-games-dialog__item");
+                button.classList.toggle("board-game-1825-games-dialog__item--initial-setup", isInitialSetup(name));
+                button.textContent = name;
+                button.addEventListener("click", () => onChoose(name));
+
+                return button;
+            }));
+
+            if (!names.length) list.textContent = "No games have been saved yet.";
+        }
+        catch (error) {
+
+            console.error(error);
+            list.textContent = "The saved games couldn't be listed.";
+        }
+    };
+
+    /**
+     * Gets the name of the saved game that's open, from the page's address, or null for none.
+     */
+    const getOpenGameName = () => new URLSearchParams(window.location.search).get("game") || null;
+
+    const getGameUrl = (name) => window.location.pathname + "?game=" + encodeURIComponent(name);
+
+    /**
+     * Goes to the address of another game, or of the initial setup.  If a game is being played
+     * (isPlaying), and has changed since it was saved, Ren asks the question first, as the changes
+     * will be lost.
+     */
+    const leaveGame = (url, isPlaying, question, title) => {
+
+        const leave = () => window.location.assign(url);
+
+        if (!isPlaying || !hasUnsavedChanges()) {
+
+            leave();
+            return;
+        }
+
+        // It's already asking.
+        if (document.querySelector(".ren-popup-message")) return;
+
+        Ren.PopupConfirm("Anything in this game that hasn't been saved will be lost. " + question, title, leave);
+    };
+
+    /**
+     * Goes from a saved game to the initial setup, for a new one.
+     */
+    const startAfresh = (isPlaying) =>
+        leaveGame(window.location.pathname, isPlaying, "Do you want to go to a new game?", "New game");
+
+    /**
+     * Shows the dialog that loads a saved game, which opens the one that's clicked.  If a game is
+     * being played (isPlaying), and has unsaved changes, Ren asks first.
+     */
+    const showLoadDialog = (isPlaying) => {
+
+        const { overlay, list, cancelButton } = createGamesDialog("Load game");
+
+        document.body.appendChild(overlay);
+        cancelButton.focus();
+
+        return listGames(list, games => games.names, name =>
+            leaveGame(getGameUrl(name), isPlaying, "Do you want to load \u201c" + name + "\u201d?", "Load game"));
+    };
+
+    /**
+     * Shows the dialog that saves the game: the saved games' names, to choose one to save over, and a
+     * box for the name, which can be a new one.  A developer can also choose the initial setup.  Ren
+     * asks before anything is overwritten.
+     */
+    const showSaveDialog = async () => {
+
+        const { overlay, form, list, buttons, close } = createGamesDialog("Save game");
+
+        const label = document.createElement("label");
+        label.classList.add("board-game-1825-new-game__name");
+
+        const labelText = document.createElement("span");
+        labelText.textContent = "Name";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.required = true;
+        nameInput.maxLength = 50;
+        nameInput.spellcheck = false;
+        nameInput.autocomplete = "off";
+        nameInput.placeholder = "Choose a game, or enter a new name";
+
+        // The game that's open, if it's been saved.
+        nameInput.value = getOpenGameName() ?? "";
+
+        label.append(labelText, nameInput);
+
+        const saveButton = document.createElement("button");
+        saveButton.classList.add("board-game-1825-new-game__button", "board-game-1825-new-game__button--start");
+        saveButton.textContent = "Save";
+
+        buttons.before(label);
+        buttons.appendChild(saveButton);
+
+        let canSaveInitialSetup = false;
+
+        const markChosen = () => {
+
+            const chosen = nameInput.value.trim().toLowerCase();
+
+            list.querySelectorAll("button").forEach(button =>
+                button.setAttribute("aria-pressed", String(button.textContent.toLowerCase() === chosen)));
+        };
+
+        const showResult = ({ ok, error }, name) => {
+
+            if (!ok) {
+
+                Ren.PopupErrorMessage(
+                    "The game couldn't be saved.\n\n" + Ren.HtmlUtils.escapeHtml(error),
+                    { title: "Not saved" }
+                );
+                return;
+            }
+
+            close();
+
+            // So that reloading the page, or coming back to its address, opens the saved game.
+            if (!isInitialSetup(name)) {
+                window.history.replaceState(null, "", getGameUrl(name));
+                refreshGameState?.();
+            }
+
+            Ren.PopupSuccessMessage(
+                isInitialSetup(name) ? "Initial setup saved" : "Game saved as " + Ren.HtmlUtils.escapeHtml(name),
+                { centredYOffset: "-4rem" }
+            );
+        };
+
+        const saveGame = async (name, overwrite) => {
+
+            saveButton.disabled = true;
+
+            const result = await postGame(
+                SAVED_GAMES_URL + "?name=" + encodeURIComponent(name) + "&overwrite=" + overwrite);
+
+            saveButton.disabled = false;
+
+            // There's one of that name already.
+            if (result.status === 409 && !overwrite) {
+
+                Ren.PopupConfirm(
+                    "There's already a saved game called \u201c" + name + "\u201d. Do you want to overwrite it?",
+                    "Overwrite game",
+                    () => saveGame(name, true)
+                );
+                return;
+            }
+
+            showResult(result, name);
+        };
+
+        form.addEventListener("submit", event => {
+
+            event.preventDefault();
+
+            const name = nameInput.value.trim();
+
+            // Not while Ren's question is being asked, either.
+            if (!name || saveButton.disabled || document.querySelector(".ren-popup-message")) return;
+
+            if (!isInitialSetup(name) || !canSaveInitialSetup) {
+
+                saveGame(name, false);
+                return;
+            }
+
+            Ren.PopupConfirm(
+                "This overwrites the initial setup, which every new game starts from, with everything as it is now, " +
+                    "including the players and what they hold. Do you want to overwrite it?",
+                "Overwrite initial setup",
+                async () => showResult(await postGame(SAVE_INITIAL_SETUP_URL), name)
+            );
+        });
+
+        nameInput.addEventListener("input", markChosen);
+
+        document.body.appendChild(overlay);
+        nameInput.focus();
+        nameInput.select();
+
+        await listGames(
+            list,
+            games => {
+
+                canSaveInitialSetup = games.canSaveInitialSetup;
+
+                return canSaveInitialSetup ? [INITIAL_SETUP_NAME, ...games.names] : games.names;
+            },
+            name => {
+
+                nameInput.value = name;
+                markChosen();
+            }
+        );
+
+        markChosen();
+    };
+
+    // Ctrl+S saves the game, by name, rather than the report's settings, as Ren would, or the page, as
+    // the browser would.  It's caught before Ren gets it.
+    window.addEventListener("keydown", event => {
+
+        if (event.key?.toLowerCase() !== "s" || !event.ctrlKey || event.altKey || event.shiftKey) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        if (!event.repeat && !isStartingGame && !document.querySelector(".board-game-1825-games-dialog")) showSaveDialog();
+    }, true);
 
     Ren.Extensions.registerVisualisationType(
         {
@@ -5282,7 +5700,9 @@
             visualisationTypeName: "BoardGame1825Bank",
             tagName: "ren-board-game-1825-bank",
             renderImmediately: true,
-            availableOptions: {},
+            availableOptions: {
+                balance: "Number"
+            },
             synchronisedOptions: {},
             defaultOptions: {
                 suppressLoadingAnimation: true
@@ -5310,7 +5730,9 @@
             visualisationTypeName: "BoardGame1825GameState",
             tagName: "ren-board-game-1825-game-state",
             renderImmediately: true,
-            availableOptions: {},
+            availableOptions: {
+                gameState: "Object"
+            },
             synchronisedOptions: {},
             defaultOptions: {
                 suppressLoadingAnimation: true
@@ -5325,7 +5747,9 @@
             tagName: "ren-board-game-1825-players",
             renderImmediately: true,
             availableOptions: {
-                players: "Array"
+                players: "Array",
+                cash: "Array",
+                priorityDealPlayerNumber: "Number"
             },
             synchronisedOptions: {},
             defaultOptions: {

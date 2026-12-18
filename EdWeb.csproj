@@ -10,6 +10,8 @@
   <ItemGroup>
     <!-- The web reports' settings files, read at run time (their .cshtml views are compiled in). -->
     <Content Update="Reports\**\*.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Saved games belong to the site they're saved on. -->
+    <Content Remove="Reports\Games\**" />
   </ItemGroup>
 
   <ItemGroup>

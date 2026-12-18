@@ -15,7 +15,7 @@ namespace EdWeb.Controllers;
 /// Serves every page of the site as a Ren web report: /{reportName} shows the report of that name,
 /// and / redirects to the Home report.  Also saves a report's settings, from Ren's Ctrl+S.
 /// </summary>
-public partial class WebReportController(ReportFiles reportFiles) : Controller
+public partial class WebReportController(ReportFiles reportFiles, SavedGames savedGames) : Controller
 {
     public const string HomeReportName = "Home";
 
@@ -46,8 +46,11 @@ public partial class WebReportController(ReportFiles reportFiles) : Controller
     [HttpGet("/")]
     public IActionResult Index() => this.Redirect("/" + HomeReportName);
 
+    /// <summary>
+    /// Shows a report.  For 1825, game names the saved game to open, in place of its initial setup.
+    /// </summary>
     [HttpGet("/{reportName}")]
-    public IActionResult Show(string reportName)
+    public IActionResult Show(string reportName, [FromQuery] string? game = null)
     {
         if (!IsValidReportName(reportName))
         {
@@ -56,6 +59,17 @@ public partial class WebReportController(ReportFiles reportFiles) : Controller
 
         // Settings are read from disk on each request, so editing a .json file needs no rebuild.
         var settingsPath = reportFiles.GetSettingsPath(reportName);
+
+        if (reportName == SavedGames.ReportName && !string.IsNullOrEmpty(game))
+        {
+            if (!SavedGames.IsValidName(game) || !savedGames.Exists(game))
+            {
+                return this.NotFound();
+            }
+
+            settingsPath = savedGames.GetPath(game);
+        }
+
         var hasSettings = System.IO.File.Exists(settingsPath);
 
         // Views are compiled into the app, so a published site has no .cshtml files: ask the view
@@ -118,12 +132,10 @@ public partial class WebReportController(ReportFiles reportFiles) : Controller
             return SaveError(StatusCodes.Status400BadRequest, "The report settings must be a JSON object.");
         }
 
-        var contents = SettingsJsonFormatter.Format(Stamp(settings, this.ReadLastUpdatedBy(settingsPath)), SettingsFileOptions);
-
-        // Written to a temporary file first, so a failed write can't leave the settings half-saved.
-        var temporaryPath = settingsPath + ".saving";
-        System.IO.File.WriteAllText(temporaryPath, contents + Environment.NewLine);
-        System.IO.File.Move(temporaryPath, settingsPath, overwrite: true);
+        ReportFiles.WriteSettings(
+            settingsPath,
+            Stamp(settings, this.ReadLastUpdatedBy(settingsPath)),
+            SettingsFileOptions);
 
         return this.Ok();
     }

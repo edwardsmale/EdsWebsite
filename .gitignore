@@ -10,3 +10,6 @@ obj/
 
 # Ren's client files, copied in from the Ren package on each build
 wwwroot/ren/
+
+# Games saved on the 1825 page
+Reports/Games/

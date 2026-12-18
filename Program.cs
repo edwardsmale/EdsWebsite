@@ -3,6 +3,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<EdWeb.Services.ReportFiles>();
+builder.Services.AddSingleton<EdWeb.Services.SavedGames>();
 
 // Every page loads the site's stylesheets and scripts as one bundle of each, joined in the order
 // they must load in, with Ren's between the reset and the site's own.  A page with stylesheets or
