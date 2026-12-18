@@ -237,6 +237,33 @@
     user-select: none;
 }
 
+/* Where the payment animation is in the page, which takes no space. */
+.board-game-1825-payment-space {
+    position: absolute;
+}
+
+/* A payment going from a player to the bank (see createPaymentAnimation): the amount, on a
+   rectangle.  It's a popover, hidden by the browser until it's shown, and placed by its transform
+   from the top left of the browser's window. */
+.board-game-1825-payment {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: max-content;
+    height: auto;
+    margin: 0;
+    padding: 5px 14px;
+    border: 1px solid #22271e;
+    border-radius: 3px;
+    background: #f4f1e6;
+    box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.5);
+    color: #000;
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
 /* The game state (see createGameState), in a small popup window, which is dragged by it: a row for
    each part of it, its name and then its value. */
 .board-game-1825-game-state-popup {

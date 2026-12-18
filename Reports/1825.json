@@ -5566,6 +5566,16 @@
             "visualisationId": "1825-bank"
         },
         {
+            "visualisationTypeName": "BoardGame1825PaymentAnimation",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "targetSelector": ".js-1825-payment-animation",
+            "visualisationId": "1825-payment-animation"
+        },
+        {
             "visualisationTypeName": "BoardGame1825GameState",
             "reportContext": {
                 "reportContextGuid": "report-context-1825",

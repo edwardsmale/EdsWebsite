@@ -23,7 +23,11 @@
  *   SHARE_COMPANIES, its director's or an ordinary one, also in a popup window of its own.
  * - BoardGame1825TrainCard, the card of one of the trains in TRAINS, also in a popup window of its
  *   own.
- * - BoardGame1825Bank, the bank's money.
+ * - BoardGame1825Bank, the bank's money, which goes up as payments reach it (the paymentReceived
+ *   message).
+ * - BoardGame1825PaymentAnimation, which is hidden until a player pays the bank (the paymentSent
+ *   message), when it shows the amount going from the player to the bank, and then sends
+ *   paymentReceived.
  * - BoardGame1825GameState, the stage the game is at, whose turn it is, and who has the Priority
  *   Deal, in a popup window.  It isn't the game status diagram, which is only printing.
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
@@ -35,6 +39,20 @@
  * which these drawings scale to regular hexes.
  */
 (() => {
+
+    // The game's own messages on Ren's message bus: a player has paid an amount, in pounds, to the
+    // bank, then the payment covers the player's money, so what they have left is to be shown, and
+    // then, once it's been shown getting there, the bank is to take it.  The bank is also to give out
+    // an amount, such as the players' starting money.
+    const PAYMENT_MESSAGES = {
+        paymentSent: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
+        paymentShown: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
+        paymentReceived: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
+        bankMoneyGiven: Ren.MessageBus.createMessageType(["amount"])
+    };
+
+    Object.assign(Ren.Messages.Requests, PAYMENT_MESSAGES);
+    Ren.MessageBus.populateMessageNames(PAYMENT_MESSAGES);
 
     const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -3362,32 +3380,124 @@
         };
     };
 
-    // Writes an amount of money as pounds and pence, such as 1,234.50 with a pound sign.
-    const MONEY_FORMAT = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+    // The money the bank starts with, in pounds, before the players are given theirs from it.
+    const STARTING_BANK_BALANCE = 5000;
+
+    // The bank, as it was last created, which payments are shown going to.
+    let bankElement = null;
 
     /**
      * Creates the bank, shown in a small popup window (isPopup), which is dragged by it: the money
-     * the bank has.  Its state is its own, not one of the visualisation's options, so isn't saved
-     * with the page.
+     * the bank has, which goes up by each payment it receives, and down by what it gives out.  Its state is its own, not one of the
+     * visualisation's options, so isn't saved with the page.
      */
     const createBank = (_tabularData, visualisation) => {
 
-        const state = { bankBalance: 123.45 };
+        const state = { bankBalance: STARTING_BANK_BALANCE };
 
         // The bank's popup window's content, which is the bank's visualisation's element.
         visualisation.element?.classList.add("board-game-1825-bank-popup");
 
         const bank = document.createElement("div");
         bank.classList.add("board-game-1825-bank");
-        bank.textContent = "Bank " + MONEY_FORMAT.format(state.bankBalance);
+
+        const showBalance = () => {
+            bank.textContent = "Bank " + formatPounds(state.bankBalance);
+        };
+
+        showBalance();
+
+        Ren.Messages.Requests.paymentReceived.handle((_playerNumber, amount) => {
+
+            state.bankBalance += amount;
+            showBalance();
+        });
+
+        Ren.Messages.Requests.bankMoneyGiven.handle(amount => {
+
+            state.bankBalance -= amount;
+            showBalance();
+        });
 
         bank.addEventListener("mousedown", event => {
 
             if (event.button === 0) dragPopupWindow(bank, event);
         });
 
+        bankElement = bank;
+
         return {
             element: bank
+        };
+    };
+
+    // The times, in milliseconds, that a payment takes to appear, waits there, and takes to go to the bank.
+    const PAYMENT_APPEAR_TIME = 250;
+    const PAYMENT_PAUSE = 600;
+    const PAYMENT_MOVE_TIME = 800;
+
+    /**
+     * Creates the payment animation, which is hidden until a player pays the bank.  Then it appears
+     * over the player's money, as the amount, goes to the bank, and is hidden again, and the bank is
+     * told it's received it.  Payments made together are shown one after another.
+     */
+    const createPaymentAnimation = () => {
+
+        // A popover, as that's shown over everything, including Ren's popup windows, wherever it is in
+        // the page.
+        const element = document.createElement("div");
+        element.classList.add("board-game-1825-payment");
+        element.popover = "manual";
+
+        const showPayment = async (playerNumber, amount) => {
+
+            const money = getPlayerMoneyElement(playerNumber);
+
+            // Centred on the middle of the element it's over, at the given scale.
+            const getFrame = (target, scale, opacity) => {
+
+                const rect = target.getBoundingClientRect();
+
+                return {
+                    transform: "translate(" + (rect.left + rect.width / 2) + "px, " + (rect.top + rect.height / 2) + "px) " +
+                        "translate(-50%, -50%) scale(" + scale + ")",
+                    opacity
+                };
+            };
+
+            try {
+                if (!money || !bankElement?.isConnected) return;
+
+                element.textContent = formatPounds(amount);
+                element.showPopover();
+
+                const appearance = animateMove(element, [getFrame(money, 0.5, 0), getFrame(money, 1, 1)], PAYMENT_APPEAR_TIME);
+                await appearance.finished;
+
+                Ren.Messages.Requests.paymentShown.notify(playerNumber, amount);
+                await wait(PAYMENT_PAUSE);
+
+                const move = animateMove(element, [getFrame(money, 1, 1), getFrame(bankElement, 1, 1)], PAYMENT_MOVE_TIME);
+                await move.finished;
+
+                element.hidePopover();
+                appearance.cancel();
+                move.cancel();
+            }
+            finally {
+                // Whether or not it could be shown, as the player has paid it.
+                Ren.Messages.Requests.paymentReceived.notify(playerNumber, amount);
+            }
+        };
+
+        let lastPayment = Promise.resolve();
+
+        Ren.Messages.Requests.paymentSent.handle((playerNumber, amount) => {
+            lastPayment = lastPayment.catch(() => {}).then(() => showPayment(playerNumber, amount));
+        });
+
+        return {
+            element
         };
     };
 
@@ -3979,7 +4089,8 @@
 
     /**
      * Shuffles the private companies and deals them, one card to each player in turn, and then puts
-     * the players in order of their cards' values, cheapest first, as that's who goes first.
+     * the players in order of their cards' values, cheapest first, as that's who goes first.  Returns
+     * the cards, in the order of the players who have them.
      */
     const dealPrivateCompanies = async () => {
 
@@ -4012,6 +4123,37 @@
 
             document.body.inert = false;
         }
+
+        return cards;
+    };
+
+    // The time, in milliseconds, between the players getting their starting money and the first of
+    // them paying, and between one paying and the next.
+    const STARTING_MONEY_PAUSE = 1000;
+    const PAYMENT_INTERVAL = 200;
+
+    /**
+     * Gets the price of a private company or share certificate, in pounds: a director's certificate
+     * is two shares.
+     */
+    const getCardPrice = (card) => {
+
+        const companies = isPrivateCompany(card) ? PRIVATE_COMPANIES : SHARE_COMPANIES;
+        const { price } = companies.find(company => company.code === card.companyCode);
+
+        return isShare(card) && card.isDirector === true ? price * 2 : price;
+    };
+
+    /**
+     * Has the player pay the bank, and waits until the bank has received it.
+     */
+    const payBank = async (playerNumber, amount) => {
+
+        const received = new Promise(resolve => Ren.Messages.Requests.paymentReceived.handleOnce(() => resolve()));
+
+        playerMoney.pay(playerNumber, amount);
+
+        await received;
     };
 
     // Shows the game state again, for a change to what it shows that isn't its own, such as a
@@ -4021,9 +4163,9 @@
     /**
      * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
      * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal, with a
-     * button that starts the game, by asking who's playing, and then shuffling and dealing the
-     * private companies, while that's to be done.  Its state is its own, as the bank's is, so isn't
-     * saved with the page.  What each player has isn't part of it.
+     * button that starts the game, while that's to be done, by asking who's playing, shuffling and
+     * dealing the private companies, and having the players pay for them.  Its state is its own, as
+     * the bank's is, so isn't saved with the page.  What each player has isn't part of it.
      */
     const createGameState = (_tabularData, visualisation) => {
 
@@ -4088,11 +4230,32 @@
                 if (!names) return;
 
                 setPlayers(names);
-                await dealPrivateCompanies();
+                const cards = await dealPrivateCompanies();
 
-                // The player with the cheapest, as they're now in that order.
+                // Each player pays for their card, the player with the cheapest first, as they're now
+                // in that order.
                 state.playerNumber = 1;
                 state.turnPart = TURN_PARTS.BuyPrivateCompany;
+                showState();
+
+                playerMoney.giveStartingMoney();
+                await wait(STARTING_MONEY_PAUSE);
+
+                for (const [index, card] of cards.entries()) {
+
+                    if (index) await wait(PAYMENT_INTERVAL);
+
+                    state.playerNumber = index + 1;
+                    showState();
+
+                    await payBank(index + 1, getCardPrice(card));
+                }
+
+                // The first share dealing round starts with the same player.
+                state.stage = GAME_STAGES.ShareDealing;
+                state.roundNumber = 1;
+                state.playerNumber = 1;
+                state.turnPart = TURN_PARTS.DealShares;
                 showState();
             }
             finally {
@@ -4424,6 +4587,19 @@
 
     // Shows the players' panels again, for a change to who they are or their order.
     let showPlayers = null;
+
+    // The players' money, which is the state of their section: giveStartingMoney gives each of them
+    // what they start with, isGiven gets a value indicating whether
+    // they've had it, and pay has one of them pay the bank.
+    let playerMoney = null;
+
+    const formatPounds = (amount) => "\u00a3" + amount.toLocaleString("en-GB");
+
+    /**
+     * Gets the element showing the player's money, or null for none.
+     */
+    const getPlayerMoneyElement = (playerNumber) => playersElement?.querySelector(
+        ".board-game-1825-player[data-player-number='" + playerNumber + "'] .board-game-1825-player__money") ?? null;
 
     const companyPlacesByPlayer = new Map();
 
@@ -4820,8 +4996,9 @@
     });
 
     /**
-     * Enables the buttons that add and remove a player for the number of players there are.  The
-     * last player can be removed only with nothing held.
+     * Enables the buttons that add and remove a player for the number of players there are, until
+     * they've been given their starting money, which is set by how many there are.  The last player
+     * can be removed only with nothing held.
      */
     const updatePlayerButtons = (pieces) => {
 
@@ -4830,8 +5007,8 @@
         const addButton = playersElement.querySelector(".board-game-1825-players__button--add");
         const hasHoldings = pieces.some(piece => piece.playerNumber === players.length);
 
-        addButton.disabled = players.length >= MAX_PLAYERS;
-        removeButton.disabled = players.length <= MIN_PLAYERS || hasHoldings;
+        addButton.disabled = playerMoney.isGiven() || players.length >= MAX_PLAYERS;
+        removeButton.disabled = playerMoney.isGiven() || players.length <= MIN_PLAYERS || hasHoldings;
         removeButton.title = hasHoldings
             ? "The last player can't be removed while holding anything"
             : "Remove the last player";
@@ -4873,7 +5050,7 @@
 
         const money = document.createElement("span");
         money.classList.add("board-game-1825-player__money");
-        money.textContent = "\u00a3" + cash.toLocaleString("en-GB");
+        money.textContent = formatPounds(cash);
 
         const certificates = document.createElement("span");
         certificates.classList.add("board-game-1825-player__certificates");
@@ -4897,7 +5074,7 @@
      */
     const createPlayers = (_tabularData, visualisation) => {
 
-        const state = { cash: [] };
+        const state = { cash: [], isMoneyGiven: false };
 
         visualisation.element?.classList.add("board-game-1825-players-popup");
         visualisation.players ??= [];
@@ -4923,7 +5100,8 @@
 
             const { players } = visualisation;
 
-            state.cash = players.map(() => STARTING_MONEY[players.length]);
+            // None until they're given what they start with.
+            state.cash = players.map((_player, index) => state.cash[index] ?? 0);
 
             panels.replaceChildren(...players.map((player, index) =>
                 createPlayerPanel(visualisation, player, index + 1, state.cash[index])));
@@ -4964,6 +5142,38 @@
         playersElement = element;
         showPlayers = showPanels;
 
+        const showMoney = (playerNumber) => {
+
+            const money = getPlayerMoneyElement(playerNumber);
+
+            if (money) money.textContent = formatPounds(state.cash[playerNumber - 1]);
+        };
+
+        // Once the payment covers it, or, if it couldn't be shown, once the bank has it.
+        Ren.Messages.Requests.paymentShown.handle(showMoney);
+        Ren.Messages.Requests.paymentReceived.handle(showMoney);
+
+        playerMoney = {
+            isGiven: () => state.isMoneyGiven,
+            giveStartingMoney: () => {
+
+                const { players } = visualisation;
+
+                state.cash = players.map(() => STARTING_MONEY[players.length]);
+                state.isMoneyGiven = true;
+                showPanels();
+
+                Ren.Messages.Requests.bankMoneyGiven.notify(state.cash.reduce((total, cash) => total + cash, 0));
+            },
+            pay: (playerNumber, amount) => {
+
+                // It's shown once the payment covers it.
+                state.cash[playerNumber - 1] -= amount;
+
+                Ren.Messages.Requests.paymentSent.notify(playerNumber, amount);
+            }
+        };
+
         Ren.VisualisationContainers.registerChildrenElement(visualisation, tokens);
         showPanels();
 
@@ -4997,6 +5207,20 @@
                 suppressLoadingAnimation: true
             },
             getCreateFunction: () => createBank
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825PaymentAnimation",
+            tagName: "ren-board-game-1825-payment-animation",
+            renderImmediately: true,
+            availableOptions: {},
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createPaymentAnimation
         },
         { selfClosing: true });
 
