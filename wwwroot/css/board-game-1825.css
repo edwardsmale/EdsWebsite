@@ -643,6 +643,17 @@
     min-height: 0;
 }
 
+/* The Priority Deal card (see createPriorityDealCard), in the bottom right of the panel of the
+   player who has it. */
+.board-game-1825-priority-deal {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    height: auto;
+    background: #f5f1f0;
+    box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
 /* A company's initials and the player's share of it, over the certificates, in its token's colour. */
 .board-game-1825-player__label {
     position: absolute;

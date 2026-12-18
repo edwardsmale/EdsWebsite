@@ -43,16 +43,17 @@
     // The game's own messages on Ren's message bus: a player has paid an amount, in pounds, to the
     // bank, then the payment covers the player's money, so what they have left is to be shown, and
     // then, once it's been shown getting there, the bank is to take it.  The bank is also to give out
-    // an amount, such as the players' starting money.
-    const PAYMENT_MESSAGES = {
+    // an amount, such as the players' starting money.  A player is also to have the Priority Deal.
+    const GAME_MESSAGES = {
         paymentSent: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         paymentShown: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         paymentReceived: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
-        bankMoneyGiven: Ren.MessageBus.createMessageType(["amount"])
+        bankMoneyGiven: Ren.MessageBus.createMessageType(["amount"]),
+        setPriorityDeal: Ren.MessageBus.createMessageType(["playerNumber"])
     };
 
-    Object.assign(Ren.Messages.Requests, PAYMENT_MESSAGES);
-    Ren.MessageBus.populateMessageNames(PAYMENT_MESSAGES);
+    Object.assign(Ren.Messages.Requests, GAME_MESSAGES);
+    Ren.MessageBus.populateMessageNames(GAME_MESSAGES);
 
     const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -3557,8 +3558,7 @@
 
     /**
      * Creates the state of a new game: the private companies are about to be shuffled and dealt, so
-     * it's no player's turn yet, and no one has the Priority Deal until the first share dealing
-     * round ends.
+     * it's no player's turn yet, and no one has the Priority Deal until they've been paid for.
      */
     const createNewGameState = () => ({
         stage: GAME_STAGES.PrivateCompanies,
@@ -3574,7 +3574,8 @@
         companyCode: null,
         turnPart: TURN_PARTS.ShuffleAndDeal,
 
-        // The player who goes first in the next share dealing round, at the left of the last to buy.
+        // The player who goes first in the next share dealing round: the one with the cheapest private
+        // company, and then, after each round, the one at the left of the last to buy.
         priorityDealPlayerNumber: null
     });
 
@@ -4213,6 +4214,12 @@
         refreshGameState = showState;
         showState();
 
+        Ren.Messages.Requests.setPriorityDeal.handle(playerNumber => {
+
+            state.priorityDealPlayerNumber = playerNumber;
+            showState();
+        });
+
         dealButton.addEventListener("click", async () => {
 
             if (!playersVisualisation) return;
@@ -4246,7 +4253,9 @@
                     await payBank(index + 1, getCardPrice(card));
                 }
 
-                // The first share dealing round starts with the same player.
+                // The first share dealing round starts with the player with the cheapest.
+                Ren.Messages.Requests.setPriorityDeal.notify(1);
+
                 state.stage = GAME_STAGES.ShareDealing;
                 state.roundNumber = 1;
                 state.playerNumber = 1;
@@ -4598,6 +4607,69 @@
 
     const companyPlacesByPlayer = new Map();
 
+    // The number of the player who has the Priority Deal, whose panel shows its card, or null for none.
+    let priorityDealPlayerNumber = null;
+
+    // The Priority Deal card's size, in its drawing's units, and its width in millimetres, which is a
+    // share certificate's.
+    const PRIORITY_DEAL_WIDTH = 366;
+    const PRIORITY_DEAL_HEIGHT = 226;
+    const PRIORITY_DEAL_MILLIMETRES = 64;
+    const PRIORITY_DEAL_COLOUR = "#7b1f48";
+
+    /**
+     * Creates the Priority Deal card: its title and text, in a thick border with a thin one inside.
+     */
+    const createPriorityDealCard = () => {
+
+        const svg = createSvgElement("svg", {
+            viewBox: "0 0 " + PRIORITY_DEAL_WIDTH + " " + PRIORITY_DEAL_HEIGHT,
+            class: "board-game-1825-priority-deal",
+            role: "img",
+            "aria-label": "Priority Deal: the bearer is hereby authorised to deal first in the next share dealing round"
+        });
+
+        const addBorder = (inset, strokeWidth) => svg.appendChild(createSvgElement("rect", {
+            x: inset,
+            y: inset,
+            width: PRIORITY_DEAL_WIDTH - 2 * inset,
+            height: PRIORITY_DEAL_HEIGHT - 2 * inset,
+            fill: "none",
+            stroke: PRIORITY_DEAL_COLOUR,
+            "stroke-width": strokeWidth
+        }));
+
+        addBorder(13, 6);
+        addBorder(23, 2);
+
+        // Each line is fitted to its width on the card, whichever of its fonts there is.
+        const addLine = (text, x, y, width, fontSize, fontFamily) => {
+
+            const line = createSvgElement("text", {
+                x,
+                y,
+                textLength: width,
+                lengthAdjust: "spacingAndGlyphs",
+                fill: PRIORITY_DEAL_COLOUR,
+                "font-size": fontSize,
+                "font-family": fontFamily
+            });
+
+            line.textContent = text;
+            svg.appendChild(line);
+        };
+
+        const titleFont = "Optima, Candara, 'Gill Sans MT', Calibri, sans-serif";
+        const textFont = "'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive";
+
+        addLine("Priority Deal", 66, 64, 234, 46, titleFont);
+        addLine("The Bearer is hereby authorised", 40, 112, 288, 29, textFont);
+        addLine("to deal first in the next Share", 40, 143, 286, 29, textFont);
+        addLine("Dealing Round.", 40, 174, 138, 29, textFont);
+
+        return svg;
+    };
+
     /**
      * Gets the player's panel under the given point on the screen, or null for none.
      */
@@ -4730,6 +4802,14 @@
             HELD_PIXELS_PER_MILLIMETRE,
             (rect.height - HELD_LABEL_HEIGHT - HELD_TOKEN_SIZE - 3 * HELD_GAP) / (certificateHeight + trainHeight)
         );
+
+        // In the bottom right, under any cards or tokens that reach it.
+        if (playerNumber === priorityDealPlayerNumber) {
+
+            const card = createPriorityDealCard();
+            card.style.width = PRIORITY_DEAL_MILLIMETRES * scale + "px";
+            holdings.appendChild(card);
+        }
 
         const getWidth = () => groups.reduce((total, group) => total + getGroupWidth(group, scale), 0) +
             (groups.length - 1) * HELD_GROUP_GAP;
@@ -5147,6 +5227,12 @@
         // Once the payment covers it, or, if it couldn't be shown, once the bank has it.
         Ren.Messages.Requests.paymentShown.handle(showMoney);
         Ren.Messages.Requests.paymentReceived.handle(showMoney);
+
+        Ren.Messages.Requests.setPriorityDeal.handle(playerNumber => {
+
+            priorityDealPlayerNumber = playerNumber;
+            arrangePlayers();
+        });
 
         playerMoney = {
             isGiven: () => state.isMoneyGiven,
