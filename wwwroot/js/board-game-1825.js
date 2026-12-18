@@ -3471,20 +3471,24 @@
     const getPlayerName = (playerNumber) =>
         playersVisualisation?.players[playerNumber - 1]?.name ?? "Player " + playerNumber;
 
-    // The shuffle's length, in milliseconds, which its cards' animation in the CSS adds up to, the
-    // number of cards in the pack it shows, and the time each card takes to be dealt, and between
-    // one being dealt and the next.
-    const SHUFFLE_TIME = 3000;
-    const SHUFFLE_CARD_COUNT = 8;
-    const DEAL_TIME = 700;
+    // The times, in milliseconds, that the cards take to gather in a pack, and to turn half over, and
+    // each time they're shuffled, and how many times that is.  Then the times each card takes to be
+    // dealt, and between one being dealt and the next.
+    const GATHER_TIME = 800;
+    const HALF_TURN_TIME = 180;
+    const SHUFFLE_TIME = 520;
+    const SHUFFLE_COUNT = 4;
+    const DEAL_TIME = 550;
     const DEAL_INTERVAL = 150;
 
     // Once they're dealt, the time until the players are put in order, and the times their panels
-    // take to rise, wait there, and go to their new places, in milliseconds.
+    // take to rise, wait there, and go to their new places, in milliseconds, and how much later each
+    // player's goes there than the one before.
     const REORDER_DELAY = 1000;
-    const REORDER_RISE_TIME = 700;
+    const REORDER_RISE_TIME = 400;
     const REORDER_PAUSE = 500;
-    const REORDER_MOVE_TIME = 1100;
+    const REORDER_MOVE_TIME = 300;
+    const REORDER_MOVE_INTERVAL = 150;
 
     // The z-index of what's moving in these animations, over Ren's popup windows.
     const MOVING_Z_INDEX = 2147483000;
@@ -3492,15 +3496,68 @@
     const wait = (time) => new Promise(resolve => window.setTimeout(resolve, time));
 
     /**
-     * Animates the element between the keyframes, staying at the last until the animation is
+     * Animates the element between the keyframes, after the delay, if any, staying at the last until the animation is
      * cancelled.  It does so even if the browser asks for reduced motion, as it does wherever Windows has
      * its animations off, such as over Remote Desktop, as these show what's happening in the game.
      */
-    const animateMove = (element, keyframes, duration) => element.animate(keyframes, {
+    const animateMove = (element, keyframes, duration, delay = 0) => element.animate(keyframes, {
         duration,
+        delay,
         easing: "ease-in-out",
         fill: "both"
     });
+
+    // The animation each card's popup window was last moved by, which holds it where it went.
+    const movesByWindow = new WeakMap();
+
+    /**
+     * Lets the card's popup window go back to where it's laid out, from where it was moved to.
+     */
+    const releaseWindow = (popupWindow) => {
+
+        movesByWindow.get(popupWindow)?.cancel();
+        movesByWindow.delete(popupWindow);
+    };
+
+    /**
+     * Moves the card's popup window between the keyframes, and holds it at the last, in place of
+     * where it was last moved to.
+     */
+    const moveWindow = (popupWindow, keyframes, duration) => {
+
+        releaseWindow(popupWindow);
+
+        const animation = animateMove(popupWindow, keyframes, duration);
+        movesByWindow.set(popupWindow, animation);
+
+        return animation.finished;
+    };
+
+    /**
+     * Shows the back of the card in the popup window, which is blank, or its face.
+     */
+    const setFaceDown = (popupWindow, isFaceDown) => {
+
+        popupWindow.querySelector(".board-game-1825-card-back")?.remove();
+
+        if (!isFaceDown) return;
+
+        const back = document.createElement("div");
+        back.classList.add("board-game-1825-card-back");
+
+        popupWindow.appendChild(back);
+    };
+
+    /**
+     * Turns the card in the popup window face down, by narrowing it to its edge and widening it
+     * again.  getFrame gets its keyframe for the part of its width that shows.
+     */
+    const turnFaceDown = async (popupWindow, getFrame) => {
+
+        await moveWindow(popupWindow, [getFrame(1), getFrame(0)], HALF_TURN_TIME);
+        setFaceDown(popupWindow, true);
+        await moveWindow(popupWindow, [getFrame(0), getFrame(1)], HALF_TURN_TIME);
+    };
 
     /**
      * Asks for the number of players and their names, in a dialog over the page, starting with the
@@ -3640,44 +3697,6 @@
     };
 
     /**
-     * Shows a pack of cards being shuffled, face down, in the centre of the browser's window, for a
-     * few seconds.  It covers the page, so nothing can be moved until it's done.
-     */
-    const showShuffle = async () => {
-
-        const shuffle = document.createElement("div");
-        shuffle.classList.add("board-game-1825-shuffle");
-
-        const pack = document.createElement("div");
-        pack.classList.add("board-game-1825-shuffle__pack");
-
-        for (let index = 0; index < SHUFFLE_CARD_COUNT; index++) {
-
-            const card = document.createElement("div");
-            card.classList.add("board-game-1825-shuffle__card");
-            card.textContent = "1825";
-
-            // Alternate cards go to each side, and back between each other.
-            card.style.setProperty("--card-index", String(index));
-            card.style.setProperty("--card-side", index % 2 ? "1" : "-1");
-
-            pack.appendChild(card);
-        }
-
-        const caption = document.createElement("div");
-        caption.classList.add("board-game-1825-shuffle__caption");
-        caption.setAttribute("role", "status");
-        caption.textContent = "Shuffling the private companies\u2026";
-
-        shuffle.append(pack, caption);
-        document.body.appendChild(shuffle);
-
-        await wait(SHUFFLE_TIME);
-
-        shuffle.remove();
-    };
-
-    /**
      * Gets an array's items in a random order, each order as likely as any other.
      */
     const getShuffled = (items) => {
@@ -3719,15 +3738,104 @@
     };
 
     /**
-     * Deals the card to the player, shown going from where it is to its place in their panel.
+     * Gathers the cards from where they are into a pack in the centre of the browser's window, turns
+     * them face down, and shuffles them, over the page, which is dimmed.  They're left there, held by
+     * their animations, to be dealt.  Returns them in the order they're to be dealt, from the top.
+     */
+    const shuffleCards = async (cards) => {
+
+        // Any that are held, as in a game saved with the page, are taken back, so they aren't laid out
+        // again as others are dealt.  The rest are the size they go back to when they're no longer
+        // held (see dropCard).
+        cards.forEach(card => {
+
+            if (isHeld(card)) delete card.playerNumber;
+            else card.bankWidth = getCardWindow(card).clientWidth;
+        });
+
+        arrangePlayersAtOnce();
+
+        const rects = new Map(cards.map(card => [card, getCardWindow(card).getBoundingClientRect()]));
+        const packWidth = Math.max(...[...rects.values()].map(rect => rect.width));
+
+        // A card's keyframe in the pack, at its index from the bottom, or to a side of it (-1 or 1).  It's
+        // turned and scaled about its centre, as Ren sets its popup windows to be about their top left.
+        const getPackFrame = (card, index, { side = 0, shownWidth = 1 } = {}) => {
+
+            const rect = rects.get(card);
+            const x = window.innerWidth / 2 - (rect.left + rect.width / 2) + index + side * packWidth * 0.62;
+            const y = window.innerHeight / 2 - (rect.top + rect.height / 2) - index * 1.5;
+            const scale = packWidth / rect.width;
+
+            return {
+                transform: "translate(" + x + "px, " + y + "px) rotate(" + side * 7 + "deg) " +
+                    "scale(" + scale * shownWidth + ", " + scale + ")",
+                transformOrigin: "50% 50%",
+                zIndex: MOVING_Z_INDEX + index
+            };
+        };
+
+        const shuffle = document.createElement("div");
+        shuffle.classList.add("board-game-1825-shuffle");
+
+        const caption = document.createElement("div");
+        caption.classList.add("board-game-1825-shuffle__caption");
+        caption.textContent = "Shuffling the private companies\u2026";
+
+        shuffle.appendChild(caption);
+        document.body.appendChild(shuffle);
+
+        try {
+            animateMove(shuffle, [{ opacity: 0 }, { opacity: 1 }], GATHER_TIME);
+
+            await Promise.all(cards.map((card, index) => moveWindow(getCardWindow(card), [
+                { transform: "translate(0px, 0px) rotate(0deg) scale(1, 1)", transformOrigin: "50% 50%", zIndex: MOVING_Z_INDEX + index },
+                getPackFrame(card, index)
+            ], GATHER_TIME)));
+
+            await Promise.all(cards.map((card, index) =>
+                turnFaceDown(getCardWindow(card), shownWidth => getPackFrame(card, index, { shownWidth }))));
+
+            // Each time, alternate cards go to each side, and back into the pack in another order.
+            let pack = cards;
+
+            for (let count = 0; count < SHUFFLE_COUNT; count++) {
+
+                const newPack = getShuffled(pack);
+
+                await Promise.all(pack.map((card, index) => {
+
+                    const side = index % 2 ? 1 : -1;
+                    const newIndex = newPack.indexOf(card);
+
+                    return moveWindow(getCardWindow(card), [
+                        getPackFrame(card, index),
+                        { ...getPackFrame(card, index, { side }), offset: 0.42 },
+                        { ...getPackFrame(card, newIndex, { side }), offset: 0.55 },
+                        getPackFrame(card, newIndex)
+                    ], SHUFFLE_TIME);
+                }));
+
+                pack = newPack;
+            }
+
+            return pack.toReversed();
+        }
+        finally {
+            shuffle.remove();
+        }
+    };
+
+    /**
+     * Deals the card to the player, shown going face down from the pack to its place in their panel,
+     * where its face is shown at once.
      */
     const dealCard = async (card, playerNumber) => {
 
         const popupWindow = getCardWindow(card);
         const startRect = popupWindow.getBoundingClientRect();
 
-        // The size it goes back to when it's no longer held (see dropCard).
-        if (!isHeld(card)) card.bankWidth = popupWindow.clientWidth;
+        releaseWindow(popupWindow);
 
         card.playerNumber = playerNumber;
 
@@ -3736,18 +3844,21 @@
 
         const rect = popupWindow.getBoundingClientRect();
 
-        const animation = animateMove(popupWindow, [
+        // Over the rest of the pack.
+        const zIndex = MOVING_Z_INDEX + MAX_PLAYERS;
+
+        await moveWindow(popupWindow, [
             {
                 transform: "translate(" + (startRect.left - rect.left) + "px, " + (startRect.top - rect.top) + "px) " +
                     "scale(" + startRect.width / rect.width + ")",
                 transformOrigin: "0 0",
-                zIndex: MOVING_Z_INDEX
+                zIndex
             },
-            { transform: "translate(0px, 0px) scale(1)", transformOrigin: "0 0", zIndex: MOVING_Z_INDEX }
+            { transform: "translate(0px, 0px) scale(1)", transformOrigin: "0 0", zIndex }
         ], DEAL_TIME);
 
-        await animation.finished;
-        animation.cancel();
+        setFaceDown(popupWindow, false);
+        releaseWindow(popupWindow);
     };
 
     /**
@@ -3842,7 +3953,7 @@
                 animateMove(copy, [
                     { transform: risen, zIndex },
                     { transform: "translate(" + (newRects[newIndex].left - rect.left) + "px, 0px)", zIndex }
-                ], REORDER_MOVE_TIME),
+                ], REORDER_MOVE_TIME, newIndex * REORDER_MOVE_INTERVAL),
                 ...windows.map(popupWindow => {
 
                     const startRect = startRects.get(popupWindow);
@@ -3853,7 +3964,7 @@
                     return animateMove(popupWindow, [
                         { transform: "translate(" + x + "px, " + y + "px)", zIndex: zIndex + 1 },
                         { transform: "translate(0px, 0px)", zIndex: zIndex + 1 }
-                    ], REORDER_MOVE_TIME);
+                    ], REORDER_MOVE_TIME, newIndex * REORDER_MOVE_INTERVAL);
                 })
             ]);
 
@@ -3874,13 +3985,11 @@
 
         const cards = getCardsToDeal(playersVisualisation.players.length);
 
-        await showShuffle();
-
         // Nothing can be moved or changed until it's done.
         document.body.inert = true;
 
         try {
-            for (const [index, card] of getShuffled(cards).entries()) {
+            for (const [index, card] of (await shuffleCards(cards)).entries()) {
 
                 if (index) await wait(DEAL_INTERVAL);
 
@@ -3894,6 +4003,13 @@
             if (order.some((playerNumber, index) => playerNumber !== index + 1)) await reorderPlayers(order);
         }
         finally {
+            // However it ended, no card is left face down or away from its place.
+            cards.map(getCardWindow).filter(Boolean).forEach(popupWindow => {
+
+                releaseWindow(popupWindow);
+                setFaceDown(popupWindow, false);
+            });
+
             document.body.inert = false;
         }
     };

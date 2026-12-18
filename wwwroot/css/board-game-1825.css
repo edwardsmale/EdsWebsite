@@ -456,69 +456,37 @@
     background: #27a349;
 }
 
-/* The private companies being shuffled (see showShuffle), in the centre of the browser's window,
-   over everything, including Ren's popup windows (see .board-game-1825-dragged-copy). */
+/* What dims the page while the private companies are shuffled (see shuffleCards), over everything,
+   including Ren's popup windows, but the cards themselves, which are moved over it. */
 .board-game-1825-shuffle {
     position: fixed;
     inset: 0;
-    z-index: 2147483647;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 32px;
+    z-index: 2147482000;
     background: rgba(0, 0, 0, 0.35);
     user-select: none;
 }
 
-.board-game-1825-shuffle__pack {
-    position: relative;
-    width: 189px;
-    height: 123px;
-}
-
-/* A card's back.  Each time, it goes to its side and back, a little after the card under it: four
-   times, which with the last card's delay is the shuffle's length. */
-.board-game-1825-shuffle__card {
-    --card-rest: translate(calc(var(--card-index) * 1px), calc(var(--card-index) * -1.5px));
-
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-content: center;
-    box-sizing: border-box;
-    border: 6px solid #f4f1e6;
-    border-radius: 8px;
-    outline: 1px solid #c9d6a8;
-    outline-offset: -12px;
-    background: #183a2e;
-    box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.5);
-    color: #c9d6a8;
-    font-family: Georgia, serif;
-    font-size: 34px;
-    font-weight: bold;
-    transform: var(--card-rest);
-    animation: board-game-1825-shuffle-card 700ms ease-in-out calc(var(--card-index) * 25ms) 4 both;
-}
-
+/* Below the pack, which is in the centre. */
 .board-game-1825-shuffle__caption {
+    position: absolute;
+    top: calc(50% + 80px);
+    left: 50%;
     padding: 6px 14px;
     border-radius: 4px;
     background: #22271e;
     color: #e8ebe2;
     font-family: Calibri, Arial, sans-serif;
     font-size: 18px;
+    white-space: nowrap;
+    translate: -50% 0;
 }
 
-@keyframes board-game-1825-shuffle-card {
-    0%,
-    100% {
-        transform: var(--card-rest);
-    }
-
-    40%,
-    55% {
-        transform: translate(calc(var(--card-side) * 62%), calc(var(--card-index) * -3px)) rotate(calc(var(--card-side) * 7deg));
-    }
+/* A card's back, blank, over its face while it's face down (see setFaceDown). */
+.board-game-1825-card-back {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #fff;
 }
 
 /* The players' section (see createPlayers), in a popup window that's dragged by its background.  It
