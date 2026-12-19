@@ -23,11 +23,11 @@
  *   SHARE_COMPANIES, its director's or an ordinary one, also in a popup window of its own.
  * - BoardGame1825TrainCard, the card of one of the trains in TRAINS, also in a popup window of its
  *   own.
- * - BoardGame1825Bank, the bank's money, which goes up as payments reach it (the paymentReceived
- *   message).
- * - BoardGame1825PaymentAnimation, which is hidden until a player pays the bank (the paymentSent
- *   message), when it shows the amount going from the player to the bank, and then sends
- *   paymentReceived.
+ * - BoardGame1825Bank, the bank's money, which goes down as it pays (the moneySent message), and up
+ *   as payments reach it (moneyReceived).
+ * - BoardGame1825PaymentAnimation, which is hidden until money is transferred, by anyone to anyone
+ *   (the moneySent message), when it shows the amount going from one to the other, and then sends
+ *   moneyReceived.
  * - BoardGame1825GameState, the stage the game is at, whose turn it is, and what can be done now, in
  *   a popup window.  It isn't the game status diagram, which is only printing.
  * - BoardGame1825PassButton, the button a player passes with, in a popup window that's shown only
@@ -43,17 +43,17 @@
  */
 (() => {
 
-    // The game's own messages on Ren's message bus: a player has paid an amount, in pounds, to the
-    // bank, then the payment covers the player's money, so what they have left is to be shown, and
-    // then, once it's been shown getting there, the bank is to take it.  The bank is also to give out
-    // an amount, such as the players' starting money.  A player is also to have the Priority Deal, and
+    // The game's own messages on Ren's message bus.  Money has been sent, as a transfer says (see
+    // transferMoney), then the amount covers where it's from, so what the payer has left is to be
+    // shown, and then, once it's been shown getting there, the payee is to have it.  The bank is also
+    // to give out an amount, for the players' starting money.  A player is also to have the Priority Deal, and
     // a player's state is to be updated with the given changes, such as { isTheirTurn: true }.  The
     // game state has changed, to the one given, and the player whose turn it is has passed, or has
     // bought a card and paid for it.
     const GAME_MESSAGES = {
-        paymentSent: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
-        paymentShown: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
-        paymentReceived: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
+        moneySent: Ren.MessageBus.createMessageType(["transfer"]),
+        moneyShown: Ren.MessageBus.createMessageType(["transfer"]),
+        moneyReceived: Ren.MessageBus.createMessageType(["transfer"]),
         bankMoneyGiven: Ren.MessageBus.createMessageType(["amount"]),
         setPriorityDeal: Ren.MessageBus.createMessageType(["playerNumber"]),
         updatePlayer: Ren.MessageBus.createMessageType(["playerNumber", "changes"]),
@@ -3501,12 +3501,15 @@
     // The money the bank starts with, in pounds, before the players are given theirs from it.
     const STARTING_BANK_BALANCE = 5000;
 
-    // The bank, as it was last created, which payments are shown going to.
+    // The bank, as the payer or payee of a transfer.  A player is their number.
+    const BANK = "Bank";
+
+    // The bank, as it was last created, which payments are shown going to and from.
     let bankElement = null;
 
     /**
      * Creates the bank, shown in a small popup window (isPopup), which is dragged by it: the money
-     * the bank has, which goes up by each payment it receives, and down by what it gives out.  It's
+     * the bank has, which goes up by each payment it receives, and down by what it pays.  It's
      * the visualisation's balance, so is saved with the game.
      */
     const createBank = (_tabularData, visualisation) => {
@@ -3525,17 +3528,23 @@
 
         showBalance();
 
-        Ren.Messages.Requests.paymentReceived.handle((_playerNumber, amount) => {
+        const addMoney = (amount) => {
 
             visualisation.balance += amount;
             showBalance();
+        };
+
+        Ren.Messages.Requests.moneySent.handle(({ payer, amount }) => {
+
+            if (payer === BANK) addMoney(-amount);
         });
 
-        Ren.Messages.Requests.bankMoneyGiven.handle(amount => {
+        Ren.Messages.Requests.moneyReceived.handle(({ payee, amount }) => {
 
-            visualisation.balance -= amount;
-            showBalance();
+            if (payee === BANK) addMoney(amount);
         });
+
+        Ren.Messages.Requests.bankMoneyGiven.handle(amount => addMoney(-amount));
 
         bank.addEventListener("mousedown", event => {
 
@@ -3549,15 +3558,22 @@
         };
     };
 
-    // The times, in milliseconds, that a payment takes to appear, waits there, and takes to go to the bank.
+    // The times, in milliseconds, that a payment takes to appear, waits there, and takes to go to the payee.
     const PAYMENT_APPEAR_TIME = 250;
     const PAYMENT_PAUSE = 450;
     const PAYMENT_MOVE_TIME = 400;
 
     /**
-     * Creates the payment animation, which is hidden until a player pays the bank.  Then it appears
-     * over the player's money, as the amount, goes to the bank, and is hidden again, and the bank is
-     * told it's received it.  Payments made together are shown one after another.
+     * Gets the element showing the money that the payer or payee of a transfer has, or null for none.
+     */
+    const getMoneyElement = (payerOrPayee) =>
+        payerOrPayee === BANK ? bankElement : getPlayerMoneyElement(payerOrPayee);
+
+    /**
+     * Creates the payment animation, which is hidden until money is transferred (see transferMoney).
+     * Then it appears over the payer's money, or the card that's the reason for the payment, as the
+     * amount, goes to the payee's, and is hidden again, and the payee is told they've received it.
+     * Payments made together are shown one after another.
      */
     const createPaymentAnimation = () => {
 
@@ -3567,9 +3583,11 @@
         element.classList.add("board-game-1825-payment");
         element.popover = "manual";
 
-        const showPayment = async (playerNumber, amount) => {
+        const showPayment = async (transfer) => {
 
-            const money = getPlayerMoneyElement(playerNumber);
+            const { payer, payee, amount, card } = transfer;
+            const source = (card && getCardWindow(card)) ?? getMoneyElement(payer);
+            const destination = getMoneyElement(payee);
 
             // Centred on the middle of the element it's over, at the given scale.
             const getFrame = (target, scale, opacity) => {
@@ -3584,18 +3602,18 @@
             };
 
             try {
-                if (!money || !bankElement?.isConnected) return;
+                if (!source?.isConnected || !destination?.isConnected) return;
 
                 element.textContent = formatPounds(amount);
                 element.showPopover();
 
-                const appearance = animateMove(element, [getFrame(money, 0.5, 0), getFrame(money, 1, 1)], PAYMENT_APPEAR_TIME);
+                const appearance = animateMove(element, [getFrame(source, 0.5, 0), getFrame(source, 1, 1)], PAYMENT_APPEAR_TIME);
                 await appearance.finished;
 
-                Ren.Messages.Requests.paymentShown.notify(playerNumber, amount);
+                Ren.Messages.Requests.moneyShown.notify(transfer);
                 await wait(PAYMENT_PAUSE);
 
-                const move = animateMove(element, [getFrame(money, 1, 1), getFrame(bankElement, 1, 1)], PAYMENT_MOVE_TIME);
+                const move = animateMove(element, [getFrame(source, 1, 1), getFrame(destination, 1, 1)], PAYMENT_MOVE_TIME);
                 await move.finished;
 
                 element.hidePopover();
@@ -3603,15 +3621,15 @@
                 move.cancel();
             }
             finally {
-                // Whether or not it could be shown, as the player has paid it.
-                Ren.Messages.Requests.paymentReceived.notify(playerNumber, amount);
+                // Whether or not it could be shown, as it's been paid.
+                Ren.Messages.Requests.moneyReceived.notify(transfer);
             }
         };
 
         let lastPayment = Promise.resolve();
 
-        Ren.Messages.Requests.paymentSent.handle((playerNumber, amount) => {
-            lastPayment = lastPayment.catch(() => {}).then(() => showPayment(playerNumber, amount));
+        Ren.Messages.Requests.moneySent.handle(transfer => {
+            lastPayment = lastPayment.catch(() => {}).then(() => showPayment(transfer));
         });
 
         return {
@@ -3751,6 +3769,7 @@
             case TURN_PARTS.ShuffleAndDeal: return "Start a game, or load a saved one.";
             case TURN_PARTS.BuyPrivateCompany: return "Wait while the private companies are paid for.";
             case TURN_PARTS.DealShares: return getShareDealingHint(roundNumber);
+            case TURN_PARTS.PayPrivateCompanies: return "The private companies pay their owners.";
             default: return "";
         }
     };
@@ -4340,16 +4359,64 @@
     };
 
     /**
-     * Has the player pay the bank, and waits until the bank has received it.
+     * Transfers money, and waits until it's been received.  A transfer has the payer and the payee,
+     * each the BANK or a player's number, the amount, in pounds, and, if it isn't to be shown coming
+     * from the payer's money, the card it's shown coming from, such as a private company's.
      */
-    const payBank = async (playerNumber, amount) => {
+    const transferMoney = (transfer) => new Promise(resolve => {
 
-        const received = new Promise(resolve => Ren.Messages.Requests.paymentReceived.handleOnce(() => resolve()));
+        const listener = Ren.Messages.Requests.moneyReceived.handle(received => {
 
-        playerMoney.pay(playerNumber, amount);
+            if (received !== transfer) return;
 
-        await received;
+            Ren.MessageBus.removeListener(listener);
+            resolve();
+        });
+
+        Ren.Messages.Requests.moneySent.notify(transfer);
+    });
+
+    /**
+     * Does something that moves money in the game, with nothing able to be moved, changed or saved
+     * until it's done.
+     */
+    const moveMoney = async (move) => {
+
+        isMovingMoney = true;
+        document.body.inert = true;
+
+        try {
+            await move();
+        }
+        finally {
+            document.body.inert = false;
+            isMovingMoney = false;
+        }
     };
+
+    // The time, in milliseconds, between an operating round starting and the first private company
+    // paying its owner.
+    const REVENUE_PAUSE = 600;
+
+    /**
+     * Has the bank pay each private company's revenue to the player who has it, if any, the cheapest
+     * company's first, shown coming from its card (the rulebook's section 4.1.1).
+     */
+    const payPrivateCompanies = () => moveMoney(async () => {
+
+        const cards = getHeldPieces()
+            .filter(isPrivateCompany)
+            .sort((first, second) => getCardPrice(first) - getCardPrice(second));
+
+        for (const [index, card] of cards.entries()) {
+
+            await wait(index ? PAYMENT_INTERVAL : REVENUE_PAUSE);
+
+            const { revenue } = PRIVATE_COMPANIES.find(company => company.code === card.companyCode);
+
+            await transferMoney({ payer: BANK, payee: card.playerNumber, amount: revenue, card });
+        }
+    });
 
     // Shows the game state again, for a change to what it shows that isn't its own, such as a
     // player's name.
@@ -4359,8 +4426,8 @@
     // payments are on their way.
     let isStartingGame = false;
 
-    // Gets a value indicating whether a player is buying a card, when the game can't be saved either.
-    let isBuyingCard = false;
+    // Gets a value indicating whether money is being moved, when the game can't be saved either.
+    let isMovingMoney = false;
 
     // The game's state, which is the game state's, as it was last created.
     let currentGameState = null;
@@ -4508,6 +4575,8 @@
             state.companyCode = null;
             state.turnPart = TURN_PARTS.PayPrivateCompanies;
             showState();
+
+            payPrivateCompanies();
         });
 
         dealButton.addEventListener("click", async () => {
@@ -4544,7 +4613,7 @@
                     state.playerNumber = index + 1;
                     showState();
 
-                    await payBank(index + 1, getCardPrice(card));
+                    await transferMoney({ payer: index + 1, payee: BANK, amount: getCardPrice(card) });
                 }
 
                 // The first share dealing round starts with the player with the cheapest.
@@ -4950,8 +5019,7 @@
     let showPlayers = null;
 
     // The players' money, which is the state of their section: giveStartingMoney gives each of them
-    // what they start with, isGiven gets a value indicating whether
-    // they've had it, and pay has one of them pay the bank.
+    // what they start with, and isGiven gets a value indicating whether they've had it.
     let playerMoney = null;
 
     const formatPounds = (amount) => "\u00a3" + amount.toLocaleString("en-GB");
@@ -5352,33 +5420,22 @@
      * Has the player buy the card: it's theirs at once, and once the bank has been paid for it, it's
      * the next player's turn.
      */
-    const buyCard = async (card, playerNumber) => {
+    const buyCard = (card, playerNumber) => moveMoney(async () => {
 
-        isBuyingCard = true;
+        card.bankWidth = getCardWindow(card).clientWidth;
+        card.playerNumber = playerNumber;
 
-        // Nothing can be moved or changed until it's done.
-        document.body.inert = true;
+        Ren.VisualisationSettingsSynchroniser.commitChange(card);
 
-        try {
-            card.bankWidth = getCardWindow(card).clientWidth;
-            card.playerNumber = playerNumber;
+        if (isShare(card)) takeOverCompany(card.companyCode, playerNumber);
 
-            Ren.VisualisationSettingsSynchroniser.commitChange(card);
+        arrangePlayers();
 
-            if (isShare(card)) takeOverCompany(card.companyCode, playerNumber);
+        await transferMoney({ payer: playerNumber, payee: BANK, amount: getCardPrice(card) });
 
-            arrangePlayers();
-
-            await payBank(playerNumber, getCardPrice(card));
-
-            // At once, so that no one can do anything before it's the next player's turn.
-            Ren.Messages.Requests.cardBought.notifyImmediately(playerNumber);
-        }
-        finally {
-            document.body.inert = false;
-            isBuyingCard = false;
-        }
-    };
+        // At once, so that no one can do anything before it's the next player's turn.
+        Ren.Messages.Requests.cardBought.notifyImmediately(playerNumber);
+    });
 
     /**
      * Deals with a private company or share certificate dropped on the player's panel, or elsewhere,
@@ -5755,9 +5812,23 @@
             if (money) money.textContent = formatPounds(getCash(playerNumber));
         };
 
-        // Once the payment covers it, or, if it couldn't be shown, once the bank has it.
-        Ren.Messages.Requests.paymentShown.handle(showMoney);
-        Ren.Messages.Requests.paymentReceived.handle(showMoney);
+        Ren.Messages.Requests.moneySent.handle(({ payer, amount }) => {
+
+            // It's shown once the payment covers it, or, if it couldn't be shown, once it's received.
+            if (payer !== BANK) visualisation.cash[payer - 1] -= amount;
+        });
+
+        Ren.Messages.Requests.moneyShown.handle(({ payer }) => {
+
+            if (payer !== BANK) showMoney(payer);
+        });
+
+        Ren.Messages.Requests.moneyReceived.handle(({ payer, payee, amount }) => {
+
+            if (payee !== BANK) visualisation.cash[payee - 1] += amount;
+
+            [payer, payee].filter(player => player !== BANK).forEach(showMoney);
+        });
 
         Ren.Messages.Requests.setPriorityDeal.handle(playerNumber => {
 
@@ -5792,13 +5863,6 @@
                 showPanels();
 
                 Ren.Messages.Requests.bankMoneyGiven.notify(visualisation.cash.reduce((total, cash) => total + cash, 0));
-            },
-            pay: (playerNumber, amount) => {
-
-                // It's shown once the payment covers it.
-                visualisation.cash[playerNumber - 1] -= amount;
-
-                Ren.Messages.Requests.paymentSent.notify(playerNumber, amount);
             }
         };
 
@@ -6295,7 +6359,7 @@
         event.preventDefault();
         event.stopImmediatePropagation();
 
-        if (!event.repeat && !isStartingGame && !isBuyingCard && !document.querySelector(".board-game-1825-games-dialog")) showSaveDialog();
+        if (!event.repeat && !isStartingGame && !isMovingMoney && !document.querySelector(".board-game-1825-games-dialog")) showSaveDialog();
     }, true);
 
     Ren.Extensions.registerVisualisationType(

@@ -261,7 +261,7 @@
     position: absolute;
 }
 
-/* A payment going from a player to the bank (see createPaymentAnimation): the amount, on a
+/* A payment going from the payer to the payee (see createPaymentAnimation): the amount, on a
    rectangle.  It's a popover, hidden by the browser until it's shown, and placed by its transform
    from the top left of the browser's window. */
 .board-game-1825-payment {
