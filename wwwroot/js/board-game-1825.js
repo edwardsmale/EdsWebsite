@@ -3569,10 +3569,12 @@
         };
     };
 
-    // The times, in milliseconds, that a payment takes to appear, waits there, and takes to go to the payee.
+    // The times, in milliseconds, that a payment takes to appear, waits there, and takes to go to the payee,
+    // and waits there before it disappears.
     const PAYMENT_APPEAR_TIME = 250;
     const PAYMENT_PAUSE = 450;
     const PAYMENT_MOVE_TIME = 400;
+    const PAYMENT_END_PAUSE = 500;
 
     /**
      * Gets the element showing the money that the payer or payee of a transfer has, or null for none.
@@ -3626,6 +3628,7 @@
 
                 const move = animateMove(element, [getFrame(source, 1, 1), getFrame(destination, 1, 1)], PAYMENT_MOVE_TIME);
                 await move.finished;
+                await wait(PAYMENT_END_PAUSE);
 
                 element.hidePopover();
                 appearance.cancel();
