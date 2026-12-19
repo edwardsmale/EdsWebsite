@@ -555,6 +555,8 @@
     gap: 2px;
     max-height: 240px;
     overflow-y: auto;
+    scrollbar-color: #55614e transparent;
+    scrollbar-width: thin;
 }
 
 /* A saved game, with the button that deletes it at its right. */
@@ -925,6 +927,8 @@
     width: auto !important;
     height: auto !important;
     overflow: auto;
+    scrollbar-color: #55614e transparent;
+    scrollbar-width: thin;
     box-sizing: border-box;
     background: #22271e;
     border-top: none;
