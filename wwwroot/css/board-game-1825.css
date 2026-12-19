@@ -265,7 +265,7 @@
 }
 
 /* The game state (see createGameState), in a small popup window, which is dragged by it: a row for
-   each part of it, its name and then its value. */
+   each part of it, its name and then its value, and then a hint of what can be done. */
 .board-game-1825-game-state-popup {
     padding: 0;
     background-color: #22271e;
@@ -275,7 +275,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     box-sizing: border-box;
     height: 100%;
     padding: 6px 10px;
@@ -295,6 +295,14 @@
     grid-template-columns: max-content 1fr;
     gap: 3px 12px;
     margin: 0;
+}
+
+.board-game-1825-game-state__hint {
+    margin: 0;
+    overflow: hidden;
+    color: #c9d6a8;
+    font-style: italic;
+    text-overflow: ellipsis;
 }
 
 .board-game-1825-game-state__buttons {

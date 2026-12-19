@@ -28,8 +28,8 @@
  * - BoardGame1825PaymentAnimation, which is hidden until a player pays the bank (the paymentSent
  *   message), when it shows the amount going from the player to the bank, and then sends
  *   paymentReceived.
- * - BoardGame1825GameState, the stage the game is at, whose turn it is, and who has the Priority
- *   Deal, in a popup window.  It isn't the game status diagram, which is only printing.
+ * - BoardGame1825GameState, the stage the game is at, whose turn it is, and what can be done now, in
+ *   a popup window.  It isn't the game status diagram, which is only printing.
  * - BoardGame1825PassButton, the button a player passes with, in a popup window that's shown only
  *   while shares are being dealt in (the gameStateChanged message), which sends turnPassed.
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
@@ -3564,6 +3564,55 @@
     };
 
     /**
+     * Gets the private company that's for sale: the cheapest that no player has, or undefined once
+     * they've all been sold.
+     */
+    const getPrivateCompanyForSale = () => {
+
+        const unsoldCodes = Ren.VisualisationCollection.getVisualisations()
+            .filter(piece => isPrivateCompany(piece) && !isHeld(piece))
+            .map(piece => piece.companyCode);
+
+        return PRIVATE_COMPANIES
+            .toSorted((first, second) => first.price - second.price)
+            .find(company => unsoldCodes.includes(company.code));
+    };
+
+    /**
+     * Gets the hint for the share dealing round of the given number.  Shares can't be bought until all
+     * the private companies have been, the cheapest first (the rulebook's sections 3.2 and 5.1.2).
+     * Nothing can be sold in the first round, and only one thing at a time bought in any (section 5).
+     */
+    const getShareDealingHint = (roundNumber) => {
+
+        const company = getPrivateCompanyForSale();
+
+        if (roundNumber !== 1) {
+            return "Sell any shares, and buy a " + (company ? "private company" : "share") + " or pass.";
+        }
+
+        // Without "Railway", so it fits on a line.
+        return company
+            ? "Buy " + company.name.replace(/ Railway$/, "") + " (" + formatPounds(company.price) + "), or pass."
+            : "Buy a share, or pass.";
+    };
+
+    /**
+     * Gets the hint for the state the game is in: what can be done now, or an empty string for a part
+     * of a turn that can't be played yet.
+     */
+    const getHint = ({ turnPart, roundNumber }) => {
+
+        switch (turnPart) {
+
+            case TURN_PARTS.ShuffleAndDeal: return "Start a game, or load a saved one.";
+            case TURN_PARTS.BuyPrivateCompany: return "Wait while the private companies are paid for.";
+            case TURN_PARTS.DealShares: return getShareDealingHint(roundNumber);
+            default: return "";
+        }
+    };
+
+    /**
      * Creates the state of a new game: the private companies are about to be shuffled and dealt, so
      * it's no player's turn yet, and no one has the Priority Deal until they've been paid for.
      */
@@ -4169,7 +4218,7 @@
 
     /**
      * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
-     * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal, with a
+     * stage the game is at, whose turn it is, which part of it, and a hint of what can be done, with a
      * button that starts the game, while that's to be done, by asking who's playing, shuffling and
      * dealing the private companies, and having the players pay for them, and one that loads a saved
      * game, at any time but then.  Once the game has been started, another saves it.  Then, or while
@@ -4190,6 +4239,9 @@
 
         const summary = document.createElement("dl");
         summary.classList.add("board-game-1825-game-state__summary");
+
+        const hint = document.createElement("p");
+        hint.classList.add("board-game-1825-game-state__hint");
 
         const dealButton = document.createElement("button");
         dealButton.type = "button";
@@ -4215,7 +4267,7 @@
         buttons.classList.add("board-game-1825-game-state__buttons");
         buttons.append(loadButton, saveButton, dealButton, newButton);
 
-        element.append(summary, buttons);
+        element.append(summary, hint, buttons);
 
         const isPlaying = () => state.turnPart !== TURN_PARTS.ShuffleAndDeal;
 
@@ -4225,7 +4277,7 @@
 
         const showState = () => {
 
-            const { stage, phase, roundNumber, playerNumber, companyCode, turnPart, priorityDealPlayerNumber } = state;
+            const { stage, phase, roundNumber, playerNumber, companyCode, turnPart } = state;
 
             const turn = [companyCode, playerNumber && getPlayerName(playerNumber)].filter(Boolean).join(", ");
 
@@ -4233,9 +4285,11 @@
                 ["Stage", GAME_STAGE_NAMES[stage] + (roundNumber ? " " + roundNumber : "")],
                 ["Phase", phase],
                 ["Turn", turn || "No one yet"],
-                ["Part", TURN_PART_NAMES[turnPart] ?? ""],
-                ["Priority Deal", priorityDealPlayerNumber ? getPlayerName(priorityDealPlayerNumber) : "No one yet"]
+                ["Part", TURN_PART_NAMES[turnPart] ?? ""]
             ];
+
+            hint.textContent = getHint(state);
+            hint.hidden = !hint.textContent;
 
             dealButton.hidden = turnPart !== TURN_PARTS.ShuffleAndDeal;
 
@@ -5093,6 +5147,9 @@
 
         Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
         arrangePlayers();
+
+        // What's for sale may have changed.
+        refreshGameState?.();
     };
 
     /**
