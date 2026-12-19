@@ -43,13 +43,15 @@
     // The game's own messages on Ren's message bus: a player has paid an amount, in pounds, to the
     // bank, then the payment covers the player's money, so what they have left is to be shown, and
     // then, once it's been shown getting there, the bank is to take it.  The bank is also to give out
-    // an amount, such as the players' starting money.  A player is also to have the Priority Deal.
+    // an amount, such as the players' starting money.  A player is also to have the Priority Deal, and
+    // a player's state is to be updated with the given changes, such as { isTheirTurn: true }.
     const GAME_MESSAGES = {
         paymentSent: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         paymentShown: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         paymentReceived: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         bankMoneyGiven: Ren.MessageBus.createMessageType(["amount"]),
-        setPriorityDeal: Ren.MessageBus.createMessageType(["playerNumber"])
+        setPriorityDeal: Ren.MessageBus.createMessageType(["playerNumber"]),
+        updatePlayer: Ren.MessageBus.createMessageType(["playerNumber", "changes"])
     };
 
     Object.assign(Ren.Messages.Requests, GAME_MESSAGES);
@@ -4249,6 +4251,10 @@
 
                 return [term, description];
             }));
+
+            // The players' panels show whose turn it is too.
+            playersVisualisation?.players.forEach((_player, index) =>
+                Ren.Messages.Requests.updatePlayer.notify(index + 1, { isTheirTurn: index + 1 === playerNumber }));
         };
 
         refreshGameState = showState;
@@ -5138,6 +5144,12 @@
     };
 
     /**
+     * Shows on a player's panel whether it's their turn.
+     */
+    const showTurn = (panel, player) =>
+        panel.classList.toggle("board-game-1825-player--their-turn", player.isTheirTurn === true);
+
+    /**
      * Creates a player's panel: their name, which can be edited, their money, how many certificates
      * they have of the most allowed, and the space for what they hold (see arrangePlayer).
      */
@@ -5146,6 +5158,7 @@
         const panel = document.createElement("section");
         panel.classList.add("board-game-1825-player");
         panel.dataset.playerNumber = String(playerNumber);
+        showTurn(panel, player);
 
         const header = document.createElement("div");
         header.classList.add("board-game-1825-player__header");
@@ -5191,9 +5204,9 @@
     /**
      * Creates the players' section, shown in a popup window (isPopup), which is dragged by its
      * background: a panel for each of the players, two to five of them, side by side, always all
-     * showing, so anything can be dragged to any of them at any time.  Their names,
-     * their money (cash), and who has the Priority Deal are set on the visualisation, so are saved
-     * with the game.
+     * showing, so anything can be dragged to any of them at any time.  The players, each with their
+     * name and whether it's their turn (isTheirTurn), their money (cash), and who has the Priority
+     * Deal are set on the visualisation, so are saved with the game.
      */
     const createPlayers = (_tabularData, visualisation) => {
 
@@ -5282,6 +5295,22 @@
             arrangePlayers();
         });
 
+        Ren.Messages.Requests.updatePlayer.handle((playerNumber, changes) => {
+
+            const player = visualisation.players[playerNumber - 1];
+
+            if (!player) return;
+
+            Object.assign(player, changes);
+
+            // Left out, as it is to begin with, so the game doesn't look as if it's changed.
+            if (!player.isTheirTurn) delete player.isTheirTurn;
+
+            const panel = panels.children[playerNumber - 1];
+
+            if (panel) showTurn(panel, player);
+        });
+
         playerMoney = {
             isGiven: () => Boolean(visualisation.cash),
             giveStartingMoney: () => {
@@ -5304,6 +5333,9 @@
 
         Ren.VisualisationContainers.registerChildrenElement(visualisation, tokens);
         showPanels();
+
+        // The game state, if it was created first, has yet to say whose turn it is.
+        refreshGameState?.();
 
         return {
             element

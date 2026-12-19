@@ -648,6 +648,11 @@
     background: #343d30;
 }
 
+/* The panel of the player whose turn it is. */
+.board-game-1825-player--their-turn {
+    background: #2f5f2c;
+}
+
 .board-game-1825-player--drop-target {
     background: #465240;
     outline: 2px solid #c9d6a8;

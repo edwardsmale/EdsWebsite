@@ -213,10 +213,18 @@ public partial class SavedGames(ReportFiles reportFiles)
                 ? text
                 : "";
 
-        return new JsonObject
+        var harmlessPlayer = new JsonObject
         {
             ["name"] = name.Length > MaxPlayerNameLength ? name[..MaxPlayerNameLength] : name
         };
+
+        // Left out when it isn't, as it is by the page.
+        if ((player as JsonObject)?["isTheirTurn"]?.GetValueKind() == JsonValueKind.True)
+        {
+            harmlessPlayer["isTheirTurn"] = true;
+        }
+
+        return harmlessPlayer;
     }
 
     private static bool IsNumber(JsonNode? value) => value?.GetValueKind() == JsonValueKind.Number;
