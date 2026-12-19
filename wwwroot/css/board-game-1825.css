@@ -524,11 +524,19 @@
     overflow-y: auto;
 }
 
-.board-game-1825-games-dialog__item {
+/* A saved game, with the button that deletes it at its right. */
+.board-game-1825-games-dialog__row {
+    display: flex;
     flex: none;
+    overflow: hidden;
+    border-radius: 3px;
+}
+
+.board-game-1825-games-dialog__item {
+    flex: 1;
+    min-width: 0;
     padding: 5px 10px;
     border: none;
-    border-radius: 3px;
     background: #343d30;
     color: inherit;
     text-align: left;
@@ -546,6 +554,35 @@
 .board-game-1825-games-dialog__item[aria-pressed="true"] {
     background: #c9d6a8;
     color: #22271e;
+}
+
+.board-game-1825-games-dialog__delete {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    padding: 0;
+    border: none;
+    background: #d56a08;
+    color: #fff;
+    cursor: pointer;
+}
+
+.board-game-1825-games-dialog__delete:hover {
+    background: #ee7f1a;
+}
+
+.board-game-1825-games-dialog__delete:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* Inside, as the row would cut off one outside. */
+.board-game-1825-games-dialog__item:focus-visible,
+.board-game-1825-games-dialog__delete:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
 }
 
 /* What dims the page while the private companies are shuffled (see shuffleCards), over everything,

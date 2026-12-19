@@ -5545,10 +5545,94 @@
     };
 
     /**
-     * Lists the saved games in a dialog's list, each a button that chooses it by its name.  getNames
-     * gets the names to list from what the server says.
+     * Deletes the saved game from the site.  Returns whether it was, having said so if it wasn't.
+     */
+    const deleteGame = async (name) => {
+
+        try {
+            const response = await fetch(SAVED_GAMES_URL + "/delete?name=" + encodeURIComponent(name), { method: "POST" });
+
+            if (!response.ok) throw new Error("Deleting the saved game failed: " + response.status);
+        }
+        catch (error) {
+
+            console.error(error);
+            Ren.PopupErrorMessage("The game couldn't be deleted.", { title: "Not deleted" });
+
+            return false;
+        }
+
+        // The game that's open is no longer saved, and there's nothing at its address to reload.
+        if (getOpenGameName()?.toLowerCase() === name.toLowerCase()) {
+
+            savedHash = null;
+            window.history.replaceState(null, "", window.location.pathname);
+            refreshGameState?.();
+        }
+
+        return true;
+    };
+
+    /**
+     * Creates the button that deletes a saved game, at the right of its row in a dialog's list, with
+     * a drawing of a bin.  Ren asks first.
+     */
+    const createDeleteButton = (name, onDeleted) => {
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.classList.add("board-game-1825-games-dialog__delete");
+        button.title = "Delete this game";
+        button.setAttribute("aria-label", "Delete " + name);
+
+        const icon = createSvgElement("svg", { viewBox: "0 0 16 16", width: 16, height: 16, "aria-hidden": "true" });
+
+        // The lid and its handle, the bin, and the lines down it.
+        icon.appendChild(createSvgElement("path", {
+            d: "M2.5 4h11M6 4V2.5h4V4M3.8 4l.7 9.5h7l.7-9.5M6.6 6.5v4.5M9.4 6.5v4.5",
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": 1.3,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+        }));
+
+        button.appendChild(icon);
+
+        button.addEventListener("click", () => {
+
+            // It's already asking.
+            if (document.querySelector(".ren-popup-message")) return;
+
+            Ren.PopupConfirm(
+                "Do you want to delete \u201c" + name + "\u201d? It can't be undone.",
+                "Delete game",
+                async () => {
+
+                    if (button.disabled) return;
+
+                    button.disabled = true;
+
+                    if (await deleteGame(name)) onDeleted();
+                    else button.disabled = false;
+                }
+            );
+        });
+
+        return button;
+    };
+
+    /**
+     * Lists the saved games in a dialog's list, each a button that chooses it by its name, and one
+     * that deletes it, except for the initial setup.  getNames gets the names to list from what the
+     * server says.
      */
     const listGames = async (list, getNames, onChoose) => {
+
+        const showIfEmpty = () => {
+
+            if (!list.children.length) list.textContent = "No games have been saved yet.";
+        };
 
         try {
             const response = await fetch(SAVED_GAMES_URL);
@@ -5566,10 +5650,26 @@
                 button.textContent = name;
                 button.addEventListener("click", () => onChoose(name));
 
-                return button;
+                const row = document.createElement("div");
+                row.classList.add("board-game-1825-games-dialog__row");
+                row.appendChild(button);
+
+                if (!isInitialSetup(name)) {
+
+                    row.appendChild(createDeleteButton(name, () => {
+
+                        row.remove();
+                        showIfEmpty();
+
+                        // So that the dialog still has the keyboard, for Escape.
+                        list.closest("form")?.querySelector("input, .board-game-1825-new-game__button")?.focus();
+                    }));
+                }
+
+                return row;
             }));
 
-            if (!names.length) list.textContent = "No games have been saved yet.";
+            showIfEmpty();
         }
         catch (error) {
 
@@ -5668,7 +5768,7 @@
 
             const chosen = nameInput.value.trim().toLowerCase();
 
-            list.querySelectorAll("button").forEach(button =>
+            list.querySelectorAll(".board-game-1825-games-dialog__item").forEach(button =>
                 button.setAttribute("aria-pressed", String(button.textContent.toLowerCase() === chosen)));
         };
 

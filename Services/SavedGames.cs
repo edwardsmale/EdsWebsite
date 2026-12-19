@@ -124,6 +124,17 @@ public partial class SavedGames(ReportFiles reportFiles)
         ReportFiles.WriteSettings(path, settings, WriteOptions);
     }
 
+    /// <summary>
+    /// Deletes the saved game, if there is one of the name.
+    /// </summary>
+    public void Delete(string name)
+    {
+        var path = this.GetPath(name);
+
+        // File.Delete ignores a missing file, but not a missing folder.
+        if (File.Exists(path)) File.Delete(path);
+    }
+
     private JsonObject ApplyToInitialSetup(JsonObject postedSettings)
     {
         var initialText = File.ReadAllText(reportFiles.GetSettingsPath(ReportName));

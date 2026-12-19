@@ -6,7 +6,7 @@ using EdWeb.Services;
 namespace EdWeb.Controllers;
 
 /// <summary>
-/// Lists and saves the 1825 report's games, for the dialog Ctrl+S shows there.  A saved game is
+/// Lists, saves and deletes the 1825 report's games, for the dialogs there.  A saved game is
 /// opened at /1825?game={name} (see WebReportController).
 /// </summary>
 [Route("/api/1825/games")]
@@ -72,6 +72,23 @@ public class SavedGamesController(SavedGames savedGames, ReportFiles reportFiles
             // An ArgumentException is for an object with the same key twice.
             return this.SaveError(StatusCodes.Status400BadRequest, "The game isn't valid JSON.");
         }
+
+        return this.Ok();
+    }
+
+    /// <summary>
+    /// Deletes a saved game.  As anyone may save over one, anyone may delete one.  It isn't an error
+    /// if it's already gone.  It's a POST, as IIS can refuse a DELETE.
+    /// </summary>
+    [HttpPost("delete")]
+    public IActionResult Delete([FromQuery] string? name)
+    {
+        if (name is null || !SavedGames.IsValidName(name))
+        {
+            return this.SaveError(StatusCodes.Status400BadRequest, "There can't be a game of that name.");
+        }
+
+        savedGames.Delete(name);
 
         return this.Ok();
     }
