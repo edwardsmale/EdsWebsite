@@ -3548,8 +3548,8 @@
 
     const TURN_PART_NAMES = {
         [TURN_PARTS.ShuffleAndDeal]: "Shuffle and deal",
-        [TURN_PARTS.BuyPrivateCompany]: "Buy private company",
-        [TURN_PARTS.DealShares]: "Sell and buy shares",
+        [TURN_PARTS.BuyPrivateCompany]: "Buy private companies",
+        [TURN_PARTS.DealShares]: "Share dealing",
         [TURN_PARTS.PayPrivateCompanies]: "Private companies' revenue",
         [TURN_PARTS.BuildRailway]: "Build railway",
         [TURN_PARTS.RunTrains]: "Run trains",
