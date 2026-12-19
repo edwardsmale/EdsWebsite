@@ -769,6 +769,11 @@
     background: rgba(255, 255, 255, 0.12);
 }
 
+.board-game-1825-player__money {
+    font-size: 20px;
+    font-weight: bold;
+}
+
 .board-game-1825-player__certificates {
     opacity: 0.75;
     white-space: nowrap;
