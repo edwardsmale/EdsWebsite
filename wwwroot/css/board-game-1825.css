@@ -529,14 +529,20 @@
 }
 
 /* What the dialogs that save and load games (see createGamesDialog) are in the centre of, dimming the
-   page: over the popup windows on the page, but under Ren's floating ones, such as its questions,
-   which are stacked from 5555555 upward.  They look as the one that asks who's playing does. */
+   page: over all the popup windows, as Ren stacks any that have been dragged, such as the tile tray,
+   from 5555555 upward, and over a billion during it.  They look as the one that asks who's playing
+   does. */
 .board-game-1825-games-dialog {
     position: fixed;
     inset: 0;
-    z-index: 5555000;
+    z-index: 2147480000;
     display: grid;
     background: rgba(0, 0, 0, 0.45);
+}
+
+/* Ren's questions and messages go over the dialogs, as they ask about what's done there. */
+.ren-popup-message {
+    z-index: 2147481000 !important;
 }
 
 .board-game-1825-games-dialog > form {
