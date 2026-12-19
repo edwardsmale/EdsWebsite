@@ -47,7 +47,8 @@
     // then, once it's been shown getting there, the bank is to take it.  The bank is also to give out
     // an amount, such as the players' starting money.  A player is also to have the Priority Deal, and
     // a player's state is to be updated with the given changes, such as { isTheirTurn: true }.  The
-    // game state has changed, to the one given, and the player whose turn it is has passed.
+    // game state has changed, to the one given, and the player whose turn it is has passed, or has
+    // bought a card and paid for it.
     const GAME_MESSAGES = {
         paymentSent: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         paymentShown: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
@@ -56,7 +57,8 @@
         setPriorityDeal: Ren.MessageBus.createMessageType(["playerNumber"]),
         updatePlayer: Ren.MessageBus.createMessageType(["playerNumber", "changes"]),
         gameStateChanged: Ren.MessageBus.createMessageType(["gameState"]),
-        turnPassed: Ren.MessageBus.createMessageType([])
+        turnPassed: Ren.MessageBus.createMessageType([]),
+        cardBought: Ren.MessageBus.createMessageType(["playerNumber"])
     };
 
     Object.assign(Ren.Messages.Requests, GAME_MESSAGES);
@@ -3564,37 +3566,70 @@
     };
 
     /**
-     * Gets the private company that's for sale: the cheapest that no player has, or undefined once
-     * they've all been sold.
+     * Gets the cards that are for sale (the rulebook's sections 3.2 and 5.1): the cheapest private
+     * company, until they've all been bought, and then each company's director's certificate, until
+     * that's been bought, or one of its ordinary shares.  Companies' shares are sold in order of
+     * price, the dearest first.  Where companies have the same price, they're sold together, and the
+     * next are for sale too once all of any one of them's have been bought.
      */
-    const getPrivateCompanyForSale = () => {
+    const getCardsForSale = () => {
 
-        const unsoldCodes = Ren.VisualisationCollection.getVisualisations()
-            .filter(piece => isPrivateCompany(piece) && !isHeld(piece))
-            .map(piece => piece.companyCode);
+        const unsold = Ren.VisualisationCollection.getVisualisations()
+            .filter(piece => (isPrivateCompany(piece) || isShare(piece)) && !isHeld(piece));
 
-        return PRIVATE_COMPANIES
-            .toSorted((first, second) => first.price - second.price)
-            .find(company => unsoldCodes.includes(company.code));
+        const privateCompanies = unsold
+            .filter(isPrivateCompany)
+            .sort((first, second) => getCardPrice(first) - getCardPrice(second));
+
+        if (privateCompanies.length) return [privateCompanies[0]];
+
+        const cards = [];
+        const prices = [...new Set(SHARE_COMPANIES.map(company => company.price))].sort((first, second) => second - first);
+
+        for (const price of prices) {
+
+            const unsoldByCompany = SHARE_COMPANIES
+                .filter(company => company.price === price)
+                .map(company => unsold.filter(piece => isShare(piece) && piece.companyCode === company.code));
+
+            for (const shares of unsoldByCompany) {
+                if (shares.length) cards.push(shares.find(share => share.isDirector === true) ?? shares[0]);
+            }
+
+            if (unsoldByCompany.every(shares => shares.length)) break;
+        }
+
+        return cards;
     };
 
     /**
-     * Gets the hint for the share dealing round of the given number.  Shares can't be bought until all
-     * the private companies have been, the cheapest first (the rulebook's sections 3.2 and 5.1.2).
-     * Nothing can be sold in the first round, and only one thing at a time bought in any (section 5).
+     * Gets what a private company or share certificate is called where it's for sale, which is short,
+     * to fit in the hint.
+     */
+    const getCardName = (card) => isPrivateCompany(card)
+        ? PRIVATE_COMPANIES.find(company => company.code === card.companyCode).name.replace(/ Railway$/, "")
+        : card.companyCode + (card.isDirector === true ? " director's" : "");
+
+    /**
+     * Gets the hint for the share dealing round of the given number: what's for sale, in the first.
+     * Nothing can be sold by players in that, and only one thing at a time bought in any (the
+     * rulebook's section 5).
      */
     const getShareDealingHint = (roundNumber) => {
 
-        const company = getPrivateCompanyForSale();
+        const cards = getCardsForSale();
 
         if (roundNumber !== 1) {
-            return "Sell any shares, and buy a " + (company ? "private company" : "share") + " or pass.";
+
+            return "Sell any shares, and buy a " +
+                (cards.some(isPrivateCompany) ? "private company" : "share") + " or pass.";
         }
 
-        // Without "Railway", so it fits on a line.
-        return company
-            ? "Buy " + company.name.replace(/ Railway$/, "") + " (" + formatPounds(company.price) + "), or pass."
-            : "Buy a share, or pass.";
+        if (!cards.length) return "There's nothing left to buy, so pass.";
+
+        // With its price if there's only one, as there isn't room for more.
+        return "Buy " + cards.map(getCardName).join(" or ") +
+            (cards.length === 1 ? " (" + formatPounds(getCardPrice(cards[0])) + ")" : "") + ", or pass.";
     };
 
     /**
@@ -4216,6 +4251,12 @@
     // payments are on their way.
     let isStartingGame = false;
 
+    // Gets a value indicating whether a player is buying a card, when the game can't be saved either.
+    let isBuyingCard = false;
+
+    // The game's state, which is the game state's, as it was last created.
+    let currentGameState = null;
+
     /**
      * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
      * stage the game is at, whose turn it is, which part of it, and a hint of what can be done, with a
@@ -4230,6 +4271,7 @@
 
         const state = { ...createNewGameState(), ...visualisation.gameState };
         visualisation.gameState = state;
+        currentGameState = state;
 
         // The popup window's content, which is the visualisation's element.
         visualisation.element?.classList.add("board-game-1825-game-state-popup");
@@ -4329,13 +4371,16 @@
 
         // On to the next player, clockwise.  The round should end once everyone has passed in a row
         // (the rulebook's section on share dealing), which isn't done yet.
-        Ren.Messages.Requests.turnPassed.handle(() => {
+        const startNextTurn = () => {
 
             if (state.stage !== GAME_STAGES.ShareDealing || !playersVisualisation) return;
 
             state.playerNumber = state.playerNumber % playersVisualisation.players.length + 1;
             showState();
-        });
+        };
+
+        Ren.Messages.Requests.turnPassed.handle(startNextTurn);
+        Ren.Messages.Requests.cardBought.handle(startNextTurn);
 
         dealButton.addEventListener("click", async () => {
 
@@ -5083,11 +5128,174 @@
     };
 
     /**
+     * Gets why the player can't buy the card now, or null if they can.
+     */
+    const getReasonNotToBuy = (card, playerNumber) => {
+
+        if (playerNumber !== currentGameState.playerNumber) {
+            return "It's " + getPlayerName(currentGameState.playerNumber) + "'s turn.";
+        }
+
+        const cardsForSale = getCardsForSale();
+
+        const isForSale = cardsForSale.some(cardForSale =>
+            cardForSale.visualisationTypeName === card.visualisationTypeName &&
+            cardForSale.companyCode === card.companyCode &&
+            (cardForSale.isDirector === true) === (card.isDirector === true));
+
+        if (!isForSale) {
+
+            return "That isn't for sale yet. What's for sale is: " +
+                cardsForSale.map(cardForSale => getCardName(cardForSale) +
+                    (isShare(cardForSale) ? cardForSale.isDirector === true ? " certificate" : " share" : "")).join(" or ") + ".";
+        }
+
+        const name = getPlayerName(playerNumber);
+        const price = getCardPrice(card);
+        const cash = playersVisualisation.cash?.[playerNumber - 1] ?? 0;
+
+        if (cash < price) {
+            return "It costs " + formatPounds(price) + ", and " + name + " has only " + formatPounds(cash) + ".";
+        }
+
+        const limit = CERTIFICATE_LIMITS[playersVisualisation.players.length];
+
+        const certificateCount = getHeldPieces().filter(piece =>
+            (isShare(piece) || isPrivateCompany(piece)) && piece.playerNumber === playerNumber).length;
+
+        return certificateCount >= limit ? name + " already has " + limit + " certificates, the most allowed." : null;
+    };
+
+    /**
+     * Makes the player the company's director if they now have more of its shares than its director:
+     * they're given the director's certificate, in exchange for two ordinary shares (the rulebook's
+     * section 5.3).  The company's trains and tokens go with it, as the players are arranged.
+     */
+    const takeOverCompany = (companyCode, playerNumber) => {
+
+        const shares = getHeldPieces().filter(piece => isShare(piece) && piece.companyCode === companyCode);
+        const directorsShare = shares.find(share => share.isDirector === true);
+        const oldDirectorNumber = directorsShare?.playerNumber;
+
+        if (!directorsShare || oldDirectorNumber === playerNumber) return;
+
+        const getShareCount = (number) => shares
+            .filter(share => share.playerNumber === number)
+            .reduce((total, share) => total + (share.isDirector === true ? 2 : 1), 0);
+
+        if (getShareCount(playerNumber) <= getShareCount(oldDirectorNumber)) return;
+
+        const exchanged = shares.filter(share => share.playerNumber === playerNumber).slice(0, 2);
+
+        exchanged.forEach(share => {
+            share.playerNumber = oldDirectorNumber;
+        });
+
+        directorsShare.playerNumber = playerNumber;
+
+        [directorsShare, ...exchanged].forEach(share => Ren.VisualisationSettingsSynchroniser.commitChange(share));
+
+        Ren.PopupSuccessMessage(
+            Ren.HtmlUtils.escapeHtml(getPlayerName(playerNumber)) + " is now " + companyCode + "'s director",
+            { centredYOffset: "-4rem" }
+        );
+    };
+
+    /**
+     * Has the player buy the card: it's theirs at once, and once the bank has been paid for it, it's
+     * the next player's turn.
+     */
+    const buyCard = async (card, playerNumber) => {
+
+        isBuyingCard = true;
+
+        // Nothing can be moved or changed until it's done.
+        document.body.inert = true;
+
+        try {
+            card.bankWidth = getCardWindow(card).clientWidth;
+            card.playerNumber = playerNumber;
+
+            Ren.VisualisationSettingsSynchroniser.commitChange(card);
+
+            if (isShare(card)) takeOverCompany(card.companyCode, playerNumber);
+
+            arrangePlayers();
+
+            await payBank(playerNumber, getCardPrice(card));
+
+            // At once, so that no one can do anything before it's the next player's turn.
+            Ren.Messages.Requests.cardBought.notifyImmediately(playerNumber);
+        }
+        finally {
+            document.body.inert = false;
+            isBuyingCard = false;
+        }
+    };
+
+    /**
+     * Deals with a private company or share certificate dropped on the player's panel, or elsewhere,
+     * for null, while shares are being dealt in.  One of the bank's is bought by the player whose
+     * panel it is, if they can buy it, or else goes back to where it was, as does a player's dropped
+     * anywhere but on their own panel, as they can't deal with each other, and can't sell yet.
+     */
+    const dropCardInShareDealing = (card, playerNumber, startLeft, startTop) => {
+
+        const showReason = (reason, title) => {
+
+            // It's already showing one.
+            if (document.querySelector(".ren-popup-message")) return;
+
+            Ren.PopupErrorMessage(Ren.HtmlUtils.escapeHtml(reason), { title });
+        };
+
+        if (isHeld(card)) {
+
+            arrangePlayers();
+
+            if (playerNumber === card.playerNumber) return;
+
+            showReason(
+                playerNumber !== null ? "Players can't deal with each other, only with the bank."
+                    : currentGameState.roundNumber === 1 ? "Nothing can be sold in the first share dealing round."
+                    : "Selling isn't in the game yet.",
+                "Can't be sold"
+            );
+            return;
+        }
+
+        // One of the bank's can be put anywhere.
+        if (playerNumber === null) return;
+
+        const reason = getReasonNotToBuy(card, playerNumber);
+
+        if (reason === null) {
+
+            buyCard(card, playerNumber);
+            return;
+        }
+
+        card.popup.setLeftPos(startLeft);
+        card.popup.setTopPos(startTop);
+
+        // Back under its company's director's certificate, if that's still there, which being dragged
+        // brought it over.
+        const directorsShare = isShare(card) && Ren.VisualisationCollection.getVisualisations().find(piece =>
+            isShare(piece) && piece.isDirector === true && piece.companyCode === card.companyCode && !isHeld(piece));
+
+        if (directorsShare) Ren.PopupWindowOrder.bringToFront(getCardWindow(directorsShare));
+
+        showReason(reason, "Can't be bought");
+    };
+
+    /**
      * Puts a card dragged within or out of the players' section, or into it, where it was dropped:
      * a share certificate or private company dropped on a player's panel is theirs, and a train
      * belongs to the company there they're the director of, the nearest if there are several.  A
      * card dropped anywhere else is no one's, stays there, and is the size it was before it was held.
-     * A train dropped on a player who's no company's director goes back to where it was.
+     * A train dropped on a player who's no company's director goes back to where it was.  While shares
+     * are being dealt in, certificates and private companies are bought instead (see
+     * dropCardInShareDealing).
      */
     const dropCard = (visualisation, popupWindow, startLeft, startTop) => {
 
@@ -5096,6 +5304,12 @@
         const centreY = rect.top + rect.height / 2;
         const playerNumber = getPlayerNumberAt(centreX, centreY);
         const wasHeld = isHeld(visualisation);
+
+        if (currentGameState?.stage === GAME_STAGES.ShareDealing && (isShare(visualisation) || isPrivateCompany(visualisation))) {
+
+            dropCardInShareDealing(visualisation, playerNumber, startLeft, startTop);
+            return;
+        }
 
         if (playerNumber === null) {
 
@@ -5933,7 +6147,7 @@
         event.preventDefault();
         event.stopImmediatePropagation();
 
-        if (!event.repeat && !isStartingGame && !document.querySelector(".board-game-1825-games-dialog")) showSaveDialog();
+        if (!event.repeat && !isStartingGame && !isBuyingCard && !document.querySelector(".board-game-1825-games-dialog")) showSaveDialog();
     }, true);
 
     Ren.Extensions.registerVisualisationType(
