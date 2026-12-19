@@ -3443,8 +3443,8 @@
 
     // The times, in milliseconds, that a payment takes to appear, waits there, and takes to go to the bank.
     const PAYMENT_APPEAR_TIME = 250;
-    const PAYMENT_PAUSE = 600;
-    const PAYMENT_MOVE_TIME = 800;
+    const PAYMENT_PAUSE = 450;
+    const PAYMENT_MOVE_TIME = 400;
 
     /**
      * Creates the payment animation, which is hidden until a player pays the bank.  Then it appears
