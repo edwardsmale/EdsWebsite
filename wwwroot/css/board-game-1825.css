@@ -139,6 +139,25 @@
     height: 100%;
 }
 
+/* The counter on the round the game is at, which slides from one to another, and can be dragged,
+   unlike the rest of what's printed on the sea, which the mouse goes through. */
+.board-game-1825-game-status__counter {
+    fill: #fff;
+    stroke: rgba(0, 0, 0, 0.45);
+    stroke-width: 1;
+    filter: drop-shadow(2px 3px 2.5px rgba(0, 0, 0, 0.6));
+    transition: transform 0.24s ease-in-out;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+}
+
+/* While it's dragged, with the pointer, rather than sliding after it. */
+.board-game-1825-game-status__counter--dragged {
+    transition: none;
+    cursor: grabbing;
+}
+
 /* Cells of sea go under the hexes, whose outlines run over their edges. */
 .board-game-1825__hex--sea {
     z-index: 0;

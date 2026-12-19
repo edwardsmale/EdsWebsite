@@ -31,7 +31,8 @@
  * - BoardGame1825GameState, the stage the game is at, whose turn it is, and what can be done now, in
  *   a popup window.  It isn't the game status diagram, which is only printing.
  * - BoardGame1825PassButton, the button a player passes with, in a popup window that's shown only
- *   while shares are being dealt in (the gameStateChanged message), which sends turnPassed.
+ *   while shares are being dealt in (the gameStateChanged message), which sends turnPassed, or, once
+ *   all the players have passed in a row, the allPlayersPassed event.
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
  *   are laid out over, by the cards' playerNumber and ownerCompanyCode, and which contains the
  *   tokens given to companies' directors (see arrangePlayers).
@@ -63,6 +64,14 @@
 
     Object.assign(Ren.Messages.Requests, GAME_MESSAGES);
     Ren.MessageBus.populateMessageNames(GAME_MESSAGES);
+
+    // The game's own events: all the players have passed, one after another, in share dealing.
+    const GAME_EVENTS = {
+        allPlayersPassed: Ren.MessageBus.createMessageType([])
+    };
+
+    Object.assign(Ren.Messages.Events, GAME_EVENTS);
+    Ren.MessageBus.populateMessageNames(GAME_EVENTS);
 
     const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
@@ -1274,7 +1283,10 @@
     /**
      * Creates the game status diagram: GAME STATUS over a table of a game's rounds, share dealing
      * and then railway operation's rounds 1, 2 and 3, printed in white on the sea.  It's placed on
-     * the board by its top left corner (x, y), in the board's units.
+     * the board by its top left corner (x, y), in the board's units.  A white counter on it goes to
+     * the round the game is at (the gameStateChanged message), starting on share dealing.  It can be
+     * dragged to another, which doesn't change the game state, and stays there (counterRound, which
+     * is saved with the game) until the game goes on to another round.
      */
     const createGameStatus = (_tabularData, visualisation) => {
 
@@ -1349,6 +1361,103 @@
         addLabel("SHARE", (innerLeft + shareDealingRight) / 2, 49.8, 11.4, 32.6);
         addLabel("DEALING", (innerLeft + shareDealingRight) / 2, 61.4, 11.4, 42);
         addLabel("RAILWAY OPERATION", 127.4, railwayOperationBaseline, 12, 102.2);
+
+        // A little smaller than railway operation's rounds' columns, which are very slightly narrower
+        // than share dealing's: 5 units across, which is about 4 pixels at the board's usual size.
+        const counter = createSvgElement("circle", {
+            r: (roundWidth - 5) / 2 - 0.5,
+            class: "board-game-1825-game-status__counter"
+        });
+
+        // The middles of the columns: share dealing's, and then railway operation's rounds'.
+        const centreY = (innerTop + innerBottom) / 2;
+
+        const centresX = [
+            (innerLeft + shareDealingRight) / 2,
+            ...[1, 2, 3].map(round => shareDealingRight + (round - 0.5) * roundWidth)
+        ];
+
+        const placeCounterAt = (centreX) => {
+            counter.style.transform = "translate(" + centreX + "px, " + centreY + "px)";
+        };
+
+        // The round the game is at, as the counter's columns are numbered: 0 for share dealing.
+        let gameRound = null;
+
+        const showRound = ({ stage, roundNumber }) => {
+
+            if (stage === GAME_STAGES.GameOver) return;
+
+            const round = stage === GAME_STAGES.RailwayOperation ? Math.min(3, Math.max(1, roundNumber ?? 1)) : 0;
+
+            // The game state also says when something else about it has changed.
+            if (round === gameRound) return;
+
+            // Where it was dragged to is kept as the page loads, but not once the game goes on.
+            if (gameRound !== null) delete visualisation.counterRound;
+
+            gameRound = round;
+            placeCounterAt(centresX[visualisation.counterRound ?? round]);
+        };
+
+        counter.addEventListener("pointerdown", downEvent => {
+
+            if (downEvent.button !== 0) return;
+
+            // Not the board's drag.
+            downEvent.preventDefault();
+            downEvent.stopPropagation();
+
+            const startRound = visualisation.counterRound ?? gameRound ?? 0;
+            const unitsPerPixel = GAME_STATUS_WIDTH / svg.getBoundingClientRect().width;
+            let centreX = centresX[startRound];
+
+            counter.setPointerCapture(downEvent.pointerId);
+            counter.classList.add("board-game-1825-game-status__counter--dragged");
+
+            // Along the row of columns, from the first to the last.
+            const onPointerMove = moveEvent => {
+
+                const x = centresX[startRound] + (moveEvent.clientX - downEvent.clientX) * unitsPerPixel;
+
+                centreX = Math.min(centresX.at(-1), Math.max(centresX[0], x));
+                placeCounterAt(centreX);
+            };
+
+            // Into the nearest column, or back to where it was if the drag was interrupted.
+            const onEnd = endEvent => {
+
+                counter.removeEventListener("pointermove", onPointerMove);
+                counter.removeEventListener("pointerup", onEnd);
+                counter.removeEventListener("pointercancel", onEnd);
+                counter.classList.remove("board-game-1825-game-status__counter--dragged");
+
+                const distances = centresX.map(columnX => Math.abs(columnX - centreX));
+                const round = endEvent.type === "pointerup" ? distances.indexOf(Math.min(...distances)) : startRound;
+
+                placeCounterAt(centresX[round]);
+
+                if (round === startRound) return;
+
+                // Left out where the game has it, as it is to begin with.
+                if (round === (gameRound ?? 0)) delete visualisation.counterRound;
+                else visualisation.counterRound = round;
+
+                Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
+            };
+
+            counter.addEventListener("pointermove", onPointerMove);
+            counter.addEventListener("pointerup", onEnd);
+            counter.addEventListener("pointercancel", onEnd);
+        });
+
+        placeCounterAt(centresX[visualisation.counterRound ?? 0]);
+        svg.appendChild(counter);
+
+        Ren.Messages.Requests.gameStateChanged.handle(showRound);
+
+        // The game state, if it was created first, may already have said what it is.
+        refreshGameState?.();
 
         return {
             element: svg
@@ -2309,7 +2418,6 @@
 
         const centreX = left + width / 2;
         const centreY = top + height / 2;
-
         const boardHex = getBoardHexAt(centreX, centreY);
 
         if (boardHex) {
@@ -3551,7 +3659,7 @@
     const GAME_STAGE_NAMES = {
         [GAME_STAGES.PrivateCompanies]: "Private companies",
         [GAME_STAGES.ShareDealing]: "Share dealing",
-        [GAME_STAGES.RailwayOperation]: "Railway operation",
+        [GAME_STAGES.RailwayOperation]: "Operating round",
         [GAME_STAGES.GameOver]: "Game over"
     };
 
@@ -4369,18 +4477,38 @@
             showState();
         });
 
-        // On to the next player, clockwise.  The round should end once everyone has passed in a row
-        // (the rulebook's section on share dealing), which isn't done yet.
+        // The player on the left of the one whose turn it is, as play goes clockwise.
+        const getNextPlayerNumber = () => state.playerNumber % playersVisualisation.players.length + 1;
+
         const startNextTurn = () => {
 
             if (state.stage !== GAME_STAGES.ShareDealing || !playersVisualisation) return;
 
-            state.playerNumber = state.playerNumber % playersVisualisation.players.length + 1;
+            state.playerNumber = getNextPlayerNumber();
             showState();
         };
 
         Ren.Messages.Requests.turnPassed.handle(startNextTurn);
         Ren.Messages.Requests.cardBought.handle(startNextTurn);
+
+        // The share dealing round is over, and the first operating round starts, with the private
+        // companies' revenue, which is no player's turn.
+        Ren.Messages.Events.allPlayersPassed.handle(() => {
+
+            if (state.stage !== GAME_STAGES.ShareDealing || !playersVisualisation) return;
+
+            // The Priority Deal goes to the player on the left of the last to buy (the rulebook's
+            // section 3.2), who's next now, as everyone has passed since, ending with that buyer.  If
+            // no one bought anything, it's whoever started the round.
+            Ren.Messages.Requests.setPriorityDeal.notify(getNextPlayerNumber());
+
+            state.stage = GAME_STAGES.RailwayOperation;
+            state.roundNumber = 1;
+            state.playerNumber = null;
+            state.companyCode = null;
+            state.turnPart = TURN_PARTS.PayPrivateCompanies;
+            showState();
+        });
 
         dealButton.addEventListener("click", async () => {
 
@@ -4451,6 +4579,9 @@
      * Creates the button that the player whose turn it is passes with, in a small popup window
      * (isPopup), which is dragged by the button's surround.  It's hidden, with its window, except
      * while shares are being dealt in, which is once the private companies have been paid for.
+     * It counts the passes since a card was last bought, and once all the players have passed, it
+     * says so (allPlayersPassed).  The count is the visualisation's passCount, so is saved with the
+     * game.
      */
     const createPassButton = (_tabularData, visualisation) => {
 
@@ -4463,7 +4594,26 @@
         button.type = "button";
         button.classList.add("board-game-1825-pass__button");
         button.textContent = "PASS";
-        button.addEventListener("click", () => Ren.Messages.Requests.turnPassed.notify());
+
+        button.addEventListener("click", () => {
+
+            if (!playersVisualisation) return;
+
+            visualisation.passCount = (visualisation.passCount ?? 0) + 1;
+
+            if (visualisation.passCount < playersVisualisation.players.length) {
+
+                Ren.Messages.Requests.turnPassed.notify();
+                return;
+            }
+
+            visualisation.passCount = 0;
+            Ren.Messages.Events.allPlayersPassed.notify();
+        });
+
+        Ren.Messages.Requests.cardBought.handle(() => {
+            visualisation.passCount = 0;
+        });
 
         element.appendChild(button);
 
@@ -5675,7 +5825,8 @@
     const GAME_KEYS = [
         "column", "row", "rotation", "trayX", "trayY", "boardX", "boardY", "spiX", "spiY",
         "containerVisualisationId", "containerSlot", "playerNumber", "ownerCompanyCode",
-        "players", "cash", "priorityDealPlayerNumber", "balance", "gameState"
+        "players", "cash", "priorityDealPlayerNumber", "balance", "gameState", "passCount",
+        "counterRound"
     ];
 
     /**
@@ -6212,7 +6363,9 @@
             visualisationTypeName: "BoardGame1825PassButton",
             tagName: "ren-board-game-1825-pass-button",
             renderImmediately: true,
-            availableOptions: {},
+            availableOptions: {
+                passCount: "Number"
+            },
             synchronisedOptions: {},
             defaultOptions: {
                 suppressLoadingAnimation: true
@@ -6374,7 +6527,8 @@
             renderImmediately: true,
             availableOptions: {
                 x: "Number",
-                y: "Number"
+                y: "Number",
+                counterRound: "Number"
             },
             synchronisedOptions: {},
             defaultOptions: {

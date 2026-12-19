@@ -54,7 +54,8 @@ public partial class SavedGames(ReportFiles reportFiles)
         "visualisationLeft", "visualisationTop", "visualisationWidth", "visualisationHeight",
 
         // The players, the bank, and the state of the game.
-        "players", "cash", "priorityDealPlayerNumber", "balance", "gameState"
+        "players", "cash", "priorityDealPlayerNumber", "balance", "gameState", "passCount",
+        "counterRound"
     ];
 
     [GeneratedRegex(@"\A[A-Za-z0-9](?:[A-Za-z0-9 _-]{0,48}[A-Za-z0-9_-])?\z")]
