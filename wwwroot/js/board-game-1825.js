@@ -3817,7 +3817,7 @@
     const GATHER_TIME = 800;
     const HALF_TURN_TIME = 180;
     const SHUFFLE_TIME = 520;
-    const SHUFFLE_COUNT = 4;
+    const SHUFFLE_COUNT = 3;
     const DEAL_TIME = 550;
     const DEAL_INTERVAL = 150;
 
