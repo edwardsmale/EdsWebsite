@@ -4746,10 +4746,11 @@
 
     // How a player's holdings are laid out, in pixels: the most a millimetre of a card is, which is
     // less when that's needed to fit them in, the part of each card in a fan that shows beyond the
-    // one over it, in millimetres, and the sizes of tokens, labels and the gaps between them.
+    // one over it, in millimetres, and the sizes of tokens, labels and the gaps between them.  A
+    // share certificate's is its band, the widest of which is 14mm, and a little more.
     const HELD_PIXELS_PER_MILLIMETRE = 1.6;
     const HELD_MIN_PIXELS_PER_MILLIMETRE = 0.4;
-    const HELD_CERTIFICATE_STEP = 5;
+    const HELD_CERTIFICATE_STEP = 16;
     const HELD_PRIVATE_COMPANY_STEP = 16;
     const HELD_TRAIN_STEP = 16;
     const HELD_TOKEN_SIZE = 22;
@@ -4940,7 +4941,7 @@
 
         for (const company of SHARE_COMPANIES) {
 
-            // The director's certificate first, as it's on top of the fan.
+            // The director's certificate first, at the left of the fan.
             const certificates = theirs
                 .filter(piece => isShare(piece) && piece.companyCode === company.code)
                 .sort((first, second) => Number(second.isDirector === true) - Number(first.isDirector === true));
@@ -5025,15 +5026,11 @@
         const trainTop = HELD_LABEL_HEIGHT + certificateHeight * scale + HELD_GAP;
         const tokenTop = trainTop + trainHeight * scale + HELD_GAP;
 
-        // A fan of cards, from left to right.  Share certificates have the first, the director's if
-        // it's there, on top, with the edges of the others, which are alike, beyond it at its right.
-        // Private companies and trains have the last on top, so each one's left side, with its price
-        // or number, shows.
-        const placeFan = (cards, left, top, step, isFirstOnTop) => {
+        // A fan of cards, from left to right, with the last on top, so each one's left side shows,
+        // with its price or number, or a share certificate's band, with the director's 2 on it.
+        const placeFan = (cards, left, top, step) => {
 
-            const places = cards.map((card, index) => ({ card, index }));
-
-            (isFirstOnTop ? places.reverse() : places).forEach(({ card, index }) => {
+            cards.forEach((card, index) => {
 
                 const popupWindow = getCardWindow(card);
 
@@ -5068,8 +5065,8 @@
 
             holdings.appendChild(label);
 
-            placeFan(group.certificates, left, HELD_LABEL_HEIGHT, getCertificateStep(group), !group.isPrivate);
-            placeFan(group.trains, left, trainTop, HELD_TRAIN_STEP, false);
+            placeFan(group.certificates, left, HELD_LABEL_HEIGHT, getCertificateStep(group));
+            placeFan(group.trains, left, trainTop, HELD_TRAIN_STEP);
 
             group.tokens.forEach((token, index) => {
 
