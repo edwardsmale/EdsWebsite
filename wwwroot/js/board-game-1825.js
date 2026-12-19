@@ -4838,7 +4838,7 @@
         const limit = CERTIFICATE_LIMITS[playersVisualisation.players.length];
         const count = panel.querySelector(".board-game-1825-player__certificates");
 
-        count.textContent = certificateCount + "/" + limit;
+        count.textContent = certificateCount + "/" + limit + " certificates";
         count.classList.toggle("board-game-1825-player__certificates--over-limit", certificateCount > limit);
 
         const holdings = panel.querySelector(".board-game-1825-player__holdings");
