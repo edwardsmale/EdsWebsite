@@ -33,6 +33,9 @@
  * - BoardGame1825PassButton, the button a player passes with, in a popup window that's shown only
  *   while shares are being dealt in (the gameStateChanged message), which sends turnPassed, or, once
  *   all the players have passed in a row, the allPlayersPassed event.
+ * - BoardGame1825CompanyTurn, whose turn it is to operate, of the companies, and which part of the
+ *   turn it's at, with the buttons that go on to the next (companyTurnPartFinished), in a popup window
+ *   in the pass button's place, that's shown only while companies are operating.
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
  *   are laid out over, by the cards' playerNumber and ownerCompanyCode, and which contains the
  *   tokens given to companies' directors (see arrangePlayers).  It also has the companies that have
@@ -50,7 +53,8 @@
     // to give out an amount, for the players' starting money.  A player is also to have the Priority Deal, and
     // a player's state is to be updated with the given changes, such as { isTheirTurn: true }.  The
     // game state has changed, to the one given, and the player whose turn it is has passed, or has
-    // bought a card and paid for it.
+    // bought a card and paid for it.  A part of the operating company's turn has finished, and the
+    // next is as given, or null if that's the end of the turn.
     const GAME_MESSAGES = {
         moneySent: Ren.MessageBus.createMessageType(["transfer"]),
         moneyShown: Ren.MessageBus.createMessageType(["transfer"]),
@@ -60,7 +64,8 @@
         updatePlayer: Ren.MessageBus.createMessageType(["playerNumber", "changes"]),
         gameStateChanged: Ren.MessageBus.createMessageType(["gameState"]),
         turnPassed: Ren.MessageBus.createMessageType([]),
-        cardBought: Ren.MessageBus.createMessageType(["playerNumber"])
+        cardBought: Ren.MessageBus.createMessageType(["playerNumber"]),
+        companyTurnPartFinished: Ren.MessageBus.createMessageType(["turnPart", "nextTurnPart"])
     };
 
     Object.assign(Ren.Messages.Requests, GAME_MESSAGES);
@@ -3771,7 +3776,8 @@
     // The parts of a turn, by the stage they're in.  A share dealing turn has only the one, as
     // players sell and buy in it in any order.  Railway operation starts with the private companies'
     // revenue, and then forming any companies that can be, and then each company's turn has the other
-    // three parts, in this order.
+    // parts, in this order (the rulebook's section 4), which has trains bought last, so that they
+    // can't run until the company's next turn.
     const TURN_PARTS = Object.freeze({
 
         // Private companies.
@@ -3785,7 +3791,10 @@
         PayPrivateCompanies: "PayPrivateCompanies",
         FormCompanies: "FormCompanies",
         BuildRailway: "BuildRailway",
+        BuildBase: "BuildBase",
         RunTrains: "RunTrains",
+        DecideDividend: "DecideDividend",
+        PayDividend: "PayDividend",
         BuyTrains: "BuyTrains"
     });
 
@@ -3802,9 +3811,77 @@
         [TURN_PARTS.DealShares]: "Share dealing",
         [TURN_PARTS.PayPrivateCompanies]: "Private companies' revenue",
         [TURN_PARTS.FormCompanies]: "Form companies",
-        [TURN_PARTS.BuildRailway]: "Build railway",
+        [TURN_PARTS.BuildRailway]: "Lay track",
+        [TURN_PARTS.BuildBase]: "Build a base",
         [TURN_PARTS.RunTrains]: "Run trains",
+        [TURN_PARTS.DecideDividend]: "Decide dividend",
+        [TURN_PARTS.PayDividend]: "Pay dividend",
         [TURN_PARTS.BuyTrains]: "Buy trains"
+    };
+
+    // The parts of a company's turn, in order.
+    const COMPANY_TURN_PARTS = [
+        TURN_PARTS.BuildRailway,
+        TURN_PARTS.BuildBase,
+        TURN_PARTS.RunTrains,
+        TURN_PARTS.DecideDividend,
+        TURN_PARTS.PayDividend,
+        TURN_PARTS.BuyTrains
+    ];
+
+    /**
+     * Gets what's to be done in the part of the company's turn, as a prompt, and the buttons that
+     * finish it, each with its text and the part that's next, or null for the end of the turn.
+     */
+    const getCompanyTurnPart = (turnPart, companyCode) => {
+
+        switch (turnPart) {
+
+            case TURN_PARTS.BuildRailway: return {
+                prompt: "Lay up to two tiles.",
+                buttons: [{ text: "Done", next: TURN_PARTS.BuildBase }]
+            };
+
+            case TURN_PARTS.BuildBase: return {
+                prompt: "Put a token on another station?",
+                buttons: [
+                    { text: "Done", next: TURN_PARTS.RunTrains },
+                    { text: "Skip", next: TURN_PARTS.RunTrains }
+                ]
+            };
+
+            // Without any earnings, there's no dividend to decide on.
+            case TURN_PARTS.RunTrains: return getHeldPieces().some(piece => isTrain(piece) && piece.ownerCompanyCode === companyCode)
+                ? {
+                    prompt: "Run the company's trains.",
+                    buttons: [
+                        { text: "Done", next: TURN_PARTS.DecideDividend },
+                        { text: "Skip", next: TURN_PARTS.BuyTrains }
+                    ]
+                }
+                : {
+                    prompt: "It has no trains to run.",
+                    buttons: [{ text: "Skip", next: TURN_PARTS.BuyTrains }]
+                };
+
+            case TURN_PARTS.DecideDividend: return {
+                prompt: "Pay a dividend?",
+                buttons: [
+                    { text: "Pay dividend", next: TURN_PARTS.PayDividend },
+                    { text: "Keep earnings", next: TURN_PARTS.BuyTrains }
+                ]
+            };
+
+            case TURN_PARTS.PayDividend: return {
+                prompt: "Pay the shareholders.",
+                buttons: [{ text: "Done", next: TURN_PARTS.BuyTrains }]
+            };
+
+            default: return {
+                prompt: "Buy any trains.",
+                buttons: [{ text: "Done", next: null }]
+            };
+        }
     };
 
     /**
@@ -3887,15 +3964,11 @@
             case TURN_PARTS.DealShares: return getShareDealingHint(roundNumber);
             case TURN_PARTS.PayPrivateCompanies: return "The private companies pay their owners.";
 
-            case TURN_PARTS.FormCompanies: return companyCode
-                ? companyCode + " is being formed."
-                : "No company has had " + SHARES_TO_FORM + " shares bought, so none can be formed.";
+            case TURN_PARTS.FormCompanies: return companyCode ? companyCode + " is being formed." : "";
 
-            case TURN_PARTS.BuildRailway: return companyCode && playerNumber
+            default: return COMPANY_TURN_PARTS.includes(turnPart) && companyCode && playerNumber
                 ? getPlayerName(playerNumber) + " is in charge of " + companyCode + ", as its director."
                 : "";
-
-            default: return "";
         }
     };
 
@@ -3905,6 +3978,10 @@
      */
     const createNewGameState = () => ({
         stage: GAME_STAGES.PrivateCompanies,
+
+        // How many rounds of share dealing there have been, with the one it's in.  A game saved
+        // before these were counted doesn't have it.
+        shareDealingRoundCount: null,
         phase: GAME_PHASES.One,
 
         // Which round of share dealing or railway operation it is: share dealing's are counted from
@@ -4540,6 +4617,16 @@
         playersVisualisation?.companies?.find(company => company.code === companyCode);
 
     /**
+     * Gets the companies that have been formed in the order they operate, which doesn't change during
+     * the game: by the price on their share certificates, the dearest first, and then, for those with
+     * the same, in the order they were formed (the rulebook's section 4.1.3).
+     */
+    const getOperatingOrder = () => (playersVisualisation?.companies ?? [])
+        .map(({ code }) => SHARE_COMPANIES.find(company => company.code === code))
+        .filter(Boolean)
+        .sort((first, second) => second.price - first.price);
+
+    /**
      * Gets the companies that are to be formed, the dearest first: those that have a director, have had
      * enough shares bought, and haven't been formed already (the rulebook's section 4.1.2).
      */
@@ -4914,13 +5001,63 @@
             payPrivateCompanies().then(formCompanies);
         });
 
+        const startShareDealing = (playerNumber) => {
+
+            // Before they were counted, there was only ever one.
+            const roundCount = state.shareDealingRoundCount ?? (state.stage === GAME_STAGES.PrivateCompanies ? 0 : 1);
+
+            state.stage = GAME_STAGES.ShareDealing;
+            state.shareDealingRoundCount = roundCount + 1;
+            state.roundNumber = state.shareDealingRoundCount;
+            state.playerNumber = playerNumber;
+            state.companyCode = null;
+            state.turnPart = TURN_PARTS.DealShares;
+            showState();
+        };
+
+        /**
+         * Starts the turn of the company to operate after the one given, or of the first, for null,
+         * which its director takes.  After the last, the operating round is over, and the next share
+         * dealing round starts, with the player who has the Priority Deal.  That's after only one
+         * operating round, as it's always Phase One so far (the rulebook's section 6.1).
+         */
+        const startNextCompanyTurn = (companyCode) => {
+
+            const codes = getOperatingOrder().map(company => company.code);
+            const nextCode = codes[codes.indexOf(companyCode) + 1];
+
+            if (!nextCode) {
+
+                startShareDealing(state.priorityDealPlayerNumber ?? 1);
+                return;
+            }
+
+            state.companyCode = nextCode;
+            state.playerNumber = getDirectorNumber(nextCode) ?? null;
+            [state.turnPart] = COMPANY_TURN_PARTS;
+            showState();
+        };
+
+        Ren.Messages.Requests.companyTurnPartFinished.handle((turnPart, nextTurnPart) => {
+
+            // It's already gone on, if a button was clicked twice.
+            if (state.stage !== GAME_STAGES.RailwayOperation || state.turnPart !== turnPart) return;
+
+            if (!nextTurnPart) {
+
+                startNextCompanyTurn(state.companyCode);
+                return;
+            }
+
+            state.turnPart = nextTurnPart;
+            showState();
+        });
+
         let isFormingCompanies = false;
 
         /**
          * Forms any companies that can be, one after another, and then starts the turn of the first
-         * to operate, which its director takes: the one with the highest share price, or, of those with
-         * the same, the first formed (the rulebook's section 4.1.3).  They're all at par in the first
-         * operating round.
+         * to operate.
          */
         const formCompanies = async () => {
 
@@ -4944,16 +5081,11 @@
                     await formCompany(company);
                 }
 
-                const [firstCompany] = (playersVisualisation.companies ?? [])
-                    .map(({ code }) => SHARE_COMPANIES.find(company => company.code === code))
-                    .sort((first, second) => second.price - first.price);
+                if (!getOperatingOrder().length) {
+                    Ren.PopupSuccessMessage("No company has had " + SHARES_TO_FORM + " shares bought, so it's share dealing again");
+                }
 
-                state.companyCode = firstCompany?.code ?? null;
-                state.playerNumber = (firstCompany && getDirectorNumber(firstCompany.code)) ?? null;
-
-                if (firstCompany) state.turnPart = TURN_PARTS.BuildRailway;
-
-                showState();
+                startNextCompanyTurn(null);
             }
             finally {
                 previousTabHeader?.click();
@@ -5005,11 +5137,7 @@
                 // The first share dealing round starts with the player with the cheapest.
                 Ren.Messages.Requests.setPriorityDeal.notify(1);
 
-                state.stage = GAME_STAGES.ShareDealing;
-                state.roundNumber = 1;
-                state.playerNumber = 1;
-                state.turnPart = TURN_PARTS.DealShares;
-                showState();
+                startShareDealing(1);
             }
             finally {
                 dealButton.disabled = false;
@@ -5079,6 +5207,105 @@
 
         Ren.Messages.Requests.gameStateChanged.handle(({ stage }) =>
             element.classList.toggle("board-game-1825-pass--hidden", stage !== GAME_STAGES.ShareDealing));
+
+        // The game state, if it was created first, may already have said what it is.
+        refreshGameState?.();
+
+        return {
+            element
+        };
+    };
+
+    /**
+     * Creates the company's turn, shown in a small popup window (isPopup), which is dragged by it: the
+     * company that's operating, on a band of its colour, with its director's name, the parts of its
+     * turn, with the one it's at marked, and what's to be done in that, with a button or two that go on
+     * to the next.  It's hidden, with its window, except while a company is operating.
+     */
+    const createCompanyTurn = (_tabularData, visualisation) => {
+
+        visualisation.element?.classList.add("board-game-1825-company-turn-popup");
+
+        const element = document.createElement("div");
+        element.classList.add("board-game-1825-company-turn", "board-game-1825-company-turn--hidden");
+
+        const company = document.createElement("div");
+        company.classList.add("board-game-1825-company-turn__company");
+
+        const companyName = document.createElement("span");
+        companyName.classList.add("board-game-1825-company-turn__name");
+
+        const director = document.createElement("span");
+
+        company.append(companyName, director);
+
+        const parts = document.createElement("ol");
+        parts.classList.add("board-game-1825-company-turn__parts");
+
+        const partItems = COMPANY_TURN_PARTS.map(turnPart => {
+
+            const item = document.createElement("li");
+            item.classList.add("board-game-1825-company-turn__part");
+            item.textContent = TURN_PART_NAMES[turnPart];
+            return item;
+        });
+
+        parts.append(...partItems);
+
+        const actions = document.createElement("div");
+        actions.classList.add("board-game-1825-company-turn__actions");
+
+        element.append(company, parts, actions);
+
+        element.addEventListener("mousedown", event => {
+
+            if (event.button === 0 && !event.target.closest("button")) dragPopupWindow(element, event);
+        });
+
+        Ren.Messages.Requests.gameStateChanged.handle(({ stage, turnPart, companyCode, playerNumber }) => {
+
+            const partIndex = COMPANY_TURN_PARTS.indexOf(turnPart);
+            const isOperating = stage === GAME_STAGES.RailwayOperation && partIndex >= 0 && Boolean(companyCode);
+
+            element.classList.toggle("board-game-1825-company-turn--hidden", !isOperating);
+
+            if (!isOperating) return;
+
+            const { tokenColour, tokenTextColour } = SHARE_COMPANIES.find(candidate => candidate.code === companyCode);
+
+            company.style.background = tokenColour;
+            company.style.color = tokenTextColour ?? "#fff";
+            companyName.textContent = companyCode;
+            director.textContent = playerNumber ? getPlayerName(playerNumber) : "";
+
+            partItems.forEach((item, index) => {
+
+                item.classList.toggle("board-game-1825-company-turn__part--past", index < partIndex);
+                item.classList.toggle("board-game-1825-company-turn__part--current", index === partIndex);
+
+                if (index === partIndex) item.setAttribute("aria-current", "step");
+                else item.removeAttribute("aria-current");
+            });
+
+            const { prompt, buttons } = getCompanyTurnPart(turnPart, companyCode);
+
+            const promptElement = document.createElement("span");
+            promptElement.classList.add("board-game-1825-company-turn__prompt");
+            promptElement.textContent = prompt;
+
+            actions.replaceChildren(promptElement, ...buttons.map(({ text, next }) => {
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.classList.add("board-game-1825-company-turn__button");
+                button.textContent = text;
+
+                button.addEventListener("click", () =>
+                    Ren.Messages.Requests.companyTurnPartFinished.notify(turnPart, next));
+
+                return button;
+            }));
+        });
 
         // The game state, if it was created first, may already have said what it is.
         refreshGameState?.();
@@ -5364,7 +5591,10 @@
     const HELD_LABEL_MIN_WIDTH = 72;
     const HELD_LABEL_WITH_CREDITS_MIN_WIDTH = 124;
     const HELD_GAP = 4;
-    const HELD_GROUP_GAP = 8;
+    const HELD_GROUP_GAP = 10;
+
+    // How far the border round the operating company's certificates is outside them.
+    const HELD_BORDER_GAP = 4;
 
     const isPlayers = (visualisation) => visualisation?.visualisationTypeName === "BoardGame1825Players";
     const isShare = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825ShareCertificate";
@@ -5425,6 +5655,9 @@
 
     const getCompanyCreditsToShow = (companyCode) =>
         getMoneyToShow(companyCode, getFormedCompany(companyCode)?.credits ?? 0);
+
+    // The company whose turn it is to operate, or which is being formed, or null for none.
+    let operatingCompanyCode = null;
 
     const companyPlacesByPlayer = new Map();
 
@@ -5691,6 +5924,19 @@
             }
 
             holdings.appendChild(label);
+
+            // Round the certificates of the company whose turn it is, with its label, in its
+            // director's panel.
+            if (group.company && group.company.code === operatingCompanyCode && getDirectorNumber(operatingCompanyCode, pieces) === playerNumber) {
+
+                const border = document.createElement("div");
+                border.classList.add("board-game-1825-player__operating-company");
+                border.style.left = left - HELD_BORDER_GAP + "px";
+                border.style.top = -HELD_BORDER_GAP + "px";
+                border.style.width = width + 2 * HELD_BORDER_GAP + "px";
+                border.style.height = HELD_LABEL_HEIGHT + certificateHeight * scale + 2 * HELD_BORDER_GAP + "px";
+                holdings.appendChild(border);
+            }
 
             placeFan(group.certificates, left, HELD_LABEL_HEIGHT, getCertificateStep(group));
             placeFan(group.trains, left, trainTop, HELD_TRAIN_STEP);
@@ -6254,6 +6500,14 @@
 
             priorityDealPlayerNumber = playerNumber;
             visualisation.priorityDealPlayerNumber = playerNumber;
+            arrangePlayers();
+        });
+
+        Ren.Messages.Requests.gameStateChanged.handle(({ companyCode }) => {
+
+            if (companyCode === operatingCompanyCode) return;
+
+            operatingCompanyCode = companyCode;
             arrangePlayers();
         });
 
@@ -6855,6 +7109,20 @@
                 suppressLoadingAnimation: true
             },
             getCreateFunction: () => createPassButton
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825CompanyTurn",
+            tagName: "ren-board-game-1825-company-turn",
+            renderImmediately: true,
+            availableOptions: {},
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createCompanyTurn
         },
         { selfClosing: true });
 

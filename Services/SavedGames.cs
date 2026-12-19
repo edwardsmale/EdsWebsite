@@ -90,6 +90,29 @@ public partial class SavedGames(ReportFiles reportFiles)
             : throw new ArgumentException("The game's name isn't valid.", nameof(name));
 
     /// <summary>
+    /// Gets the saved game's settings, with any visualisations that have been added to the initial
+    /// setup since it was saved.  There must be one of the name.
+    /// </summary>
+    public string GetSettingsJson(string name)
+    {
+        var game = JsonNode.Parse(File.ReadAllText(this.GetPath(name)), documentOptions: ReadOptions)!.AsObject();
+        var initialText = File.ReadAllText(reportFiles.GetSettingsPath(ReportName));
+        var initialSetup = JsonNode.Parse(initialText, documentOptions: ReadOptions)!.AsObject();
+
+        if (game["visualisations"] is JsonArray visualisations)
+        {
+            var ids = visualisations.OfType<JsonObject>().Select(GetId).ToHashSet();
+
+            foreach (var visualisation in (initialSetup["visualisations"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                if (ids.Add(GetId(visualisation))) visualisations.Add(visualisation.DeepClone());
+            }
+        }
+
+        return game.ToJsonString(WriteOptions);
+    }
+
+    /// <summary>
     /// Gets a value indicating whether there's a saved game of the name.
     /// </summary>
     public bool Exists(string name) => File.Exists(this.GetPath(name));

@@ -5632,6 +5632,28 @@
             "visualisationId": "1825-pass-button"
         },
         {
+            "visualisationTypeName": "BoardGame1825CompanyTurn",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1313,
+            "popupTop": 592,
+            "popupWidth": 470,
+            "popupHeight": 92,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Company's turn",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1313,
+            "visualisationTop": 592,
+            "visualisationWidth": 470,
+            "visualisationHeight": 76,
+            "visualisationId": "1825-company-turn"
+        },
+        {
             "visualisationTypeName": "BoardGame1825Players",
             "reportContext": {
                 "reportContextGuid": "report-context-1825",

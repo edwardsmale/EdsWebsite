@@ -59,6 +59,7 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
 
         // Settings are read from disk on each request, so editing a .json file needs no rebuild.
         var settingsPath = reportFiles.GetSettingsPath(reportName);
+        string? settingsJson = null;
 
         if (reportName == SavedGames.ReportName && !string.IsNullOrEmpty(game))
         {
@@ -67,10 +68,14 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
                 return this.NotFound();
             }
 
-            settingsPath = savedGames.GetPath(game);
+            settingsJson = savedGames.GetSettingsJson(game);
+        }
+        else if (System.IO.File.Exists(settingsPath))
+        {
+            settingsJson = System.IO.File.ReadAllText(settingsPath);
         }
 
-        var hasSettings = System.IO.File.Exists(settingsPath);
+        var hasSettings = settingsJson is not null;
 
         // Views are compiled into the app, so a published site has no .cshtml files: ask the view
         // engine whether the report has one.
@@ -85,7 +90,7 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
         var model = new WebReportModel
         {
             ReportName = reportName,
-            SettingsJson = hasSettings ? System.IO.File.ReadAllText(settingsPath) : null,
+            SettingsJson = settingsJson,
             IsSettingsOnly = !hasView
         };
 

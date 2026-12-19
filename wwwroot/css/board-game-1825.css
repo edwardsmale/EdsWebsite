@@ -202,12 +202,12 @@
    light lines along their bottoms and their title bars'.  The windows and their title bars are
    Ren's, without classes of the page's, so are found by their content, and the title bar's line is
    Ren's popped-in window's title bar's, which this must be as specific as. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-pass-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-pass-popup, .board-game-1825-company-turn-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) {
     border-color: transparent;
     box-shadow: none;
 }
 
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-pass-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-pass-popup, .board-game-1825-company-turn-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
     border-bottom-color: transparent;
 }
 
@@ -838,6 +838,17 @@
     white-space: nowrap;
 }
 
+/* Round the certificates of the company whose turn it is to operate, in its director's panel, in the
+   colour of the part its turn is at (see createCompanyTurn). */
+.board-game-1825-player__operating-company {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid #ffd34d;
+    border-radius: 4px;
+    box-shadow: 0 0 6px rgba(255, 211, 77, 0.7);
+    pointer-events: none;
+}
+
 /* A company's credits, at the right of its director's label for it.  They aren't ordinary money, so
    don't look like the player's. */
 .board-game-1825-player__credits {
@@ -1091,6 +1102,109 @@
 }
 
 .board-game-1825-pass__button:hover {
+    background: #a67617;
+}
+
+/* The operating company's turn (see createCompanyTurn), in a small popup window, which is dragged by
+   it, hidden as the pass button is. */
+.board-game-1825-company-turn-popup {
+    padding: 0;
+    background-color: #22271e;
+}
+
+.ren-report-popup-window:has(.board-game-1825-company-turn--hidden) {
+    visibility: hidden !important;
+}
+
+.board-game-1825-company-turn {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 100%;
+    overflow: hidden;
+    background: #22271e;
+    color: #e8ebe2;
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: grab;
+    user-select: none;
+}
+
+/* A band of the company's colour. */
+.board-game-1825-company-turn__company {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+    padding: 0 8px;
+}
+
+.board-game-1825-company-turn__name {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.board-game-1825-company-turn__parts {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    margin: 5px 4px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.board-game-1825-company-turn__part {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 4px 3px;
+    border-radius: 2px;
+    background: #3b4535;
+    color: #b9c0b0;
+    font-size: 12px;
+    text-align: center;
+}
+
+.board-game-1825-company-turn__part--past {
+    background: #2c3327;
+    color: #7f8878;
+}
+
+.board-game-1825-company-turn__part--current {
+    background: #ffd34d;
+    color: #22271e;
+    font-weight: bold;
+}
+
+.board-game-1825-company-turn__actions {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 5px;
+    min-height: 0;
+    padding: 0 4px 0 8px;
+}
+
+.board-game-1825-company-turn__prompt {
+    flex: 1;
+    font-size: 14px;
+}
+
+.board-game-1825-company-turn__button {
+    height: 24px;
+    min-width: 70px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 3px;
+    background: #8b6111;
+    color: #fff;
+    font: bold 14px/1 Calibri, Arial, sans-serif;
+    cursor: pointer;
+}
+
+.board-game-1825-company-turn__button:hover {
     background: #a67617;
 }
 
