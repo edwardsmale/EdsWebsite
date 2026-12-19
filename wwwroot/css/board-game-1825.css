@@ -243,17 +243,30 @@
 
 .board-game-1825-bank {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
     height: 100%;
     overflow: hidden;
     background: #fff;
     color: #000;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1;
     white-space: nowrap;
     cursor: grab;
     user-select: none;
+}
+
+/* The bank's money, over its company credits, which are the colour they are everywhere. */
+.board-game-1825-bank__money {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+}
+
+.board-game-1825-bank__money--credits {
+    background: #cfe3f5;
+    color: #10253a;
 }
 
 /* Where the payment animation is in the page, which takes no space. */

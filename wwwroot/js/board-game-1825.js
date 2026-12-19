@@ -23,8 +23,8 @@
  *   SHARE_COMPANIES, its director's or an ordinary one, also in a popup window of its own.
  * - BoardGame1825TrainCard, the card of one of the trains in TRAINS, also in a popup window of its
  *   own.
- * - BoardGame1825Bank, the bank's money, which is shown going down as it pays (the moneyShown
- *   message), and up as payments reach it (moneyReceived).
+ * - BoardGame1825Bank, the bank's money and company credits, which are shown going down as it pays
+ *   (the moneyShown message), and up as payments reach it (moneyReceived).
  * - BoardGame1825PaymentAnimation, which is hidden until money is transferred, by anyone to anyone
  *   (the moneySent message), when it shows the amount going from one to the other, and then sends
  *   moneyReceived.
@@ -3533,12 +3533,16 @@
     // The money the bank starts with, in pounds, before the players are given theirs from it.
     const STARTING_BANK_BALANCE = 5000;
 
+    // All the company credits there are, in pounds, which the bank has until companies are given some.
+    // It's what came with Unit 1, by fwtwr.com's inventory of it, as the rulebook doesn't say.
+    const TOTAL_COMPANY_CREDITS = 2600;
+
     // The bank, as the payer or payee of a transfer.  A player is their number, and a company its
     // initials.
     const BANK = "Bank";
 
-    // The supply of company credits, as the payer or payee of a transfer.  They're kept by the bank,
-    // but are a separate kind of money, which only companies have, so aren't part of its balance.
+    // The bank's company credits, as the payer or payee of a transfer.  They're a separate kind of
+    // money, which only companies and the bank have, so they have a balance of their own.
     const CREDITS_SUPPLY = "Credits";
 
     const isPlayerNumber = (payerOrPayee) => Number.isFinite(payerOrPayee);
@@ -3580,11 +3584,13 @@
 
     // The bank, as it was last created, which payments are shown going to and from.
     let bankElement = null;
+    let bankCreditsElement = null;
 
     /**
      * Creates the bank, shown in a small popup window (isPopup), which is dragged by it: the money
      * the bank has, which goes up by each payment it receives, and down by what it pays.  It's
-     * the visualisation's balance, so is saved with the game.
+     * the visualisation's balance, so is saved with the game.  Under it are the company credits it
+     * has, which are all those that the companies don't, so aren't saved themselves.
      */
     const createBank = (_tabularData, visualisation) => {
 
@@ -3596,8 +3602,22 @@
         const bank = document.createElement("div");
         bank.classList.add("board-game-1825-bank");
 
+        const money = document.createElement("div");
+        money.classList.add("board-game-1825-bank__money");
+
+        const credits = document.createElement("div");
+        credits.classList.add("board-game-1825-bank__money", "board-game-1825-bank__money--credits");
+        credits.title = "The bank's company credits";
+
+        bank.append(money, credits);
+
         const showBalance = () => {
-            bank.textContent = "Bank " + formatPounds(getMoneyToShow(BANK, visualisation.balance));
+
+            const companies = playersVisualisation?.companies ?? [];
+            const creditsHeld = companies.reduce((total, company) => total + company.credits, 0);
+
+            money.textContent = "Bank " + formatPounds(getMoneyToShow(BANK, visualisation.balance));
+            credits.textContent = "Credits " + formatPounds(getMoneyToShow(CREDITS_SUPPLY, TOTAL_COMPANY_CREDITS - creditsHeld));
         };
 
         showBalance();
@@ -3611,6 +3631,9 @@
         Ren.Messages.Requests.moneyShown.handle(showBalance);
         Ren.Messages.Requests.moneyReceived.handle(showBalance);
 
+        // The players, who have the companies, may be created after the bank, which sends this.
+        Ren.Messages.Requests.gameStateChanged.handle(showBalance);
+
         Ren.Messages.Requests.bankMoneyGiven.handle(amount => {
 
             visualisation.balance -= amount;
@@ -3622,7 +3645,8 @@
             if (event.button === 0) dragPopupWindow(bank, event);
         });
 
-        bankElement = bank;
+        bankElement = money;
+        bankCreditsElement = credits;
 
         return {
             element: bank
@@ -3640,7 +3664,8 @@
      * Gets the element showing the money that the payer or payee of a transfer has, or null for none.
      */
     const getMoneyElement = (payerOrPayee) =>
-        payerOrPayee === BANK || payerOrPayee === CREDITS_SUPPLY ? bankElement
+        payerOrPayee === BANK ? bankElement
+            : payerOrPayee === CREDITS_SUPPLY ? bankCreditsElement
             : isCompanyCode(payerOrPayee) ? getCompanyCreditsElement(payerOrPayee)
             : getPlayerMoneyElement(payerOrPayee);
 
@@ -3648,7 +3673,7 @@
      * Creates the payment animation, which is hidden until money is transferred (see transferMoney).
      * Then it appears over the payer's money, or the card that's the reason for the payment, as the
      * amount, goes to the payee's, and is hidden again, and the payee is told they've received it.
-     * Payments made together are shown one after another.  One between a company and the supply of
+     * Payments made together are shown one after another.  One between a company and the bank's
      * company credits is shown as those, rather than as money.
      */
     const createPaymentAnimation = () => {
