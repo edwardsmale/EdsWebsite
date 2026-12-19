@@ -1007,7 +1007,7 @@
     padding: 0;
     border: none;
     border-radius: 3px;
-    background: #1f8a3b;
+    background: #8b6111;
     color: #fff;
     font-family: Calibri, Arial, sans-serif;
     font-size: 16px;
@@ -1017,7 +1017,7 @@
 }
 
 .board-game-1825-pass__button:hover {
-    background: #27a349;
+    background: #a67617;
 }
 
 /* A card, such as a private company's or a share certificate (see createCard in
