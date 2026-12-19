@@ -4165,9 +4165,9 @@
      * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal, with a
      * button that starts the game, while that's to be done, by asking who's playing, shuffling and
      * dealing the private companies, and having the players pay for them, and one that loads a saved
-     * game, at any time but then.  While a saved game is open, another goes back to the initial
-     * setup, for a new one.  Its state is the
-     * visualisation's gameState, so is saved with the game.  What each player has isn't part of it.
+     * game, at any time but then.  Once the game has been started, or while a saved game is open,
+     * another goes back to the initial setup, for a new one.  Its state is the visualisation's
+     * gameState, so is saved with the game.  What each player has isn't part of it.
      */
     const createGameState = (_tabularData, visualisation) => {
 
@@ -4225,8 +4225,9 @@
 
             dealButton.hidden = turnPart !== TURN_PARTS.ShuffleAndDeal;
 
-            // Only a saved game has an initial setup to go back to, at the page's own address.
-            newButton.hidden = !getOpenGameName();
+            // Takes the place of the Start game button once the game has been started.  A saved game
+            // that hasn't been also has the initial setup to go back to.
+            newButton.hidden = !isPlaying() && !getOpenGameName();
 
             summary.replaceChildren(...rows.flatMap(([name, value]) => {
 
@@ -5509,7 +5510,7 @@
     };
 
     /**
-     * Goes from a saved game to the initial setup, for a new one.
+     * Goes from the game that's open to the initial setup, for a new one.
      */
     const startAfresh = (isPlaying) =>
         leaveGame(window.location.pathname, isPlaying, "Do you want to go to a new game?", "New game");
