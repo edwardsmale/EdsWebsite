@@ -283,6 +283,12 @@
     pointer-events: none;
 }
 
+/* One of company credits, which are a separate kind of money. */
+.board-game-1825-payment--credits {
+    background: #cfe3f5;
+    color: #10253a;
+}
+
 /* The game state (see createGameState), in a small popup window, which is dragged by it: a row for
    each part of it, its name and then its value, and then a hint of what can be done. */
 .board-game-1825-game-state-popup {
@@ -817,6 +823,19 @@
     font-weight: bold;
     line-height: 13px;
     white-space: nowrap;
+}
+
+/* A company's credits, at the right of its director's label for it.  They aren't ordinary money, so
+   don't look like the player's. */
+.board-game-1825-player__credits {
+    float: right;
+    height: 11px;
+    margin: 1px -3px 0 4px;
+    padding: 0 3px;
+    border-radius: 2px;
+    background: #cfe3f5;
+    color: #10253a;
+    line-height: 11px;
 }
 
 /* A card a player holds is moved but not resized, so its window's invisible title bar and resize

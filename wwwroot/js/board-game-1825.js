@@ -35,7 +35,8 @@
  *   all the players have passed in a row, the allPlayersPassed event.
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
  *   are laid out over, by the cards' playerNumber and ownerCompanyCode, and which contains the
- *   tokens given to companies' directors (see arrangePlayers).
+ *   tokens given to companies' directors (see arrangePlayers).  It also has the companies that have
+ *   been formed, with their company credits (companies), which are shown with their directors'.
  *
  * Hexes have their points at the top and bottom, and odd rows sit half a hex to the left of even
  * ones.  The hexes' contents are positioned as in the 1825_01 app's XML layouts, in its pixels,
@@ -3369,6 +3370,26 @@
         [160, 180, 205, 230, 255, 280, 300, 320, 340]
     ];
 
+    const SPI_COLUMN_WIDTH = (SPI_LENGTH - 2 * SPI_MARGIN) / SPI_PRICES[0].length;
+    const SPI_ROW_HEIGHT = (SPI_BREADTH - 2 * SPI_MARGIN) / SPI_PRICES.length;
+
+    /**
+     * Gets where the company's token goes on the share price index at par, the price its shares start
+     * at: under the price in its square, next to the tokens of any others that start at the same.
+     */
+    const getParPlace = ({ code, price }) => {
+
+        const row = SPI_PRICES.findIndex(prices => prices.includes(price));
+        const column = SPI_PRICES[row].indexOf(price);
+        const place = SHARE_COMPANIES.filter(company => company.price === price).findIndex(company => company.code === code);
+
+        const x = SPI_MARGIN + column * SPI_COLUMN_WIDTH + 85 + 146 * place;
+        const y = SPI_MARGIN + row * SPI_ROW_HEIGHT + 250;
+
+        // Turned a quarter clockwise, as the index is.
+        return { spiX: Math.round(SPI_BREADTH - y), spiY: Math.round(x) };
+    };
+
     /**
      * Creates the share price index, which fills the tile tray's tab for it, as large as fits with
      * its shape: a square for each price, with the initials of the companies whose shares start at
@@ -3403,8 +3424,8 @@
 
         index.appendChild(createSvgElement("rect", { width: SPI_LENGTH, height: SPI_BREADTH, fill: SPI_COLOUR }));
 
-        const columnWidth = (SPI_LENGTH - 2 * SPI_MARGIN) / SPI_PRICES[0].length;
-        const rowHeight = (SPI_BREADTH - 2 * SPI_MARGIN) / SPI_PRICES.length;
+        const columnWidth = SPI_COLUMN_WIDTH;
+        const rowHeight = SPI_ROW_HEIGHT;
         const right = SPI_LENGTH - SPI_MARGIN;
         const bottom = SPI_BREADTH - SPI_MARGIN;
 
@@ -3512,8 +3533,17 @@
     // The money the bank starts with, in pounds, before the players are given theirs from it.
     const STARTING_BANK_BALANCE = 5000;
 
-    // The bank, as the payer or payee of a transfer.  A player is their number.
+    // The bank, as the payer or payee of a transfer.  A player is their number, and a company its
+    // initials.
     const BANK = "Bank";
+
+    // The supply of company credits, as the payer or payee of a transfer.  They're kept by the bank,
+    // but are a separate kind of money, which only companies have, so aren't part of its balance.
+    const CREDITS_SUPPLY = "Credits";
+
+    const isPlayerNumber = (payerOrPayee) => Number.isFinite(payerOrPayee);
+
+    const isCompanyCode = (payerOrPayee) => SHARE_COMPANIES.some(company => company.code === payerOrPayee);
 
     // The transfers of money whose payer isn't yet shown without it, and whose payee isn't yet shown
     // with it.  The money itself has moved already, so that the game can go on, and be saved, while
@@ -3610,13 +3640,16 @@
      * Gets the element showing the money that the payer or payee of a transfer has, or null for none.
      */
     const getMoneyElement = (payerOrPayee) =>
-        payerOrPayee === BANK ? bankElement : getPlayerMoneyElement(payerOrPayee);
+        payerOrPayee === BANK || payerOrPayee === CREDITS_SUPPLY ? bankElement
+            : isCompanyCode(payerOrPayee) ? getCompanyCreditsElement(payerOrPayee)
+            : getPlayerMoneyElement(payerOrPayee);
 
     /**
      * Creates the payment animation, which is hidden until money is transferred (see transferMoney).
      * Then it appears over the payer's money, or the card that's the reason for the payment, as the
      * amount, goes to the payee's, and is hidden again, and the payee is told they've received it.
-     * Payments made together are shown one after another.
+     * Payments made together are shown one after another.  One between a company and the supply of
+     * company credits is shown as those, rather than as money.
      */
     const createPaymentAnimation = () => {
 
@@ -3629,8 +3662,8 @@
         const showPayment = async (transfer) => {
 
             const { payer, payee, amount, card } = transfer;
+            const isCredits = [payer, payee].includes(CREDITS_SUPPLY);
             const source = (card && getCardWindow(card)) ?? getMoneyElement(payer);
-            const destination = getMoneyElement(payee);
 
             // Centred on the middle of the element it's over, at the given scale.
             const getFrame = (target, scale, opacity) => {
@@ -3645,9 +3678,10 @@
             };
 
             try {
-                if (!source?.isConnected || !destination?.isConnected) return;
+                if (!source?.isConnected || !getMoneyElement(payee)?.isConnected) return;
 
-                element.textContent = formatPounds(amount);
+                element.textContent = formatPounds(amount) + (isCredits ? " company credits" : "");
+                element.classList.toggle("board-game-1825-payment--credits", isCredits);
                 element.showPopover();
 
                 const appearance = animateMove(element, [getFrame(source, 0.5, 0), getFrame(source, 1, 1)], PAYMENT_APPEAR_TIME);
@@ -3655,6 +3689,16 @@
 
                 Ren.Messages.Requests.moneyShown.notify(transfer);
                 await wait(PAYMENT_PAUSE);
+
+                // Found now, as the players may have been arranged again since it appeared.
+                const destination = getMoneyElement(payee);
+
+                if (!destination?.isConnected) {
+
+                    element.hidePopover();
+                    appearance.cancel();
+                    return;
+                }
 
                 const move = animateMove(element, [getFrame(source, 1, 1), getFrame(destination, 1, 1)], PAYMENT_MOVE_TIME);
                 await move.finished;
@@ -3673,7 +3717,7 @@
         let lastPayment = Promise.resolve();
 
         Ren.Messages.Requests.moneySent.handle(transfer => {
-            lastPayment = lastPayment.catch(() => {}).then(() => showPayment(transfer));
+            lastPayment = lastPayment.catch(() => {}).then(() => transfer.startAfter).catch(() => {}).then(() => showPayment(transfer));
         });
 
         return {
@@ -3701,7 +3745,8 @@
 
     // The parts of a turn, by the stage they're in.  A share dealing turn has only the one, as
     // players sell and buy in it in any order.  Railway operation starts with the private companies'
-    // revenue, and then each company's turn has the other three parts, in this order.
+    // revenue, and then forming any companies that can be, and then each company's turn has the other
+    // three parts, in this order.
     const TURN_PARTS = Object.freeze({
 
         // Private companies.
@@ -3713,6 +3758,7 @@
 
         // Railway operation.
         PayPrivateCompanies: "PayPrivateCompanies",
+        FormCompanies: "FormCompanies",
         BuildRailway: "BuildRailway",
         RunTrains: "RunTrains",
         BuyTrains: "BuyTrains"
@@ -3730,6 +3776,7 @@
         [TURN_PARTS.BuyPrivateCompany]: "Buy private companies",
         [TURN_PARTS.DealShares]: "Share dealing",
         [TURN_PARTS.PayPrivateCompanies]: "Private companies' revenue",
+        [TURN_PARTS.FormCompanies]: "Form companies",
         [TURN_PARTS.BuildRailway]: "Build railway",
         [TURN_PARTS.RunTrains]: "Run trains",
         [TURN_PARTS.BuyTrains]: "Buy trains"
@@ -3806,7 +3853,7 @@
      * Gets the hint for the state the game is in: what can be done now, or an empty string for a part
      * of a turn that can't be played yet.
      */
-    const getHint = ({ turnPart, roundNumber }) => {
+    const getHint = ({ turnPart, roundNumber, companyCode, playerNumber }) => {
 
         switch (turnPart) {
 
@@ -3814,6 +3861,15 @@
             case TURN_PARTS.BuyPrivateCompany: return "Wait while the private companies are paid for.";
             case TURN_PARTS.DealShares: return getShareDealingHint(roundNumber);
             case TURN_PARTS.PayPrivateCompanies: return "The private companies pay their owners.";
+
+            case TURN_PARTS.FormCompanies: return companyCode
+                ? companyCode + " is being formed."
+                : "No company has had " + SHARES_TO_FORM + " shares bought, so none can be formed.";
+
+            case TURN_PARTS.BuildRailway: return companyCode && playerNumber
+                ? getPlayerName(playerNumber) + " is in charge of " + companyCode + ", as its director."
+                : "";
+
             default: return "";
         }
     };
@@ -4405,9 +4461,10 @@
     /**
      * Transfers money: it moves at once, and is then shown moving, after any other that's still being
      * shown.  Waits until it's been shown being received, which the game needn't.  A transfer has the
-     * payer and the payee, each the BANK or a player's number, the amount, in pounds, and, if it
-     * isn't to be shown coming from the payer's money, the card it's shown coming from, such as a
-     * private company's.
+     * payer and the payee, each the BANK, a player's number, the CREDITS_SUPPLY or a company's
+     * initials, the amount, in pounds, and, if it isn't to be shown coming from the payer's money,
+     * the card it's shown coming from, such as a private company's.  If something else is to be shown
+     * first, it also has the promise of that (startAfter).
      */
     const transferMoney = (transfer) => new Promise(resolve => {
 
@@ -4428,17 +4485,251 @@
 
     /**
      * Has the bank pay each private company's revenue to the player who has it, if any, the cheapest
-     * company's first, shown coming from its card (the rulebook's section 4.1.1).
+     * company's first, shown coming from its card (the rulebook's section 4.1.1).  Waits until
+     * they've all been shown.
      */
-    const payPrivateCompanies = () => getHeldPieces()
+    const payPrivateCompanies = () => Promise.all(getHeldPieces()
         .filter(isPrivateCompany)
         .sort((first, second) => getCardPrice(first) - getCardPrice(second))
-        .forEach(card => {
+        .map(card => {
 
             const { revenue } = PRIVATE_COMPANIES.find(company => company.code === card.companyCode);
 
-            transferMoney({ payer: BANK, payee: card.playerNumber, amount: revenue, card });
+            return transferMoney({ payer: BANK, payee: card.playerNumber, amount: revenue, card });
+        }));
+
+    // How many of a company's ten shares must have been bought for it to be formed.
+    const SHARES_TO_FORM = 6;
+    const SHARES_PER_COMPANY = 10;
+
+    // The times, in milliseconds, that a token takes to go to its place as a company is formed, and
+    // waits there, and between each of those going to the director setting off.
+    const TOKEN_MOVE_TIME = 900;
+    const TOKEN_PAUSE = 400;
+    const TOKEN_INTERVAL = 120;
+
+    const findVisualisation = (typeName) =>
+        Ren.VisualisationCollection.getVisualisations().find(visualisation => visualisation.visualisationTypeName === typeName);
+
+    const getFormedCompany = (companyCode) =>
+        playersVisualisation?.companies?.find(company => company.code === companyCode);
+
+    /**
+     * Gets the companies that are to be formed, the dearest first: those that have a director, have had
+     * enough shares bought, and haven't been formed already (the rulebook's section 4.1.2).
+     */
+    const getCompaniesToForm = () => {
+
+        const shares = getHeldPieces().filter(isShare);
+
+        return SHARE_COMPANIES
+            .filter(({ code }) => !getFormedCompany(code) && getDirectorNumber(code, shares) &&
+                shares.filter(share => share.companyCode === code)
+                    .reduce((total, share) => total + (share.isDirector === true ? 2 : 1), 0) >= SHARES_TO_FORM)
+            .sort((first, second) => second.price - first.price);
+    };
+
+    /**
+     * Gets where the company's token goes on the board for its initial base: the station marked with
+     * its initials, or that of a tile that's been laid there.
+     */
+    const getInitialBasePlace = (board, companyCode) => {
+
+        for (const hex of Ren.VisualisationContainers.getChildren(board)) {
+
+            const station = (hex.largeStations ?? []).find(candidate => candidate.startingBase === companyCode);
+
+            if (!station) continue;
+
+            const hexCentre = getHexCentre(hex.column, hex.row);
+            const centre = getStationCentre(station);
+
+            return getTokenPlaceOnBoard(board, hexCentre.x + centre.x, hexCentre.y + centre.y, Infinity);
+        }
+
+        return null;
+    };
+
+    /**
+     * Shows the tile tray's tab that the visualisation is in.  Returns the header of the tab that was
+     * showing instead, or null if it was already.
+     */
+    const showTabOf = (visualisation) => {
+
+        const tab = visualisation.element.closest(".ren-tabbed-module__tab");
+        const selected = tab?.parentElement.querySelector(":scope > .ren-tabbed-module__tab--selected");
+
+        if (!tab || tab === selected) return null;
+
+        tab.querySelector(":scope > .ren-tabbed-module__tab-header")?.click();
+
+        return selected?.querySelector(":scope > .ren-tabbed-module__tab-header") ?? null;
+    };
+
+    /**
+     * Covers for the tokens while they're shown moving: each is hidden, with a copy of it left where it
+     * is, so it can be moved at once, and then shown going there by show, given the token, and how
+     * long to wait first.  Finish shows any tokens that haven't been.
+     */
+    const coverTokens = (tokens) => {
+
+        const copies = new Map();
+
+        for (const token of tokens) {
+
+            const rect = token.element.getBoundingClientRect();
+
+            // Not showing, such as if its window's minimised, so there's nowhere to show it going from.
+            if (!rect.width) continue;
+
+            const copy = document.createElement("div");
+            copy.classList.add("board-game-1825-dragged-copy");
+            copy.style.left = rect.left + "px";
+            copy.style.top = rect.top + "px";
+            copy.style.width = rect.width + "px";
+            copy.style.height = rect.height + "px";
+            copy.style.transformOrigin = "0 0";
+            copy.appendChild(createTokenDrawing(token));
+
+            document.body.appendChild(copy);
+            token.element.classList.add("board-game-1825-dragged");
+            copies.set(token, { copy, rect });
+        }
+
+        const reveal = (token) => {
+
+            copies.get(token)?.copy.remove();
+            copies.delete(token);
+            token.element.classList.remove("board-game-1825-dragged");
+        };
+
+        return {
+            show: async (token, delay = 0) => {
+
+                const cover = copies.get(token);
+
+                if (!cover) return;
+
+                await wait(delay);
+
+                const { copy, rect } = cover;
+                const target = token.element.getBoundingClientRect();
+
+                if (target.width) {
+
+                    await animateMove(copy, [
+                        { transform: "none" },
+                        {
+                            transform: "translate(" + (target.left - rect.left) + "px, " + (target.top - rect.top) + "px) " +
+                                "scale(" + target.width / rect.width + ")"
+                        }
+                    ], TOKEN_MOVE_TIME).finished;
+                }
+
+                reveal(token);
+            },
+            finish: () => [...copies.keys()].forEach(reveal)
+        };
+    };
+
+    /**
+     * Forms the company (the rulebook's section 4.1.2): one of its tokens goes on the share price index
+     * at par, one on its initial base, and the rest to its director, and it's given company credits for
+     * the price of all ten of its shares, even if they haven't all been bought.  It's all done at
+     * once, so a game saved meanwhile is right, and then shown, one thing after another.  Waits
+     * until it's been shown.
+     */
+    const formCompany = async (company) => {
+
+        const { code, price } = company;
+        const index = findVisualisation("BoardGame1825SharePriceIndex");
+        const board = findVisualisation("BoardGame1825");
+        const directorNumber = getDirectorNumber(code);
+        const basePlace = getInitialBasePlace(board, code);
+
+        const tokens = Ren.VisualisationCollection.getVisualisations()
+            .filter(piece => isToken(piece) && piece.companyCode === code);
+
+        // Any that have been put on the index or the board by hand are used for those.
+        const indexToken = tokens.find(token => Number.isFinite(token.spiX)) ??
+            tokens.find(token => !Number.isFinite(token.boardX));
+
+        const baseToken = tokens.find(token => token.boardX === basePlace?.boardX && token.boardY === basePlace?.boardY) ??
+            tokens.find(token => token !== indexToken && !Number.isFinite(token.boardX));
+
+        const otherTokens = tokens.filter(token =>
+            token !== indexToken && token !== baseToken && !Number.isFinite(token.boardX));
+
+        const cover = coverTokens([indexToken, baseToken, ...otherTokens].filter(Boolean));
+
+        const showTokens = async () => {
+
+            try {
+                if (indexToken) await cover.show(indexToken);
+                await wait(TOKEN_PAUSE);
+
+                if (baseToken) await cover.show(baseToken);
+                await wait(TOKEN_PAUSE);
+
+                await Promise.all(otherTokens.map((token, order) => cover.show(token, order * TOKEN_INTERVAL)));
+                await wait(TOKEN_PAUSE);
+            }
+            finally {
+                cover.finish();
+            }
+        };
+
+        try {
+            if (indexToken) movePiece(indexToken, index, null, getParPlace(company), applyTokenPosition);
+            if (baseToken && basePlace) movePiece(baseToken, board, null, basePlace, applyTokenPosition);
+
+            otherTokens.forEach(token =>
+                movePiece(token, playersVisualisation, null, { playerNumber: directorNumber }, applyTokenPosition));
+
+            (playersVisualisation.companies ??= []).push({ code, credits: 0 });
+
+            // Now, so that the tokens and credits have their places to go to.
+            arrangePlayersAtOnce();
+        }
+        catch (error) {
+
+            cover.finish();
+            throw error;
+        }
+
+        await transferMoney({
+            payer: CREDITS_SUPPLY,
+            payee: code,
+            amount: price * SHARES_PER_COMPANY,
+            startAfter: showTokens()
         });
+    };
+
+    /**
+     * Waits until everything that's needed to form companies is on the page, as it may not be yet when a
+     * saved game has just been opened.  Returns a value indicating whether it is, within a few seconds.
+     */
+    const waitForPieces = async () => {
+
+        for (let attempt = 0; attempt < 50; attempt++) {
+
+            const index = findVisualisation("BoardGame1825SharePriceIndex");
+            const board = findVisualisation("BoardGame1825");
+            const tokens = Ren.VisualisationCollection.getVisualisations().filter(isToken);
+
+            const isReady = playersElement?.offsetWidth > 0 && bankElement?.isConnected &&
+                index?.element?.isConnected && board?.element?.isConnected &&
+                tokens.length > 0 && tokens.every(token => token.element?.querySelector(".board-game-1825-token__drawing")) &&
+                getHeldPieces().every(piece => isToken(piece) ||
+                    (piece.popup?.setLeftPos && getCardWindow(piece)?.querySelector(".board-game-1825-card")));
+
+            if (isReady) return true;
+
+            await wait(200);
+        }
+
+        return false;
+    };
 
     // Shows the game state again, for a change to what it shows that isn't its own, such as a
     // player's name.
@@ -4595,8 +4886,59 @@
             state.turnPart = TURN_PARTS.PayPrivateCompanies;
             showState();
 
-            payPrivateCompanies();
+            payPrivateCompanies().then(formCompanies);
         });
+
+        let isFormingCompanies = false;
+
+        /**
+         * Forms any companies that can be, one after another, and then starts the turn of the first
+         * to operate, which its director takes: the one with the highest share price, or, of those with
+         * the same, the first formed (the rulebook's section 4.1.3).  They're all at par in the first
+         * operating round.
+         */
+        const formCompanies = async () => {
+
+            if (isFormingCompanies) return;
+
+            isFormingCompanies = true;
+            let previousTabHeader = null;
+
+            try {
+                if (!await waitForPieces()) return;
+
+                state.turnPart = TURN_PARTS.FormCompanies;
+
+                for (const company of getCompaniesToForm()) {
+
+                    state.companyCode = company.code;
+                    state.playerNumber = getDirectorNumber(company.code);
+                    showState();
+
+                    previousTabHeader ??= showTabOf(findVisualisation("BoardGame1825SharePriceIndex"));
+                    await formCompany(company);
+                }
+
+                const [firstCompany] = (playersVisualisation.companies ?? [])
+                    .map(({ code }) => SHARE_COMPANIES.find(company => company.code === code))
+                    .sort((first, second) => second.price - first.price);
+
+                state.companyCode = firstCompany?.code ?? null;
+                state.playerNumber = (firstCompany && getDirectorNumber(firstCompany.code)) ?? null;
+
+                if (firstCompany) state.turnPart = TURN_PARTS.BuildRailway;
+
+                showState();
+            }
+            finally {
+                previousTabHeader?.click();
+                isFormingCompanies = false;
+            }
+        };
+
+        // A game saved while the private companies were paying, which they'd done, or while companies
+        // were being formed, goes on from there.
+        if ([TURN_PARTS.PayPrivateCompanies, TURN_PARTS.FormCompanies].includes(state.turnPart)) formCompanies();
 
         dealButton.addEventListener("click", async () => {
 
@@ -4754,9 +5096,9 @@
     /**
      * Gets where a token dropped at the given point on the board, in its units, goes: the centre of
      * the nearest station, on the hex there or the uppermost tile on it, or of the hex, if it's
-     * near enough, and otherwise the point itself.
+     * near enough, within the snap distance, and otherwise the point itself.
      */
-    const getTokenPlaceOnBoard = (board, x, y) => {
+    const getTokenPlaceOnBoard = (board, x, y, snapDistance = TOKEN_SNAP_DISTANCE) => {
 
         let place = { x, y };
         const hex = getHexAtBoardPoint(board, x, y);
@@ -4777,7 +5119,7 @@
                 .map(getStationCentre);
 
             // Nearest to the token, of the stations, or of the hex's centre if it has none.
-            let nearestDistance = TOKEN_SNAP_DISTANCE;
+            let nearestDistance = snapDistance;
 
             for (const centre of centres.length ? centres : [{ x: 0, y: 0 }]) {
 
@@ -4991,10 +5333,11 @@
     const HELD_CERTIFICATE_STEP = 16;
     const HELD_PRIVATE_COMPANY_STEP = 16;
     const HELD_TRAIN_STEP = 16;
-    const HELD_TOKEN_SIZE = 22;
-    const HELD_TOKEN_STEP = 13;
+    const HELD_TOKEN_SIZE = 28;
+    const HELD_TOKEN_STEP = 17;
     const HELD_LABEL_HEIGHT = 15;
     const HELD_LABEL_MIN_WIDTH = 72;
+    const HELD_LABEL_WITH_CREDITS_MIN_WIDTH = 124;
     const HELD_GAP = 4;
     const HELD_GROUP_GAP = 8;
 
@@ -5048,6 +5391,15 @@
      */
     const getPlayerMoneyElement = (playerNumber) => playersElement?.querySelector(
         ".board-game-1825-player[data-player-number='" + playerNumber + "'] .board-game-1825-player__money") ?? null;
+
+    /**
+     * Gets the element showing the company's credits, with what its director holds, or null for none.
+     */
+    const getCompanyCreditsElement = (companyCode) => playersElement?.querySelector(
+        ".board-game-1825-player__credits[data-company-code='" + companyCode + "']") ?? null;
+
+    const getCompanyCreditsToShow = (companyCode) =>
+        getMoneyToShow(companyCode, getFormedCompany(companyCode)?.credits ?? 0);
 
     const companyPlacesByPlayer = new Map();
 
@@ -5162,7 +5514,8 @@
     /**
      * Gets a player's holdings in the groups they're shown in, from left to right: the private
      * companies, and then each company the player has shares in, or runs, in the order the companies
-     * operate, with its trains and tokens, if the player has those.
+     * operate, with its trains and tokens, if the player has those, and whether its credits are shown
+     * there, as they are with its director once it's been formed.
      */
     const getHoldingGroups = (playerNumber, pieces) => {
 
@@ -5193,7 +5546,9 @@
 
             const shares = certificates.reduce((total, piece) => total + (piece.isDirector === true ? 2 : 1), 0);
 
-            groups.push({ company, label: company.code + " " + shares * 10 + "%", certificates, trains, tokens });
+            const hasCredits = Boolean(getFormedCompany(company.code)) && getDirectorNumber(company.code, pieces) === playerNumber;
+
+            groups.push({ company, label: company.code + " " + shares * 10 + "%", hasCredits, certificates, trains, tokens });
         }
 
         return groups;
@@ -5208,7 +5563,7 @@
      * scale, in pixels to a millimetre.
      */
     const getGroupWidth = (group, scale) => Math.max(
-        HELD_LABEL_MIN_WIDTH,
+        group.hasCredits ? HELD_LABEL_WITH_CREDITS_MIN_WIDTH : HELD_LABEL_MIN_WIDTH,
         getFanWidth(group.certificates.length, CARD_MILLIMETRES.BoardGame1825ShareCertificate * scale, getCertificateStep(group) * scale),
         getFanWidth(group.trains.length, CARD_MILLIMETRES.BoardGame1825TrainCard * scale, HELD_TRAIN_STEP * scale),
         getFanWidth(group.tokens.length, HELD_TOKEN_SIZE, HELD_TOKEN_STEP)
@@ -5298,6 +5653,16 @@
                 label.style.background = group.company.tokenColour;
                 label.style.color = group.company.tokenTextColour ?? "#fff";
                 places.push({ companyCode: group.company.code, centreX: left + width / 2 });
+            }
+
+            if (group.hasCredits) {
+
+                const credits = document.createElement("span");
+                credits.classList.add("board-game-1825-player__credits");
+                credits.dataset.companyCode = group.company.code;
+                credits.title = group.company.code + "'s company credits";
+                credits.textContent = formatPounds(getCompanyCreditsToShow(group.company.code));
+                label.appendChild(credits);
             }
 
             holdings.appendChild(label);
@@ -5752,8 +6117,9 @@
      * Creates the players' section, shown in a popup window (isPopup), which is dragged by its
      * background: a panel for each of the players, two to five of them, side by side, always all
      * showing, so anything can be dragged to any of them at any time.  The players, each with their
-     * name and whether it's their turn (isTheirTurn), their money (cash), and who has the Priority
-     * Deal are set on the visualisation, so are saved with the game.
+     * name and whether it's their turn (isTheirTurn), their money (cash), who has the Priority Deal,
+     * and the companies that have been formed, in that order, each with its code and its credits
+     * (companies), are set on the visualisation, so are saved with the game.
      */
     const createPlayers = (_tabularData, visualisation) => {
 
@@ -5831,13 +6197,29 @@
             if (money) money.textContent = formatPounds(getCashToShow(playerNumber));
         };
 
-        const showPayerAndPayee = ({ payer, payee }) =>
-            [payer, payee].filter(player => player !== BANK).forEach(showMoney);
+        const showCredits = (companyCode) => {
+
+            const credits = getCompanyCreditsElement(companyCode);
+
+            if (credits) credits.textContent = formatPounds(getCompanyCreditsToShow(companyCode));
+        };
+
+        const showPayerAndPayee = ({ payer, payee }) => {
+
+            [payer, payee].filter(isPlayerNumber).forEach(showMoney);
+            [payer, payee].filter(isCompanyCode).forEach(showCredits);
+        };
+
+        const addMoney = (payerOrPayee, amount) => {
+
+            if (isPlayerNumber(payerOrPayee)) visualisation.cash[payerOrPayee - 1] += amount;
+            else if (isCompanyCode(payerOrPayee)) getFormedCompany(payerOrPayee).credits += amount;
+        };
 
         Ren.Messages.Requests.moneySent.handle(({ payer, payee, amount }) => {
 
-            if (payer !== BANK) visualisation.cash[payer - 1] -= amount;
-            if (payee !== BANK) visualisation.cash[payee - 1] += amount;
+            addMoney(payer, -amount);
+            addMoney(payee, amount);
         });
 
         Ren.Messages.Requests.moneyShown.handle(showPayerAndPayee);
@@ -5903,7 +6285,7 @@
         "column", "row", "rotation", "trayX", "trayY", "boardX", "boardY", "spiX", "spiY",
         "containerVisualisationId", "containerSlot", "playerNumber", "ownerCompanyCode",
         "players", "cash", "priorityDealPlayerNumber", "balance", "gameState", "passCount",
-        "counterRound"
+        "counterRound", "companies"
     ];
 
     /**
@@ -6459,6 +6841,7 @@
             availableOptions: {
                 players: "Array",
                 cash: "Array",
+                companies: "Array",
                 priorityDealPlayerNumber: "Number"
             },
             synchronisedOptions: {},

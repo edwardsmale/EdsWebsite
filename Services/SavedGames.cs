@@ -26,6 +26,7 @@ public partial class SavedGames(ReportFiles reportFiles)
 
     private const int MaxGames = 500;
     private const int MaxPlayers = 5;
+    private const int MaxCompanies = 6;
     private const int MaxPlayerNameLength = 100;
 
     private static readonly JsonDocumentOptions ReadOptions = new()
@@ -55,7 +56,7 @@ public partial class SavedGames(ReportFiles reportFiles)
 
         // The players, the bank, and the state of the game.
         "players", "cash", "priorityDealPlayerNumber", "balance", "gameState", "passCount",
-        "counterRound"
+        "counterRound", "companies"
     ];
 
     [GeneratedRegex(@"\A[A-Za-z0-9](?:[A-Za-z0-9 _-]{0,48}[A-Za-z0-9_-])?\z")]
@@ -194,6 +195,12 @@ public partial class SavedGames(ReportFiles reportFiles)
                     ? cash.DeepClone()
                     : null;
 
+            case "companies":
+
+                return value is JsonArray companies
+                    ? new JsonArray([.. companies.Take(MaxCompanies).Select(GetHarmlessCompany).OfType<JsonNode>()])
+                    : null;
+
             case "gameState":
 
                 if (value is not JsonObject gameState) return null;
@@ -237,6 +244,27 @@ public partial class SavedGames(ReportFiles reportFiles)
         }
 
         return harmlessPlayer;
+    }
+
+    /// <summary>
+    /// Gets a copy of a company that's been formed, with its initials and its company credits, or null
+    /// if it doesn't have them.
+    /// </summary>
+    private static JsonObject? GetHarmlessCompany(JsonNode? company)
+    {
+        if (company is not JsonObject companyObject ||
+            companyObject["code"]?.GetValueKind() != JsonValueKind.String ||
+            !IsHarmlessScalar(companyObject["code"]) ||
+            !IsNumber(companyObject["credits"]))
+        {
+            return null;
+        }
+
+        return new JsonObject
+        {
+            ["code"] = companyObject["code"]!.DeepClone(),
+            ["credits"] = companyObject["credits"]!.DeepClone()
+        };
     }
 
     private static bool IsNumber(JsonNode? value) => value?.GetValueKind() == JsonValueKind.Number;
