@@ -3776,7 +3776,7 @@
         startButton.classList.add("board-game-1825-new-game__button", "board-game-1825-new-game__button--start");
         startButton.textContent = "Shuffle and deal";
 
-        buttons.append(cancelButton, startButton);
+        buttons.append(startButton, cancelButton);
         form.append(title, counts, names, buttons);
         dialog.appendChild(form);
 
@@ -5443,7 +5443,7 @@
     };
 
     /**
-     * Creates a dialog with a list of the saved games, over the page, and buttons, the first of which
+     * Creates a dialog with a list of the saved games, over the page, and buttons, the last of which
      * cancels it.  Ren's questions are popup windows, which it's under, so it isn't a dialog element,
      * as those go over everything.
      */
@@ -5607,7 +5607,7 @@
         saveButton.textContent = "Save";
 
         buttons.before(label);
-        buttons.appendChild(saveButton);
+        buttons.prepend(saveButton);
 
         let canSaveInitialSetup = false;
 
