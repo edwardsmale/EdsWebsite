@@ -2596,6 +2596,15 @@
     const PRIVATE_COMPANY_LINES_X = [72, 76];
     const PRIVATE_COMPANY_NAME_X = 186;
 
+    // Unlike the real cards, the revenue is large, so it can be read when a player holds the card,
+    // and the picture, drawn the size it is on them, is smaller, about the point at the middle of its
+    // top, to make room for it underneath.
+    const PRIVATE_COMPANY_PICTURE_TOP = 100;
+    const PRIVATE_COMPANY_PICTURE_SCALE = 0.78;
+    const PRIVATE_COMPANY_REVENUE_LABEL_X = 108;
+    const PRIVATE_COMPANY_REVENUE_X = 194;
+    const PRIVATE_COMPANY_REVENUE_BASELINE = 192;
+
     const PRIVATE_COMPANY_INK = "#15151c";
     const PRIVATE_COMPANY_FONT = "Clarendon, 'Clarendon BT', 'Bookman Old Style', Rockwell, Georgia, serif";
     const PRIVATE_COMPANY_SMALL_FONT = "Verdana, Arial, sans-serif";
@@ -2611,7 +2620,6 @@
             name: "Swansea and Mumbles Railway",
             price: 30,
             revenue: 5,
-            revenueX: 134,
             lines: [
                 { text: "Swansea", y: 41, width: 166 },
                 { text: "and", y: 55, isSmall: true },
@@ -2640,7 +2648,6 @@
             name: "Cromford and High Peak Railway",
             price: 75,
             revenue: 12,
-            revenueX: 84,
             lines: [
                 { text: "Cromford", y: 41, width: 206 },
                 { text: "and", y: 55, isSmall: true },
@@ -2668,7 +2675,6 @@
             name: "Canterbury and Whitstable Railway",
             price: 130,
             revenue: 20,
-            revenueX: 124,
             lines: [
                 { text: "Canterbury", y: 41, width: 212 },
                 { text: "and", y: 55, isSmall: true },
@@ -2705,7 +2711,6 @@
             name: "Liverpool & Manchester Railway",
             price: 210,
             revenue: 30,
-            revenueX: 130,
             lines: [
                 { text: "Liverpool &", y: 42, width: 200 },
                 { text: "Manchester", y: 77, width: 198 },
@@ -2883,13 +2888,16 @@
             stroke: PRIVATE_COMPANY_INK,
             "stroke-width": 1.2,
             "stroke-linecap": "round",
-            "stroke-linejoin": "round"
+            "stroke-linejoin": "round",
+            transform: "translate(" + PRIVATE_COMPANY_NAME_X + " " + PRIVATE_COMPANY_PICTURE_TOP + ") " +
+                "scale(" + PRIVATE_COMPANY_PICTURE_SCALE + ") " +
+                "translate(" + -PRIVATE_COMPANY_NAME_X + " " + -PRIVATE_COMPANY_PICTURE_TOP + ")"
         });
 
         picture.innerHTML = company.picture;
         svg.appendChild(picture);
 
-        addLabel("REVENUE", company.revenueX, 189, {
+        addLabel("REVENUE", PRIVATE_COMPANY_REVENUE_LABEL_X, PRIVATE_COMPANY_REVENUE_BASELINE, {
             "font-family": PRIVATE_COMPANY_REVENUE_FONT,
             "font-size": 14.5,
             "font-weight": "normal",
@@ -2898,7 +2906,10 @@
             lengthAdjust: "spacingAndGlyphs"
         });
 
-        addLabel("\u00a3 " + company.revenue, company.revenueX + 94, 189, { "font-size": 18, "text-anchor": "start" });
+        addLabel("\u00a3" + company.revenue, PRIVATE_COMPANY_REVENUE_X, PRIVATE_COMPANY_REVENUE_BASELINE, {
+            "font-size": 35,
+            "text-anchor": "start"
+        });
 
         return {
             element: card
