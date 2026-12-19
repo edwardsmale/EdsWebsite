@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026-12-19 00:12:54",
+    "lastUpdated": "2026-12-19 00:14:19",
     "lastUpdatedBy": "Ed",
     "settingsVersion": "Fox",
     "raiseReport": true,
@@ -5596,14 +5596,14 @@
             "isPopup": true,
             "popupLeft": 1452,
             "popupTop": 413,
-            "popupWidth": 260,
+            "popupWidth": 342,
             "popupHeight": 144,
             "popupIsPoppedIn": true,
             "popupTitle": "Game State",
             "resizeToFitContentOnLoad": false,
             "visualisationLeft": 1452,
             "visualisationTop": 413,
-            "visualisationWidth": 260,
+            "visualisationWidth": 342,
             "visualisationHeight": 128,
             "visualisationId": "1825-game-state"
         },
