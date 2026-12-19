@@ -30,6 +30,8 @@
  *   paymentReceived.
  * - BoardGame1825GameState, the stage the game is at, whose turn it is, and who has the Priority
  *   Deal, in a popup window.  It isn't the game status diagram, which is only printing.
+ * - BoardGame1825PassButton, the button a player passes with, in a popup window that's shown only
+ *   while shares are being dealt in (the gameStateChanged message), which sends turnPassed.
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
  *   are laid out over, by the cards' playerNumber and ownerCompanyCode, and which contains the
  *   tokens given to companies' directors (see arrangePlayers).
@@ -44,14 +46,17 @@
     // bank, then the payment covers the player's money, so what they have left is to be shown, and
     // then, once it's been shown getting there, the bank is to take it.  The bank is also to give out
     // an amount, such as the players' starting money.  A player is also to have the Priority Deal, and
-    // a player's state is to be updated with the given changes, such as { isTheirTurn: true }.
+    // a player's state is to be updated with the given changes, such as { isTheirTurn: true }.  The
+    // game state has changed, to the one given, and the player whose turn it is has passed.
     const GAME_MESSAGES = {
         paymentSent: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         paymentShown: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         paymentReceived: Ren.MessageBus.createMessageType(["playerNumber", "amount"]),
         bankMoneyGiven: Ren.MessageBus.createMessageType(["amount"]),
         setPriorityDeal: Ren.MessageBus.createMessageType(["playerNumber"]),
-        updatePlayer: Ren.MessageBus.createMessageType(["playerNumber", "changes"])
+        updatePlayer: Ren.MessageBus.createMessageType(["playerNumber", "changes"]),
+        gameStateChanged: Ren.MessageBus.createMessageType(["gameState"]),
+        turnPassed: Ren.MessageBus.createMessageType([])
     };
 
     Object.assign(Ren.Messages.Requests, GAME_MESSAGES);
@@ -4255,6 +4260,8 @@
             // The players' panels show whose turn it is too.
             playersVisualisation?.players.forEach((_player, index) =>
                 Ren.Messages.Requests.updatePlayer.notify(index + 1, { isTheirTurn: index + 1 === playerNumber }));
+
+            Ren.Messages.Requests.gameStateChanged.notify({ ...state });
         };
 
         refreshGameState = showState;
@@ -4263,6 +4270,16 @@
         Ren.Messages.Requests.setPriorityDeal.handle(playerNumber => {
 
             state.priorityDealPlayerNumber = playerNumber;
+            showState();
+        });
+
+        // On to the next player, clockwise.  The round should end once everyone has passed in a row
+        // (the rulebook's section on share dealing), which isn't done yet.
+        Ren.Messages.Requests.turnPassed.handle(() => {
+
+            if (state.stage !== GAME_STAGES.ShareDealing || !playersVisualisation) return;
+
+            state.playerNumber = state.playerNumber % playersVisualisation.players.length + 1;
             showState();
         });
 
@@ -4325,6 +4342,42 @@
 
             if (event.button === 0 && !event.target.closest("button")) dragPopupWindow(element, event);
         });
+
+        return {
+            element
+        };
+    };
+
+    /**
+     * Creates the button that the player whose turn it is passes with, in a small popup window
+     * (isPopup), which is dragged by the button's surround.  It's hidden, with its window, except
+     * while shares are being dealt in, which is once the private companies have been paid for.
+     */
+    const createPassButton = (_tabularData, visualisation) => {
+
+        visualisation.element?.classList.add("board-game-1825-pass-popup");
+
+        const element = document.createElement("div");
+        element.classList.add("board-game-1825-pass", "board-game-1825-pass--hidden");
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.classList.add("board-game-1825-pass__button");
+        button.textContent = "PASS";
+        button.addEventListener("click", () => Ren.Messages.Requests.turnPassed.notify());
+
+        element.appendChild(button);
+
+        element.addEventListener("mousedown", event => {
+
+            if (event.button === 0 && !event.target.closest("button")) dragPopupWindow(element, event);
+        });
+
+        Ren.Messages.Requests.gameStateChanged.handle(({ stage }) =>
+            element.classList.toggle("board-game-1825-pass--hidden", stage !== GAME_STAGES.ShareDealing));
+
+        // The game state, if it was created first, may already have said what it is.
+        refreshGameState?.();
 
         return {
             element
@@ -5783,6 +5836,20 @@
                 suppressLoadingAnimation: true
             },
             getCreateFunction: () => createGameState
+        },
+        { selfClosing: true });
+
+    Ren.Extensions.registerVisualisationType(
+        {
+            visualisationTypeName: "BoardGame1825PassButton",
+            tagName: "ren-board-game-1825-pass-button",
+            renderImmediately: true,
+            availableOptions: {},
+            synchronisedOptions: {},
+            defaultOptions: {
+                suppressLoadingAnimation: true
+            },
+            getCreateFunction: () => createPassButton
         },
         { selfClosing: true });
 

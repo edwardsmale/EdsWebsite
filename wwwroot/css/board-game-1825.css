@@ -183,12 +183,12 @@
    light lines along their bottoms and their title bars'.  The windows and their title bars are
    Ren's, without classes of the page's, so are found by their content, and the title bar's line is
    Ren's popped-in window's title bar's, which this must be as specific as. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-pass-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) {
     border-color: transparent;
     box-shadow: none;
 }
 
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
+.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-pass-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
     border-bottom-color: transparent;
 }
 
@@ -941,6 +941,46 @@
     z-index: 2147483647;
     pointer-events: none;
     filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.7));
+}
+
+/* The button a player passes with (see createPassButton), in a small popup window, which is dragged
+   by the button's surround. */
+.board-game-1825-pass-popup {
+    padding: 0;
+    background-color: #22271e;
+}
+
+.board-game-1825-pass {
+    box-sizing: border-box;
+    height: 100%;
+    padding: 4px;
+    background: #22271e;
+    cursor: grab;
+}
+
+/* Hidden with its window, which keeps its size and place, as they're saved with the game. */
+.ren-report-popup-window:has(.board-game-1825-pass--hidden) {
+    visibility: hidden !important;
+}
+
+.board-game-1825-pass__button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 3px;
+    background: #1f8a3b;
+    color: #fff;
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.board-game-1825-pass__button:hover {
+    background: #27a349;
 }
 
 /* A card, such as a private company's or a share certificate (see createCard in

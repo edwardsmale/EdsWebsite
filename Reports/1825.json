@@ -5608,6 +5608,28 @@
             "visualisationId": "1825-game-state"
         },
         {
+            "visualisationTypeName": "BoardGame1825PassButton",
+            "reportContext": {
+                "reportContextGuid": "report-context-1825",
+                "reportName": "1825"
+            },
+            "clientSide": true,
+            "fillAvailableSpace": true,
+            "isPopup": true,
+            "popupLeft": 1313,
+            "popupTop": 618,
+            "popupWidth": 133,
+            "popupHeight": 36,
+            "popupIsPoppedIn": true,
+            "popupTitle": "Pass",
+            "resizeToFitContentOnLoad": false,
+            "visualisationLeft": 1313,
+            "visualisationTop": 618,
+            "visualisationWidth": 133,
+            "visualisationHeight": 20,
+            "visualisationId": "1825-pass-button"
+        },
+        {
             "visualisationTypeName": "BoardGame1825Players",
             "reportContext": {
                 "reportContextGuid": "report-context-1825",
