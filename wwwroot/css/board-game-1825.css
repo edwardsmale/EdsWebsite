@@ -326,11 +326,13 @@
 }
 
 .board-game-1825-game-state__button--load,
+.board-game-1825-game-state__button--save,
 .board-game-1825-game-state__button--new {
     background: #465040;
 }
 
 .board-game-1825-game-state__button--load:hover,
+.board-game-1825-game-state__button--save:hover,
 .board-game-1825-game-state__button--new:hover {
     background: #5b6853;
 }

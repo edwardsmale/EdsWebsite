@@ -4165,9 +4165,10 @@
      * stage the game is at, whose turn it is, which part of it, and who has the Priority Deal, with a
      * button that starts the game, while that's to be done, by asking who's playing, shuffling and
      * dealing the private companies, and having the players pay for them, and one that loads a saved
-     * game, at any time but then.  Once the game has been started, or while a saved game is open,
-     * another goes back to the initial setup, for a new one.  Its state is the visualisation's
-     * gameState, so is saved with the game.  What each player has isn't part of it.
+     * game, at any time but then.  Once the game has been started, another saves it.  Then, or while
+     * a saved game is open, another goes back to the initial setup, for a new one.  Its state is the
+     * visualisation's gameState, so is saved with the game.  What each player has isn't
+     * part of it.
      */
     const createGameState = (_tabularData, visualisation) => {
 
@@ -4193,6 +4194,11 @@
         loadButton.classList.add("board-game-1825-game-state__button", "board-game-1825-game-state__button--load");
         loadButton.textContent = "Load game";
 
+        const saveButton = document.createElement("button");
+        saveButton.type = "button";
+        saveButton.classList.add("board-game-1825-game-state__button", "board-game-1825-game-state__button--save");
+        saveButton.textContent = "Save game";
+
         const newButton = document.createElement("button");
         newButton.type = "button";
         newButton.classList.add("board-game-1825-game-state__button", "board-game-1825-game-state__button--new");
@@ -4200,13 +4206,14 @@
 
         const buttons = document.createElement("div");
         buttons.classList.add("board-game-1825-game-state__buttons");
-        buttons.append(loadButton, dealButton, newButton);
+        buttons.append(loadButton, saveButton, dealButton, newButton);
 
         element.append(summary, buttons);
 
         const isPlaying = () => state.turnPart !== TURN_PARTS.ShuffleAndDeal;
 
         loadButton.addEventListener("click", () => showLoadDialog(isPlaying()));
+        saveButton.addEventListener("click", () => showSaveDialog());
         newButton.addEventListener("click", () => startAfresh(isPlaying()));
 
         const showState = () => {
@@ -4224,6 +4231,9 @@
             ];
 
             dealButton.hidden = turnPart !== TURN_PARTS.ShuffleAndDeal;
+
+            // There's nothing to save until the game has been started.
+            saveButton.hidden = !isPlaying();
 
             // Takes the place of the Start game button once the game has been started.  A saved game
             // that hasn't been also has the initial setup to go back to.
@@ -4256,6 +4266,7 @@
 
             dealButton.disabled = true;
             loadButton.disabled = true;
+            saveButton.disabled = true;
             newButton.disabled = true;
             isStartingGame = true;
 
@@ -4298,6 +4309,7 @@
             finally {
                 dealButton.disabled = false;
                 loadButton.disabled = false;
+                saveButton.disabled = false;
                 newButton.disabled = false;
                 isStartingGame = false;
             }
