@@ -3398,21 +3398,71 @@
     const SPI_COLUMN_WIDTH = (SPI_LENGTH - 2 * SPI_MARGIN) / SPI_PRICES[0].length;
     const SPI_ROW_HEIGHT = (SPI_BREADTH - 2 * SPI_MARGIN) / SPI_PRICES.length;
 
+    // Its prices in order along the band, which is one long one (the rulebook's section 6.3).
+    const SPI_STEPS = SPI_PRICES.flat(2);
+
+    const isInSquare = (square, price) => square === price || (Array.isArray(square) && square.includes(price));
+
+    /**
+     * Gets where a token goes on the share price index at the price, in the given place among those
+     * there: under the price, two side by side, and any more on top of those, a little up and to the
+     * right of them.  In the first square, 0 is to the left and 5 to the right, so its places for 0 are
+     * the even ones, and for 5, the odd ones.
+     */
+    const getSpiPlace = (price, place) => {
+
+        const row = SPI_PRICES.findIndex(prices => prices.some(square => isInSquare(square, price)));
+        const column = SPI_PRICES[row].findIndex(square => isInSquare(square, price));
+        const layer = Math.floor(place / 2);
+
+        const x = SPI_MARGIN + column * SPI_COLUMN_WIDTH + 85 + 146 * (place % 2) + 24 * layer;
+        const y = SPI_MARGIN + row * SPI_ROW_HEIGHT + 250 - 24 * layer;
+
+        // Turned a quarter clockwise, as the index is.
+        return { spiX: Math.round(SPI_BREADTH - y), spiY: Math.round(x) };
+    };
+
     /**
      * Gets where the company's token goes on the share price index at par, the price its shares start
      * at: under the price in its square, next to the tokens of any others that start at the same.
      */
-    const getParPlace = ({ code, price }) => {
+    const getParPlace = ({ code, price }) => getSpiPlace(price,
+        SHARE_COMPANIES.filter(company => company.price === price).findIndex(company => company.code === code));
 
-        const row = SPI_PRICES.findIndex(prices => prices.includes(price));
-        const column = SPI_PRICES[row].indexOf(price);
-        const place = SHARE_COMPANIES.filter(company => company.price === price).findIndex(company => company.code === code);
+    /**
+     * Gets the share price that the token is at on the share price index: that of the square its
+     * centre is in, or the nearest square, if it's been put in the margin.  In the first square, it's
+     * 0 in the left half, and 5 in the right.
+     */
+    const getSpiPrice = ({ spiX, spiY }) => {
 
-        const x = SPI_MARGIN + column * SPI_COLUMN_WIDTH + 85 + 146 * place;
-        const y = SPI_MARGIN + row * SPI_ROW_HEIGHT + 250;
+        // Turned back a quarter, as the index is turned.
+        const x = spiY - SPI_MARGIN;
+        const y = SPI_BREADTH - spiX - SPI_MARGIN;
 
-        // Turned a quarter clockwise, as the index is.
-        return { spiX: Math.round(SPI_BREADTH - y), spiY: Math.round(x) };
+        const column = Math.min(Math.max(Math.floor(x / SPI_COLUMN_WIDTH), 0), SPI_PRICES[0].length - 1);
+        const row = Math.min(Math.max(Math.floor(y / SPI_ROW_HEIGHT), 0), SPI_PRICES.length - 1);
+        const square = SPI_PRICES[row][column];
+
+        return Array.isArray(square) ? square[x - column * SPI_COLUMN_WIDTH < SPI_COLUMN_WIDTH / 2 ? 0 : 1] : square;
+    };
+
+    /**
+     * Gets the price that a company's shares go to from the given one, after it's earned the given
+     * amount and paid it as a dividend or not (the rulebook's section 6.3).  Without one, they go down
+     * a step.  With one, they go up a step if it's more than half the price, and a step more for each
+     * time it's the price over once, up to four steps; otherwise they stay where they are.  They go no
+     * further than either end of the index.
+     */
+    const getNextSharePrice = (price, earnings, isPaid) => {
+
+        const steps = !isPaid || !earnings ? -1
+            : earnings > price / 2 ? Math.min(Math.max(Math.floor(earnings / price), 1), 4)
+            : 0;
+
+        const index = SPI_STEPS.indexOf(price) + steps;
+
+        return SPI_STEPS[Math.min(Math.max(index, 0), SPI_STEPS.length - 1)];
     };
 
     /**
@@ -3872,13 +3922,20 @@
                 ]
             };
 
-            case TURN_PARTS.DecideDividend: return {
-                prompt: (earnings ? "It earned " + formatPounds(earnings) + ". " : "") + "Pay a dividend?",
-                buttons: [
-                    { text: "Pay dividend", next: TURN_PARTS.PayDividend },
-                    { text: "Keep earnings", next: TURN_PARTS.BuyTrains }
-                ]
-            };
+            case TURN_PARTS.DecideDividend: {
+
+                const price = getSharePrice(companyCode);
+
+                return {
+                    prompt: (earnings ? "It earned " + formatPounds(earnings) + ". " : "") + "Pay a dividend?" + (price === null ? "" :
+                        " If so, its shares " + describeSharePriceChange(price, getNextSharePrice(price, earnings ?? 0, true)) +
+                        "; if not, they " + describeSharePriceChange(price, getNextSharePrice(price, earnings ?? 0, false)) + "."),
+                    buttons: [
+                        { text: "Pay dividend", next: TURN_PARTS.PayDividend },
+                        { text: "Keep earnings", next: TURN_PARTS.BuyTrains }
+                    ]
+                };
+            }
 
             // It's paid as this is finished.
             case TURN_PARTS.PayDividend: {
@@ -4663,6 +4720,65 @@
         }
     };
 
+    /**
+     * Gets the company's token on the share price index, or undefined if it's not there.
+     */
+    const getIndexToken = (companyCode) => Ren.VisualisationCollection.getVisualisations()
+        .find(piece => isToken(piece) && piece.companyCode === companyCode && Number.isFinite(piece.spiX) && Number.isFinite(piece.spiY));
+
+    /**
+     * Gets the company's share price, from where its token is on the share price index, or null if
+     * it's not there.
+     */
+    const getSharePrice = (companyCode) => {
+
+        const token = getIndexToken(companyCode);
+
+        return token ? getSpiPrice(token) : null;
+    };
+
+    /**
+     * Moves the company's token on the share price index to where its earnings, paid as a dividend
+     * or not, take it (see getNextSharePrice), into the first place in its square that no other
+     * token's in.  Returns the price it was and the price it is now, or null if it's not on the index.
+     */
+    const changeSharePrice = (companyCode, earnings, isPaid) => {
+
+        const token = getIndexToken(companyCode);
+        const index = findVisualisation("BoardGame1825SharePriceIndex");
+
+        if (!token || !index) return null;
+
+        const price = getSpiPrice(token);
+        const nextPrice = getNextSharePrice(price, earnings, isPaid);
+
+        if (nextPrice === price) return { price, nextPrice };
+
+        const others = Ren.VisualisationCollection.getVisualisations().filter(piece =>
+            piece !== token && isToken(piece) && Number.isFinite(piece.spiX) && Number.isFinite(piece.spiY));
+
+        // In the first square, the places for 0 are the even ones, and for 5 the odd ones.
+        const square = SPI_PRICES.flat().find(candidate => isInSquare(candidate, nextPrice));
+        const step = Array.isArray(square) ? 2 : 1;
+        let place = Array.isArray(square) ? square.indexOf(nextPrice) : 0;
+
+        while (others.some(other => Math.hypot(other.spiX - getSpiPlace(nextPrice, place).spiX,
+            other.spiY - getSpiPlace(nextPrice, place).spiY) < TOKEN_SPI_SIZE / 2)) {
+
+            place += step;
+        }
+
+        movePiece(token, index, null, getSpiPlace(nextPrice, place), applyTokenPosition);
+
+        return { price, nextPrice };
+    };
+
+    /**
+     * Describes how the shares go from one price to the next, as "go up to £112", for example.
+     */
+    const describeSharePriceChange = (price, nextPrice) =>
+        (nextPrice > price ? "go up to " : nextPrice < price ? "go down to " : "stay at ") + formatPounds(nextPrice);
+
     // The times, in milliseconds, that a token takes to go to its place as a company is formed, and
     // waits there, and between each of those going to the director setting off.
     const TOKEN_MOVE_TIME = 900;
@@ -5114,8 +5230,23 @@
                 return;
             }
 
-            // With the turn going on at once, so that a game saved from now on has it paid only once.
-            if (turnPart === TURN_PARTS.PayDividend) payDividend(state.companyCode, state.companyEarnings ?? 0);
+            // The earnings are paid out, or to the company, and its share price changes, as it goes on to
+            // buy trains (the rulebook's sections 4.5.9 and 4.5.10), with the turn going on at once, so
+            // that a game saved from now on has that done only once.  Without trains run, there were no
+            // earnings, so no dividend.
+            if (nextTurnPart === TURN_PARTS.BuyTrains) {
+
+                const { companyCode } = state;
+                const earnings = turnPart === TURN_PARTS.RunTrains ? 0 : state.companyEarnings ?? 0;
+                const isPaid = turnPart === TURN_PARTS.PayDividend;
+
+                if (isPaid) payDividend(companyCode, earnings);
+                else if (earnings) transferMoney({ payer: CREDITS_SUPPLY, payee: companyCode, amount: earnings });
+
+                const change = changeSharePrice(companyCode, earnings, isPaid);
+
+                if (change) Ren.PopupSuccessMessage(companyCode + "'s shares " + describeSharePriceChange(change.price, change.nextPrice));
+            }
 
             state.turnPart = nextTurnPart;
             showState();
