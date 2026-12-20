@@ -4060,6 +4060,15 @@
      * Creates the state of a new game: the private companies are about to be shuffled and dealt, so
      * it's no player's turn yet, and no one has the Priority Deal until they've been paid for.
      */
+    // How many operating rounds there are between share dealing rounds in each phase.  A new phase
+    // changes that only after the share dealing round that follows it, as it's set as the operating
+    // rounds start (the rulebook's sections 4.7 and 6.1).
+    const OPERATING_ROUND_COUNTS = Object.freeze({
+        [GAME_PHASES.One]: 1,
+        [GAME_PHASES.Two]: 2,
+        [GAME_PHASES.Three]: 3
+    });
+
     const createNewGameState = () => ({
         stage: GAME_STAGES.PrivateCompanies,
 
@@ -4071,6 +4080,11 @@
         // Which round of share dealing or railway operation it is: share dealing's are counted from
         // the start of the game, and railway operation's since the last share dealing.
         roundNumber: null,
+
+        // How many operating rounds there are between this share dealing round and the next, which is
+        // set by the phase as they start (see OPERATING_ROUND_COUNTS).  A game saved before it was
+        // has only one.
+        operatingRoundCount: null,
 
         // Whose turn it is, and which part of it.  In railway operation, it's a company's turn,
         // which the player takes as its director or receiver.
@@ -5098,12 +5112,13 @@
 
         const showState = () => {
 
-            const { stage, phase, roundNumber, playerNumber, companyCode, turnPart } = state;
+            const { stage, phase, roundNumber, operatingRoundCount, playerNumber, companyCode, turnPart } = state;
 
             const turn = [companyCode, playerNumber && getPlayerName(playerNumber)].filter(Boolean).join(", ");
 
             const rows = [
-                ["Stage", GAME_STAGE_NAMES[stage] + (roundNumber ? " " + roundNumber : "")],
+                ["Stage", GAME_STAGE_NAMES[stage] + (roundNumber ? " " + roundNumber : "") +
+                    (stage === GAME_STAGES.RailwayOperation && operatingRoundCount > 1 ? " of " + operatingRoundCount : "")],
                 ["Phase", phase],
                 ["Turn", turn || "No one yet"],
                 ["Part", TURN_PART_NAMES[turnPart] ?? ""]
@@ -5174,14 +5189,26 @@
             Ren.Messages.Requests.setPriorityDeal.notify(getNextPlayerNumber());
 
             state.stage = GAME_STAGES.RailwayOperation;
-            state.roundNumber = 1;
+            state.operatingRoundCount = OPERATING_ROUND_COUNTS[state.phase] ?? 1;
+            startOperatingRound(1);
+        });
+
+        /**
+         * Starts the operating round of the given number, with the private companies' revenue, which
+         * is no player's turn, and then any companies' forming, before the first company's turn (the
+         * rulebook's section 4).
+         */
+        const startOperatingRound = (roundNumber) => {
+
+            state.roundNumber = roundNumber;
             state.playerNumber = null;
             state.companyCode = null;
+            state.companyEarnings = null;
             state.turnPart = TURN_PARTS.PayPrivateCompanies;
             showState();
 
             payPrivateCompanies().then(formCompanies);
-        });
+        };
 
         const startShareDealing = (playerNumber) => {
 
@@ -5200,10 +5227,9 @@
 
         /**
          * Starts the turn of the company to operate after the one given, or of the first, for null,
-         * which its director takes.  After the last, the operating round is over, and the next share
-         * dealing round starts, with the player who has the Priority Deal.  That's after only one
-         * operating round, whatever the phase, as more than one isn't in the game yet (the rulebook's
-         * section 6.1).
+         * which its director takes.  After the last, the operating round is over, and the next starts,
+         * if there are more in this set of them, or else the next share dealing round, with the player
+         * who has the Priority Deal (the rulebook's section 6.1).
          */
         const startNextCompanyTurn = (companyCode) => {
 
@@ -5212,7 +5238,11 @@
 
             if (!nextCode) {
 
-                startShareDealing(state.priorityDealPlayerNumber ?? 1);
+                const roundNumber = state.roundNumber ?? 1;
+
+                if (roundNumber < (state.operatingRoundCount ?? 1)) startOperatingRound(roundNumber + 1);
+                else startShareDealing(state.priorityDealPlayerNumber ?? 1);
+
                 return;
             }
 
