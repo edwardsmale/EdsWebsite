@@ -3855,7 +3855,7 @@
      * trains isn't one of them, as it has its own (see createCompanyTurn).  The earnings are what its
      * trains have earned this turn, or null if that isn't known, as in a game saved before it was.
      */
-    const getCompanyTurnPart = (turnPart, earnings) => {
+    const getCompanyTurnPart = (turnPart, companyCode, earnings) => {
 
         switch (turnPart) {
 
@@ -3880,12 +3880,21 @@
                 ]
             };
 
-            case TURN_PARTS.PayDividend: return {
-                prompt: earnings
-                    ? "Pay " + formatPounds(earnings / SHARES_PER_COMPANY) + " a share."
-                    : "Pay the shareholders.",
-                buttons: [{ text: "Done", next: TURN_PARTS.BuyTrains }]
-            };
+            // It's paid as this is finished.
+            case TURN_PARTS.PayDividend: {
+
+                const dividends = getDividends(companyCode, earnings ?? 0);
+                const total = dividends.reduce((sum, { amount }) => sum + amount, 0);
+
+                return {
+                    prompt: total
+                        ? formatPounds(earnings / SHARES_PER_COMPANY) + " a share: " + dividends
+                            .map(({ playerNumber, amount }) => getPlayerName(playerNumber) + " " + formatPounds(amount))
+                            .join(", ")
+                        : "There's nothing to pay.",
+                    buttons: [{ text: total ? "Pay " + formatPounds(total) : "Done", next: TURN_PARTS.BuyTrains }]
+                };
+            }
 
             default: return {
                 prompt: "Buy any trains.",
@@ -4617,6 +4626,43 @@
     const SHARES_TO_FORM = 6;
     const SHARES_PER_COMPANY = 10;
 
+    /**
+     * Gets how many shares the certificates are of: a director's is two.
+     */
+    const countShares = (certificates) =>
+        certificates.reduce((total, certificate) => total + (certificate.isDirector === true ? 2 : 1), 0);
+
+    /**
+     * Gets what each shareholder is due of the company's earnings, if they're paid as a dividend: a tenth
+     * for each share they have (the rulebook's section 1.6).  It starts with the director, and goes
+     * clockwise from there.  Shares that haven't been bought are paid nothing, so the bank keeps that.
+     */
+    const getDividends = (companyCode, earnings) => {
+
+        const shares = getHeldPieces().filter(piece => isShare(piece) && piece.companyCode === companyCode);
+        const directorNumber = getDirectorNumber(companyCode, shares) ?? 1;
+        const players = playersVisualisation?.players ?? [];
+
+        return players
+            .map((_player, index) => (directorNumber - 1 + index) % players.length + 1)
+            .map(playerNumber => ({
+                playerNumber,
+                amount: countShares(shares.filter(share => share.playerNumber === playerNumber)) * earnings / SHARES_PER_COMPANY
+            }))
+            .filter(({ amount }) => amount > 0);
+    };
+
+    /**
+     * Has the bank pay the company's earnings to its shareholders, as a dividend.  It's paid at once, and
+     * then shown, one shareholder after another, which the game needn't wait for.
+     */
+    const payDividend = (companyCode, earnings) => {
+
+        for (const { playerNumber, amount } of getDividends(companyCode, earnings)) {
+            transferMoney({ payer: BANK, payee: playerNumber, amount });
+        }
+    };
+
     // The times, in milliseconds, that a token takes to go to its place as a company is formed, and
     // waits there, and between each of those going to the director setting off.
     const TOKEN_MOVE_TIME = 900;
@@ -4649,8 +4695,7 @@
 
         return SHARE_COMPANIES
             .filter(({ code }) => !getFormedCompany(code) && getDirectorNumber(code, shares) &&
-                shares.filter(share => share.companyCode === code)
-                    .reduce((total, share) => total + (share.isDirector === true ? 2 : 1), 0) >= SHARES_TO_FORM)
+                countShares(shares.filter(share => share.companyCode === code)) >= SHARES_TO_FORM)
             .sort((first, second) => second.price - first.price);
     };
 
@@ -5068,6 +5113,9 @@
                 startNextCompanyTurn(state.companyCode);
                 return;
             }
+
+            // With the turn going on at once, so that a game saved from now on has it paid only once.
+            if (turnPart === TURN_PARTS.PayDividend) payDividend(state.companyCode, state.companyEarnings ?? 0);
 
             state.turnPart = nextTurnPart;
             showState();
@@ -5935,7 +5983,7 @@
                 return;
             }
 
-            const { prompt, buttons } = getCompanyTurnPart(turnPart, companyEarnings);
+            const { prompt, buttons } = getCompanyTurnPart(turnPart, companyCode, companyEarnings);
 
             showActions(prompt, buttons.map(({ text, next }) => ({
                 text,
