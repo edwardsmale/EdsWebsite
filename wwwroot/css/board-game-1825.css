@@ -1105,6 +1105,49 @@
     background: #a67617;
 }
 
+/* The operating company's trains' routes (see drawRoutes in js/board-game-1825.js), over the hexes
+   and tiles, and the stations they're chosen by, over the tokens too.  Only those stations take the
+   mouse. */
+.board-game-1825__routes,
+.board-game-1825__route-stations {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.board-game-1825__route-stations {
+    z-index: 4;
+}
+
+.board-game-1825__route-station {
+    pointer-events: all;
+    cursor: pointer;
+}
+
+/* One the train can go to next, which pulses, so it's easily found. */
+.board-game-1825__route-station--choice {
+    animation: board-game-1825-route-choice 0.8s ease-in-out infinite alternate;
+}
+
+.board-game-1825__route-station--choice:hover {
+    animation: none;
+}
+
+@keyframes board-game-1825-route-choice {
+    to {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .board-game-1825__route-station--choice {
+        animation: none;
+    }
+}
+
 /* The operating company's turn (see createCompanyTurn), in a small popup window, which is dragged by
    it, hidden as the pass button is. */
 .board-game-1825-company-turn-popup {
@@ -1145,6 +1188,33 @@
 .board-game-1825-company-turn__name {
     font-size: 19px;
     font-weight: bold;
+}
+
+/* The company's trains, on its band, while they're run, each with a bar of its route's colour. */
+.board-game-1825-company-turn__trains {
+    display: flex;
+    gap: 4px;
+}
+
+.board-game-1825-company-turn__train {
+    height: 20px;
+    padding: 0 7px;
+    border: none;
+    border-left: 6px solid var(--route-colour);
+    border-radius: 3px;
+    background: #3b4535;
+    color: #e8ebe2;
+    font: bold 13px/1 Calibri, Arial, sans-serif;
+    cursor: pointer;
+}
+
+.board-game-1825-company-turn__train:disabled {
+    cursor: inherit;
+}
+
+.board-game-1825-company-turn__train--selected {
+    background: #ffd34d;
+    color: #22271e;
 }
 
 .board-game-1825-company-turn__parts {
@@ -1190,6 +1260,7 @@
 .board-game-1825-company-turn__prompt {
     flex: 1;
     font-size: 14px;
+    white-space: normal;
 }
 
 .board-game-1825-company-turn__button {
@@ -1206,6 +1277,12 @@
 
 .board-game-1825-company-turn__button:hover {
     background: #a67617;
+}
+
+.board-game-1825-company-turn__button:disabled {
+    background: #3b4535;
+    color: #7f8878;
+    cursor: default;
 }
 
 /* A card, such as a private company's or a share certificate (see createCard in

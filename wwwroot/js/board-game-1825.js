@@ -35,7 +35,9 @@
  *   all the players have passed in a row, the allPlayersPassed event.
  * - BoardGame1825CompanyTurn, whose turn it is to operate, of the companies, and which part of the
  *   turn it's at, with the buttons that go on to the next (companyTurnPartFinished), in a popup window
- *   in the pass button's place, that's shown only while companies are operating.
+ *   in the pass button's place, that's shown only while companies are operating.  While it's to run
+ *   its trains, it has them too, with what each earns, and their routes are chosen by clicking
+ *   stations on the board, which shows them (the trainRoutesChanged message, see routePlan).
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
  *   are laid out over, by the cards' playerNumber and ownerCompanyCode, and which contains the
  *   tokens given to companies' directors (see arrangePlayers).  It also has the companies that have
@@ -54,7 +56,9 @@
     // a player's state is to be updated with the given changes, such as { isTheirTurn: true }.  The
     // game state has changed, to the one given, and the player whose turn it is has passed, or has
     // bought a card and paid for it.  A part of the operating company's turn has finished, and the
-    // next is as given, or null if that's the end of the turn.
+    // next is as given, or null if that's the end of the turn.  The routes its trains are to run on
+    // have changed, to those of the given plan, or null for none (see routePlan), or the trains have
+    // been run on them, and have earned the given amount.
     const GAME_MESSAGES = {
         moneySent: Ren.MessageBus.createMessageType(["transfer"]),
         moneyShown: Ren.MessageBus.createMessageType(["transfer"]),
@@ -65,7 +69,9 @@
         gameStateChanged: Ren.MessageBus.createMessageType(["gameState"]),
         turnPassed: Ren.MessageBus.createMessageType([]),
         cardBought: Ren.MessageBus.createMessageType(["playerNumber"]),
-        companyTurnPartFinished: Ren.MessageBus.createMessageType(["turnPart", "nextTurnPart"])
+        companyTurnPartFinished: Ren.MessageBus.createMessageType(["turnPart", "nextTurnPart"]),
+        trainRoutesChanged: Ren.MessageBus.createMessageType(["plan"]),
+        trainsRun: Ren.MessageBus.createMessageType(["earnings"])
     };
 
     Object.assign(Ren.Messages.Requests, GAME_MESSAGES);
@@ -1151,7 +1157,16 @@
         board.style.setProperty("--hex-width", String(HEX_WIDTH));
         board.style.setProperty("--hex-height", String(2 * SIDE_LENGTH));
 
-        board.appendChild(hexes);
+        // The trains' routes, over the hexes and tiles, and the stations they're chosen by, over the
+        // tokens too, both drawn in the board's units.
+        const [routes, routeStations] = ["routes", "route-stations"].map(name => createSvgElement("svg", {
+            viewBox: left + " " + top + " " + (right - left) + " " + (bottom - top),
+            class: "board-game-1825__" + name
+        }));
+
+        Ren.Messages.Requests.trainRoutesChanged.handle(plan => drawRoutes(routes, routeStations, plan));
+
+        board.append(hexes, routes, routeStations);
         addHandles(board, visualisation);
         makeBoardMovable(board, visualisation);
         applyBoardSizeAndPosition(board, visualisation);
@@ -2413,6 +2428,9 @@
 
         // A token may have been given to a player, or taken from one.
         if (isToken(visualisation)) arrangePlayers();
+
+        // A company's share price doesn't matter to its trains, but the track and bases do.
+        if (!Number.isFinite(visualisation.spiX)) restartRoutePlan();
     };
 
     /**
@@ -2548,6 +2566,8 @@
         visualisation.rotation = ((visualisation.rotation ?? 0) + 1) % 6;
 
         Ren.VisualisationSettingsSynchroniser.commitChange(visualisation, () => drawTile(visualisation));
+
+        restartRoutePlan();
     };
 
     // The tiles' elements whose dragging and turning have been set up.
@@ -3831,9 +3851,11 @@
 
     /**
      * Gets what's to be done in the part of the company's turn, as a prompt, and the buttons that
-     * finish it, each with its text and the part that's next, or null for the end of the turn.
+     * finish it, each with its text and the part that's next, or null for the end of the turn.  Running
+     * trains isn't one of them, as it has its own (see createCompanyTurn).  The earnings are what its
+     * trains have earned this turn, or null if that isn't known, as in a game saved before it was.
      */
-    const getCompanyTurnPart = (turnPart, companyCode) => {
+    const getCompanyTurnPart = (turnPart, earnings) => {
 
         switch (turnPart) {
 
@@ -3850,22 +3872,8 @@
                 ]
             };
 
-            // Without any earnings, there's no dividend to decide on.
-            case TURN_PARTS.RunTrains: return getHeldPieces().some(piece => isTrain(piece) && piece.ownerCompanyCode === companyCode)
-                ? {
-                    prompt: "Run the company's trains.",
-                    buttons: [
-                        { text: "Done", next: TURN_PARTS.DecideDividend },
-                        { text: "Skip", next: TURN_PARTS.BuyTrains }
-                    ]
-                }
-                : {
-                    prompt: "It has no trains to run.",
-                    buttons: [{ text: "Skip", next: TURN_PARTS.BuyTrains }]
-                };
-
             case TURN_PARTS.DecideDividend: return {
-                prompt: "Pay a dividend?",
+                prompt: (earnings ? "It earned " + formatPounds(earnings) + ". " : "") + "Pay a dividend?",
                 buttons: [
                     { text: "Pay dividend", next: TURN_PARTS.PayDividend },
                     { text: "Keep earnings", next: TURN_PARTS.BuyTrains }
@@ -3873,7 +3881,9 @@
             };
 
             case TURN_PARTS.PayDividend: return {
-                prompt: "Pay the shareholders.",
+                prompt: earnings
+                    ? "Pay " + formatPounds(earnings / SHARES_PER_COMPANY) + " a share."
+                    : "Pay the shareholders.",
                 buttons: [{ text: "Done", next: TURN_PARTS.BuyTrains }]
             };
 
@@ -3993,6 +4003,9 @@
         playerNumber: null,
         companyCode: null,
         turnPart: TURN_PARTS.ShuffleAndDeal,
+
+        // What the operating company's trains have earned this turn, once they've been run.
+        companyEarnings: null,
 
         // The player who goes first in the next share dealing round: the one with the cheapest private
         // company, and then, after each round, the one at the left of the last to buy.
@@ -5011,6 +5024,7 @@
             state.roundNumber = state.shareDealingRoundCount;
             state.playerNumber = playerNumber;
             state.companyCode = null;
+            state.companyEarnings = null;
             state.turnPart = TURN_PARTS.DealShares;
             showState();
         };
@@ -5033,10 +5047,16 @@
             }
 
             state.companyCode = nextCode;
+            state.companyEarnings = null;
             state.playerNumber = getDirectorNumber(nextCode) ?? null;
             [state.turnPart] = COMPANY_TURN_PARTS;
             showState();
         };
+
+        // It's shown with the next part of the turn, which comes straight after.
+        Ren.Messages.Requests.trainsRun.handle(earnings => {
+            state.companyEarnings = earnings;
+        });
 
         Ren.Messages.Requests.companyTurnPartFinished.handle((turnPart, nextTurnPart) => {
 
@@ -5217,10 +5237,521 @@
     };
 
     /**
+     * Gets a key for the given side of a hex, which is the same for the hex on the other side of it:
+     * its middle's place, counted in quarters of a hex across, and halves of a row down.
+     */
+    const getSideKey = (hex, sideIndex) => {
+
+        const centre = getHexCentre(hex.column, hex.row);
+        const middle = SIDE_MIDDLES[sideIndex];
+
+        return Math.round((centre.x + middle.x) / (HEX_WIDTH / 4)) + "," +
+            Math.round((centre.y + middle.y) / (ROW_SPACING / 2));
+    };
+
+    // How many pieces a length of track is drawn in, for a train's route along it.
+    const ROUTE_STEPS = 12;
+
+    /**
+     * Gets the railways on the board, as they're laid now: its stations, each with the track from it,
+     * and the sides of hexes that track runs to, each with the track to it, from either side.  A
+     * length of track joins two ends, each a station or a side, within a hex.  A town on track from
+     * side to side is a station too, with a length of track either way.  A double station is one
+     * station, with room for two tokens.
+     */
+    const getRailways = (board) => {
+
+        const stations = [];
+        const tracksBySide = new Map();
+
+        for (const hex of Ren.VisualisationContainers.getChildren(board)) {
+
+            if (hex.visualisationTypeName !== "BoardGame1825Hex" || hex.colour === "Sea") continue;
+
+            const laidHex = getLaidHex(board, hex);
+            const hexKey = hex.column + "," + hex.row;
+            const hexCentre = getHexCentre(hex.column, hex.row);
+            const toBoard = point => ({ x: hexCentre.x + point.x, y: hexCentre.y + point.y });
+
+            // All the stations on a hex have the same value (the rulebook's section 1.10).
+            const value = laidHex.valueCircles?.[0]?.value ?? 0;
+
+            const addStation = (centre, details) => {
+
+                const station = { hexKey, value, capacity: 1, companyCodes: [], tracks: [], ...toBoard(centre), ...details };
+
+                stations.push(station);
+                return station;
+            };
+
+            const addTrack = (join, startFraction, endFraction, ...ends) => {
+
+                const points = Array.from({ length: ROUTE_STEPS + 1 }, (_item, step) => toBoard(
+                    getJoinPoint(laidHex, join, startFraction + (endFraction - startFraction) * step / ROUTE_STEPS).point
+                ));
+
+                const track = { hexKey, ends, points };
+
+                for (const end of ends) {
+
+                    if (typeof end !== "string") end.tracks.push(track);
+                    else if (tracksBySide.has(end)) tracksBySide.get(end).push(track);
+                    else tracksBySide.set(end, [track]);
+                }
+            };
+
+            const { largeStations = [] } = laidHex;
+            const stationsById = new Map();
+
+            if (laidHex.hasDoubleStation) {
+
+                const station = addStation({ x: 0, y: 0 }, { isLarge: true, capacity: largeStations.length, radius: 40 });
+
+                largeStations.forEach(({ id }) => stationsById.set(id, station));
+            }
+            else {
+
+                for (const station of largeStations) {
+
+                    const isLarge = !station.isTown && !station.dot;
+
+                    stationsById.set(station.id, addStation(getStationCentre(station), {
+                        isLarge,
+                        radius: isLarge ? (station.size ?? 38) / 2 : TOWN_BAR_LENGTH / 2
+                    }));
+                }
+            }
+
+            for (const join of laidHex.joins ?? []) {
+
+                if (!getJoinPoint(laidHex, join, 0)) continue;
+
+                const [startSide, endSide] = [join.start, join.end]
+                    .map(side => getSideIndex(side))
+                    .map(sideIndex => sideIndex >= 0 ? getSideKey(hex, sideIndex) : null);
+
+                if (!startSide || !endSide) {
+
+                    addTrack(join, 0, 1, startSide ?? endSide, stationsById.get(startSide ? join.endStation : join.startStation));
+                }
+                else if (join.town) {
+
+                    const townAt = join.townAt ?? 0.5;
+
+                    const town = addStation(getJoinPoint(laidHex, join, townAt).point, {
+                        isLarge: false,
+                        radius: TOWN_BAR_LENGTH / 2
+                    });
+
+                    addTrack(join, 0, townAt, startSide, town);
+                    addTrack(join, townAt, 1, town, endSide);
+                }
+                else {
+                    addTrack(join, 0, 1, startSide, endSide);
+                }
+            }
+        }
+
+        // Each token is on the nearest large station on its hex, however far it is, as a company's
+        // first token may have been put there before a tile with the station was laid.
+        for (const token of Ren.VisualisationContainers.getChildren(board).filter(isToken)) {
+
+            const hex = getHexAtBoardPoint(board, token.boardX, token.boardY);
+            const getDistance = station => Math.hypot(station.x - token.boardX, station.y - token.boardY);
+
+            const [station] = stations
+                .filter(({ hexKey, isLarge }) => isLarge && hex && hexKey === hex.column + "," + hex.row)
+                .sort((first, second) => getDistance(first) - getDistance(second));
+
+            station?.companyCodes.push(token.companyCode);
+        }
+
+        return { stations, tracksBySide };
+    };
+
+    /**
+     * Gets the ways from a station to the next along each line from it, the shortest first, other than
+     * by the sides of hexes already used: each with the station, the sides it uses, and its points.
+     * Track that meets at a junction runs to the same side of a hex, so using each side only once
+     * keeps routes from sharing track or a junction, and from reversing at one (the rulebook's sections
+     * 4.5.3 and 4.5.7).
+     */
+    const getWaysFrom = ({ tracksBySide }, station, usedSides) => {
+
+        const ways = [];
+
+        const follow = (track, startIndex, sides, points) => {
+
+            const end = track.ends[1 - startIndex];
+            const pointsToEnd = points.concat(startIndex === 0 ? track.points : [...track.points].reverse());
+
+            if (typeof end !== "string") {
+
+                ways.push({ station: end, sides, points: pointsToEnd });
+                return;
+            }
+
+            if (usedSides.has(end) || sides.includes(end)) return;
+
+            // On into the next hex, by any track there from the same side.
+            for (const next of tracksBySide.get(end)) {
+                if (next.hexKey !== track.hexKey) follow(next, next.ends.indexOf(end), [...sides, end], pointsToEnd);
+            }
+        };
+
+        station.tracks.forEach(track => follow(track, track.ends.indexOf(station), [], []));
+
+        return ways.sort((first, second) => first.sides.length - second.sides.length);
+    };
+
+    /**
+     * Gets a value indicating whether the run is of a whole route: one from a large station to another,
+     * by way of one of the company's bases, or from or to it (the rulebook's section 4.5.2).
+     */
+    const isRoute = ({ stops }, companyCode) =>
+        stops.length > 1 && stops[0].isLarge && stops.at(-1).isLarge &&
+        stops.some(station => station.companyCodes.includes(companyCode));
+
+    const addStop = (run, way) => ({ ...run, stops: [...run.stops, way.station], ways: [...run.ways, way] });
+
+    /**
+     * Gets the ways a run can go on from its last station, such that it can end up as a route: to no
+     * more stations than the train's number, no more than one on any hex, and not beyond one that's
+     * full of other companies' tokens (the rulebook's sections 4.5.2 to 4.5.4).
+     */
+    const getNextWays = (plan, run, sidesUsedByOthers) => {
+
+        const { stops, size } = run;
+        const last = stops.at(-1);
+
+        const isBlocked = last.companyCodes.length >= last.capacity && !last.companyCodes.includes(plan.companyCode);
+
+        if (stops.length >= size || (stops.length > 1 && isBlocked)) return [];
+
+        const usedSides = new Set([...sidesUsedByOthers, ...run.ways.flatMap(way => way.sides)]);
+
+        return getWaysFrom(plan.railways, last, usedSides)
+            .filter(way => !stops.some(stop => stop.hexKey === way.station.hexKey))
+            .filter(way => canBecomeRoute(plan, addStop(run, way), sidesUsedByOthers));
+    };
+
+    /**
+     * Gets the stations the run can go on to, the next ones or any beyond them, each with the ways
+     * there, through the fewest stations, which it stops at too.
+     */
+    const getStationsAhead = (plan, run, sidesUsedByOthers) => {
+
+        const waysByStation = new Map();
+        let runs = [run];
+
+        // All that can be reached with one more stop, and then with another, and so on.
+        while (runs.length) {
+
+            runs = runs.flatMap(reached =>
+                getNextWays(plan, reached, sidesUsedByOthers).map(way => addStop(reached, way)));
+
+            for (const { stops, ways } of runs) {
+
+                const station = stops.at(-1);
+
+                if (!waysByStation.has(station)) waysByStation.set(station, ways.slice(run.ways.length));
+            }
+        }
+
+        return [...waysByStation].map(([station, ways]) => ({ station, ways }));
+    };
+
+    const canBecomeRoute = (plan, run, sidesUsedByOthers) =>
+        isRoute(run, plan.companyCode) || getNextWays(plan, run, sidesUsedByOthers).length > 0;
+
+    const getRunEarnings = (run, companyCode) => isRoute(run, companyCode)
+        ? run.stops.reduce((total, station) => total + station.value, 0)
+        : 0;
+
+    // The colours of the trains' routes, in order, which show up on every colour of tile.
+    const ROUTE_COLOURS = ["#e6007e", "#0079ff", "#ff5a00", "#8a2be2", "#00a08a"];
+
+    const getRouteColour = (index) => ROUTE_COLOURS[index % ROUTE_COLOURS.length];
+
+    // The routes the operating company's trains are being run on, as they're chosen, or null while
+    // none are: its railways, once they've been worked out, and a run for each train, with the stations
+    // it stops at, in order, and the ways between them, of which one is selected.  The stations that
+    // can be chosen next for that, each with the ways there (see getStationsAhead), or none for its
+    // first, are its choices, and the ways it could have gone to its last station
+    // are its lastWays.  They're not saved with the game, only what they earn.
+    let routePlan = null;
+
+    /**
+     * Works out what can be chosen next in the route plan, and has it shown, on the board and in the
+     * company's turn.
+     */
+    const showRoutePlan = () => {
+
+        if (routePlan?.railways) {
+
+            const { runs, selectedIndex, railways } = routePlan;
+            const run = runs[selectedIndex];
+
+            routePlan.choices = [];
+            routePlan.lastWays = [];
+
+            if (run && routePlan.isChoosing) {
+
+                const sidesUsedByOthers = runs
+                    .filter(other => other !== run)
+                    .flatMap(other => other.ways.flatMap(way => way.sides));
+
+                if (!run.stops.length) {
+
+                    routePlan.choices = railways.stations
+                        .filter(station => station.isLarge &&
+                            canBecomeRoute(routePlan, { ...run, stops: [station] }, sidesUsedByOthers))
+                        .map(station => ({ station, ways: [] }));
+                }
+                else {
+
+                    routePlan.choices = getStationsAhead(routePlan, run, sidesUsedByOthers);
+
+                    if (run.ways.length) {
+
+                        const previous = { ...run, stops: run.stops.slice(0, -1), ways: run.ways.slice(0, -1) };
+
+                        routePlan.lastWays = getNextWays(routePlan, previous, sidesUsedByOthers)
+                            .filter(way => way.station === run.stops.at(-1));
+                    }
+                }
+            }
+        }
+
+        Ren.Messages.Requests.trainRoutesChanged.notify(routePlan);
+    };
+
+    const createRun = (trainNumber) => ({ trainNumbers: [trainNumber], size: trainNumber, stops: [], ways: [] });
+
+    /**
+     * Starts choosing routes for the company's trains, once the board and the trains are on the page.
+     */
+    const startRoutePlan = async (companyCode) => {
+
+        const plan = { companyCode, isChoosing: true, railways: null, runs: [], selectedIndex: 0, choices: [], lastWays: [] };
+
+        routePlan = plan;
+        showRoutePlan();
+
+        await waitForPieces();
+
+        // The turn has gone on, or the choosing has started again, meanwhile.
+        if (routePlan !== plan) return;
+
+        plan.runs = getHeldPieces()
+            .filter(piece => isTrain(piece) && piece.ownerCompanyCode === companyCode)
+            .map(train => Number(train.trainNumber))
+            .sort((first, second) => first - second)
+            .map(createRun);
+
+        plan.railways = getRailways(findVisualisation("BoardGame1825"));
+        showRoutePlan();
+    };
+
+    /**
+     * Starts choosing the routes again, if they're being chosen, as the track, bases or trains have
+     * been changed by hand, so they may not be possible any more.
+     */
+    const restartRoutePlan = () => {
+        if (routePlan?.isChoosing) startRoutePlan(routePlan.companyCode);
+    };
+
+    /**
+     * Keeps the route plan to the state the game is in: it's started as the company's trains are to be
+     * run, its routes still show while the dividend is decided on and paid, and then they're gone.
+     */
+    const updateRoutePlan = ({ turnPart, companyCode }) => {
+
+        const isSameCompany = routePlan !== null && routePlan.companyCode === companyCode;
+
+        if (turnPart === TURN_PARTS.RunTrains) {
+
+            if (!isSameCompany || !routePlan.isChoosing) startRoutePlan(companyCode);
+        }
+        else if (isSameCompany && [TURN_PARTS.DecideDividend, TURN_PARTS.PayDividend].includes(turnPart)) {
+
+            if (!routePlan.isChoosing) return;
+
+            routePlan.isChoosing = false;
+            showRoutePlan();
+        }
+        else if (routePlan) {
+
+            routePlan = null;
+            showRoutePlan();
+        }
+    };
+
+    const changeSelectedRun = (changes) => {
+
+        Object.assign(routePlan.runs[routePlan.selectedIndex], changes);
+        showRoutePlan();
+    };
+
+    /**
+     * Chooses the station for the selected train: its first, or one to go on to, with any stops on the
+     * way.  If it's already its last, the train goes there another way, if there is one, and if it's an
+     * earlier one, its route is taken back to there.
+     */
+    const chooseStation = (station) => {
+
+        const { runs, selectedIndex, choices, lastWays } = routePlan;
+        const run = runs[selectedIndex];
+        const stopIndex = run.stops.indexOf(station);
+
+        if (stopIndex < 0) {
+
+            const choice = choices.find(candidate => candidate.station === station);
+
+            if (choice) changeSelectedRun(run.stops.length ? choice.ways.reduce(addStop, run) : { stops: [station] });
+            return;
+        }
+
+        if (stopIndex < run.stops.length - 1) {
+
+            changeSelectedRun({ stops: run.stops.slice(0, stopIndex + 1), ways: run.ways.slice(0, stopIndex) });
+            return;
+        }
+
+        if (lastWays.length < 2) return;
+
+        const getSides = way => way.sides.join(" ");
+        const wayIndex = lastWays.findIndex(way => getSides(way) === getSides(run.ways.at(-1)));
+
+        changeSelectedRun({ ways: [...run.ways.slice(0, -1), lastWays[(wayIndex + 1) % lastWays.length]] });
+    };
+
+    const isSingle2Train = (run) => run.size === 2;
+
+    /**
+     * Joins the selected 2 train with another, to run together as a 3 train (the rulebook's section
+     * 4.5.5), on the route it has so far.
+     */
+    const joinSelectedTrain = () => {
+
+        const { runs, selectedIndex } = routePlan;
+        const run = runs[selectedIndex];
+        const otherIndex = runs.findIndex(other => other !== run && isSingle2Train(other));
+
+        Object.assign(run, { trainNumbers: [2, 2], size: 3 });
+        runs.splice(otherIndex, 1);
+        routePlan.selectedIndex = runs.indexOf(run);
+        showRoutePlan();
+    };
+
+    const splitSelectedTrain = () => {
+
+        routePlan.runs.splice(routePlan.selectedIndex, 1, createRun(2), createRun(2));
+        showRoutePlan();
+    };
+
+    /**
+     * Draws the trains' routes on the board, in the element for them, and, in the one over the tokens,
+     * the stations that can be clicked: those on the selected train's route, ringed in its colour, and
+     * those it can go to next, whose rings are dashed.
+     */
+    const drawRoutes = (routesElement, stationsElement, plan) => {
+
+        routesElement.replaceChildren(...(plan?.runs ?? []).flatMap((run, index) => {
+
+            if (!run.ways.length) return [];
+
+            const points = run.ways.flatMap(way => way.points).map(point => point.x + "," + point.y).join(" ");
+
+            // Edged in white.
+            return [["#fff", TRACK_WIDTH + 4], [getRouteColour(index), TRACK_WIDTH - 1]].map(([stroke, width]) =>
+                createSvgElement("polyline", {
+                    points,
+                    fill: "none",
+                    stroke,
+                    "stroke-width": width,
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                }));
+        }));
+
+        const run = plan?.isChoosing ? plan.runs[plan.selectedIndex] : null;
+
+        if (!run) {
+
+            stationsElement.replaceChildren();
+            return;
+        }
+
+        const choices = new Set(plan.choices.map(choice => choice.station));
+
+        stationsElement.replaceChildren(...[...run.stops, ...choices].map(station => {
+
+            const { x, y, radius, value } = station;
+            const isChoice = choices.has(station);
+
+            const group = createSvgElement("g", {
+                class: "board-game-1825__route-station" + (isChoice ? " board-game-1825__route-station--choice" : "")
+            });
+
+            const title = createSvgElement("title", {});
+            title.textContent = formatPounds(value);
+
+            const ring = createSvgElement("circle", {
+                cx: x,
+                cy: y,
+                r: radius + 2,
+                fill: "none",
+                stroke: getRouteColour(plan.selectedIndex),
+                "stroke-width": 5
+            });
+
+            if (isChoice) ring.setAttribute("stroke-dasharray", "9 5");
+
+            group.append(
+                title,
+                createSvgElement("circle", { cx: x, cy: y, r: radius + 2, fill: "transparent", stroke: "#fff", "stroke-width": 8 }),
+                ring
+            );
+
+            // Not the board's drag, which would take the click.
+            group.addEventListener("pointerdown", event => event.stopPropagation());
+            group.addEventListener("click", () => chooseStation(station));
+
+            return group;
+        }));
+    };
+
+    /**
+     * Gets what's to be done for the selected train's route, as a prompt.
+     */
+    const getRoutePrompt = ({ companyCode, runs, selectedIndex, choices, lastWays }) => {
+
+        const run = runs[selectedIndex];
+        const train = "the " + run.trainNumbers.join("+") + " train";
+
+        if (!run.stops.length) {
+
+            if (choices.length) return "Click the station " + train + " starts from.";
+
+            return "There's no " + (runs.some(other => other.stops.length) ? "other " : "") + "route for " + train + ".";
+        }
+
+        // Only offered stations it can make a route by, so one that can't go on is one.
+        const next = !choices.length ? "That's as far as it can go."
+            : isRoute(run, companyCode) ? "Click another station, or stop there."
+            : "Click where it goes to, or a stop on the way.";
+
+        return next + (lastWays.length > 1 ? " Click the last again to go another way." : "");
+    };
+
+    /**
      * Creates the company's turn, shown in a small popup window (isPopup), which is dragged by it: the
      * company that's operating, on a band of its colour, with its director's name, the parts of its
      * turn, with the one it's at marked, and what's to be done in that, with a button or two that go on
-     * to the next.  It's hidden, with its window, except while a company is operating.
+     * to the next.  While it's to run its trains, they're on its band, each with what its route earns,
+     * to select the one to choose a route for (see routePlan).  It's hidden, with its window, except
+     * while a company is operating.
      */
     const createCompanyTurn = (_tabularData, visualisation) => {
 
@@ -5235,9 +5766,12 @@
         const companyName = document.createElement("span");
         companyName.classList.add("board-game-1825-company-turn__name");
 
+        const trains = document.createElement("div");
+        trains.classList.add("board-game-1825-company-turn__trains");
+
         const director = document.createElement("span");
 
-        company.append(companyName, director);
+        company.append(companyName, trains, director);
 
         const parts = document.createElement("ol");
         parts.classList.add("board-game-1825-company-turn__parts");
@@ -5262,7 +5796,115 @@
             if (event.button === 0 && !event.target.closest("button")) dragPopupWindow(element, event);
         });
 
-        Ren.Messages.Requests.gameStateChanged.handle(({ stage, turnPart, companyCode, playerNumber }) => {
+        /**
+         * Shows what's to be done, as a prompt, with buttons, each with its text, what clicking it
+         * does, and whether it can't be clicked yet (isDisabled).
+         */
+        const showActions = (prompt, buttons) => {
+
+            const promptElement = document.createElement("span");
+            promptElement.classList.add("board-game-1825-company-turn__prompt");
+            promptElement.textContent = prompt;
+
+            actions.replaceChildren(promptElement, ...buttons.map(({ text, onClick, isDisabled = false }) => {
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.classList.add("board-game-1825-company-turn__button");
+                button.textContent = text;
+                button.disabled = isDisabled;
+                button.addEventListener("click", onClick);
+
+                return button;
+            }));
+        };
+
+        const showTrains = (plan) => trains.replaceChildren(...(plan?.runs ?? []).map((run, index) => {
+
+            const name = run.trainNumbers.join("+");
+            const earnings = getRunEarnings(run, plan.companyCode);
+            const isSelected = plan.isChoosing && index === plan.selectedIndex;
+
+            const train = document.createElement("button");
+            train.type = "button";
+            train.classList.add("board-game-1825-company-turn__train");
+            train.classList.toggle("board-game-1825-company-turn__train--selected", isSelected);
+            train.style.setProperty("--route-colour", getRouteColour(index));
+            train.textContent = name + (earnings ? ": " + formatPounds(earnings) : "");
+            train.title = "Choose the " + name + " train's route";
+            train.disabled = !plan.isChoosing;
+
+            train.addEventListener("click", () => {
+
+                plan.selectedIndex = index;
+                showRoutePlan();
+            });
+
+            return train;
+        }));
+
+        /**
+         * Shows what's to be done to run the trains: choose the selected one's route, and then go on,
+         * once every route that's been started is a whole one.  A train needn't be run.  Without any
+         * earnings, there's no dividend to decide on.
+         */
+        const showRunningActions = (plan) => {
+
+            const skipButton = {
+                text: "Skip",
+                onClick: () => Ren.Messages.Requests.companyTurnPartFinished.notify(TURN_PARTS.RunTrains, TURN_PARTS.BuyTrains)
+            };
+
+            if (!plan.runs.length) {
+
+                showActions(plan.railways ? "It has no trains to run." : "Looking at the railways.", [skipButton]);
+                return;
+            }
+
+            const { companyCode, runs, selectedIndex } = plan;
+            const run = runs[selectedIndex];
+            const buttons = [];
+
+            if (run.stops.length) {
+
+                buttons.push({
+                    text: "Undo",
+                    onClick: () => changeSelectedRun({ stops: run.stops.slice(0, -1), ways: run.ways.slice(0, -1) })
+                });
+            }
+
+            if (run.trainNumbers.length > 1) buttons.push({ text: "Split", onClick: splitSelectedTrain });
+            else if (isSingle2Train(run) && runs.filter(isSingle2Train).length > 1) buttons.push({ text: "Join 2+2", onClick: joinSelectedTrain });
+
+            const startedRuns = runs.filter(candidate => candidate.stops.length);
+            const earnings = runs.reduce((total, candidate) => total + getRunEarnings(candidate, companyCode), 0);
+
+            buttons.push(!startedRuns.length ? skipButton : {
+                text: "Done" + (earnings ? ": " + formatPounds(earnings) : ""),
+                isDisabled: !startedRuns.every(candidate => isRoute(candidate, companyCode)),
+                onClick: () => {
+
+                    Ren.Messages.Requests.trainsRun.notify(earnings);
+                    Ren.Messages.Requests.companyTurnPartFinished.notify(TURN_PARTS.RunTrains, TURN_PARTS.DecideDividend);
+                }
+            });
+
+            showActions(getRoutePrompt(plan), buttons);
+        };
+
+        Ren.Messages.Requests.trainRoutesChanged.handle(plan => {
+
+            // It may have changed again since.
+            if (plan !== routePlan) return;
+
+            showTrains(plan);
+
+            if (plan?.isChoosing) showRunningActions(plan);
+        });
+
+        Ren.Messages.Requests.gameStateChanged.handle(({ stage, turnPart, companyCode, playerNumber, companyEarnings }) => {
+
+            updateRoutePlan({ turnPart, companyCode });
 
             const partIndex = COMPANY_TURN_PARTS.indexOf(turnPart);
             const isOperating = stage === GAME_STAGES.RailwayOperation && partIndex >= 0 && Boolean(companyCode);
@@ -5287,24 +5929,18 @@
                 else item.removeAttribute("aria-current");
             });
 
-            const { prompt, buttons } = getCompanyTurnPart(turnPart, companyCode);
+            if (turnPart === TURN_PARTS.RunTrains) {
 
-            const promptElement = document.createElement("span");
-            promptElement.classList.add("board-game-1825-company-turn__prompt");
-            promptElement.textContent = prompt;
+                showRunningActions(routePlan);
+                return;
+            }
 
-            actions.replaceChildren(promptElement, ...buttons.map(({ text, next }) => {
+            const { prompt, buttons } = getCompanyTurnPart(turnPart, companyEarnings);
 
-                const button = document.createElement("button");
-                button.type = "button";
-                button.classList.add("board-game-1825-company-turn__button");
-                button.textContent = text;
-
-                button.addEventListener("click", () =>
-                    Ren.Messages.Requests.companyTurnPartFinished.notify(turnPart, next));
-
-                return button;
-            }));
+            showActions(prompt, buttons.map(({ text, next }) => ({
+                text,
+                onClick: () => Ren.Messages.Requests.companyTurnPartFinished.notify(turnPart, next)
+            })));
         });
 
         // The game state, if it was created first, may already have said what it is.
@@ -5346,6 +5982,22 @@
     };
 
     /**
+     * Gets the hex as it's been laid: the uppermost tile on it, turned as it is, as a board hex's
+     * settings (see getTileHex), or the hex itself if it has none.
+     */
+    const getLaidHex = (board, hex) => {
+
+        const tile = Ren.VisualisationContainers.getChildren(board)
+            .filter(child => child.visualisationTypeName === "BoardGame1825Tile" &&
+                child.column === hex.column && child.row === hex.row)
+            .pop();
+
+        const tileType = tile && getTileType(tile.tileCode);
+
+        return tileType ? getTileHex(tileType, tile.rotation) : hex;
+    };
+
+    /**
      * Gets where a token dropped at the given point on the board, in its units, goes: the centre of
      * the nearest station, on the hex there or the uppermost tile on it, or of the hex, if it's
      * near enough, within the snap distance, and otherwise the point itself.
@@ -5357,13 +6009,7 @@
 
         if (hex) {
 
-            const tile = Ren.VisualisationContainers.getChildren(board)
-                .filter(child => child.visualisationTypeName === "BoardGame1825Tile" &&
-                    child.column === hex.column && child.row === hex.row)
-                .pop();
-
-            const tileType = tile && getTileType(tile.tileCode);
-            const { largeStations = [] } = tileType ? getTileHex(tileType, tile.rotation) : hex;
+            const { largeStations = [] } = getLaidHex(board, hex);
             const hexCentre = getHexCentre(hex.column, hex.row);
 
             const centres = largeStations
@@ -6220,6 +6866,8 @@
 
         Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
         arrangePlayers();
+
+        if (isTrain(visualisation)) restartRoutePlan();
 
         // What's for sale may have changed.
         refreshGameState?.();
