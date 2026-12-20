@@ -4762,19 +4762,21 @@
     /**
      * Moves the company's token on the share price index to where its earnings, paid as a dividend
      * or not, take it (see getNextSharePrice), into the first place in its square that no other
-     * token's in.  Returns the price it was and the price it is now, or null if it's not on the index.
+     * token's in.  It moves at once, so a game saved meanwhile is right, and is then shown moving, with
+     * the index's tab shown while it does.  Returns the promise of its having been shown, which the
+     * game needn't wait for.  The price staying the same isn't shown.
      */
     const changeSharePrice = (companyCode, earnings, isPaid) => {
 
         const token = getIndexToken(companyCode);
         const index = findVisualisation("BoardGame1825SharePriceIndex");
 
-        if (!token || !index) return null;
+        if (!token || !index) return Promise.resolve();
 
         const price = getSpiPrice(token);
         const nextPrice = getNextSharePrice(price, earnings, isPaid);
 
-        if (nextPrice === price) return { price, nextPrice };
+        if (nextPrice === price) return Promise.resolve();
 
         const others = Ren.VisualisationCollection.getVisualisations().filter(piece =>
             piece !== token && isToken(piece) && Number.isFinite(piece.spiX) && Number.isFinite(piece.spiY));
@@ -4790,9 +4792,35 @@
             place += step;
         }
 
+        // The tab first, so the token's showing where it's shown moving from.
+        showTabOf(index);
+        const cover = coverTokens([token]);
+
         movePiece(token, index, null, getSpiPlace(nextPrice, place), applyTokenPosition);
 
-        return { price, nextPrice };
+        return (async () => {
+
+            try {
+                await wait(TOKEN_PAUSE);
+                await cover.show(token);
+                await wait(SHARE_PRICE_PAUSE);
+            }
+            finally {
+                cover.finish();
+            }
+        })();
+    };
+
+    /**
+     * Shows the tile tray's tab for yellow tiles, if it's not showing already.
+     */
+    const showYellowTiles = () => {
+
+        const header = document.querySelector(".board-game-1825-tile-tray__tiles--yellow")
+            ?.closest(".ren-tabbed-module__tab")
+            ?.querySelector(":scope > .ren-tabbed-module__tab-header");
+
+        if (header && !header.parentElement.classList.contains("ren-tabbed-module__tab--selected")) header.click();
     };
 
     /**
@@ -4806,6 +4834,10 @@
     const TOKEN_MOVE_TIME = 900;
     const TOKEN_PAUSE = 400;
     const TOKEN_INTERVAL = 120;
+
+    // How long, in milliseconds, a company's token waits on the share price index once it's been
+    // shown moving on it.
+    const SHARE_PRICE_PAUSE = 1200;
 
     const findVisualisation = (typeName) =>
         Ren.VisualisationCollection.getVisualisations().find(visualisation => visualisation.visualisationTypeName === typeName);
@@ -5251,6 +5283,9 @@
             state.playerNumber = getDirectorNumber(nextCode) ?? null;
             [state.turnPart] = COMPANY_TURN_PARTS;
             showState();
+
+            // Ready for laying track, which the turn starts with.
+            showYellowTiles();
         };
 
         // It's shown with the next part of the turn, which comes straight after.
@@ -5282,9 +5317,7 @@
                 if (isPaid) payDividend(companyCode, earnings);
                 else if (earnings) transferMoney({ payer: CREDITS_SUPPLY, payee: companyCode, amount: earnings });
 
-                const change = changeSharePrice(companyCode, earnings, isPaid);
-
-                if (change) Ren.PopupSuccessMessage(companyCode + "'s shares " + describeSharePriceChange(change.price, change.nextPrice));
+                changeSharePrice(companyCode, earnings, isPaid);
             }
 
             state.turnPart = nextTurnPart;
@@ -5326,7 +5359,10 @@
                 startNextCompanyTurn(null);
             }
             finally {
-                previousTabHeader?.click();
+
+                // Unless a company's turn has started, with the yellow tiles shown for it.
+                if (!COMPANY_TURN_PARTS.includes(state.turnPart)) previousTabHeader?.click();
+
                 isFormingCompanies = false;
             }
         };
