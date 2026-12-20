@@ -869,6 +869,11 @@
     pointer-events: none;
 }
 
+/* A train that's out of the game (see isTrainOutOfGame) isn't shown, whatever Ren's set. */
+.ren-report-popup-window.board-game-1825-out-of-game {
+    display: none !important;
+}
+
 /* A token (see createToken), at --token-x and --token-y in what it's on.  Ren stretches the height
    of each visualisation in a popup that fills its space, tokens included, which this is as specific
    as, by naming its class twice.  Touches drag it rather than scroll the page. */

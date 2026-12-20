@@ -3339,6 +3339,14 @@
         picture.innerHTML = train.picture;
         svg.appendChild(picture);
 
+        // It's not shown once it's out of the game, which depends on the phase, as a game that's opened
+        // may be in another.  Its popup window may not be there yet.
+        const showWhetherInGame = () =>
+            getCardWindow(visualisation)?.classList.toggle("board-game-1825-out-of-game", isTrainOutOfGame(visualisation));
+
+        Ren.Messages.Requests.gameStateChanged.handle(showWhetherInGame);
+        setTimeout(showWhetherInGame);
+
         return {
             element: card
         };
@@ -3954,7 +3962,7 @@
             }
 
             default: return {
-                prompt: "Buy any trains.",
+                prompt: getBuyTrainsPrompt(companyCode),
                 buttons: [{ text: "Done", next: null }]
             };
         }
@@ -5194,7 +5202,8 @@
          * Starts the turn of the company to operate after the one given, or of the first, for null,
          * which its director takes.  After the last, the operating round is over, and the next share
          * dealing round starts, with the player who has the Priority Deal.  That's after only one
-         * operating round, as it's always Phase One so far (the rulebook's section 6.1).
+         * operating round, whatever the phase, as more than one isn't in the game yet (the rulebook's
+         * section 6.1).
          */
         const startNextCompanyTurn = (companyCode) => {
 
@@ -6918,20 +6927,311 @@
     };
 
     /**
+     * Shows why a card can't go where it was dropped, with the given title, unless a message is
+     * already showing.
+     */
+    const showReason = (reason, title) => {
+
+        if (document.querySelector(".ren-popup-message")) return;
+
+        Ren.PopupErrorMessage(Ren.HtmlUtils.escapeHtml(reason), { title });
+    };
+
+    // How many trains a company may own in each phase (the rulebook's section 4.7).  One that has as
+    // many can't buy another, not even the first 5 train, though that makes its 2 trains obsolete
+    // (section 4.6.4).
+    const TRAIN_LIMITS = Object.freeze({
+        [GAME_PHASES.One]: 4,
+        [GAME_PHASES.Two]: 4,
+        [GAME_PHASES.Three]: 3
+    });
+
+    // The smallest of the trains that are new in each phase, as the trains are sold in order of size,
+    // and one of a new size starts the phase (except for the 4 trains), so any smaller one the bank
+    // has must have been given back to it (the rulebook's sections 4.6 and 4.7).
+    const FIRST_NEW_TRAINS = Object.freeze({
+        [GAME_PHASES.One]: 2,
+        [GAME_PHASES.Two]: 3,
+        [GAME_PHASES.Three]: 5
+    });
+
+    const getPhase = () => currentGameState?.phase ?? GAME_PHASES.One;
+
+    const getTrainNumber = (card) => Number(card.trainNumber);
+
+    const getTrainPrice = (card) => TRAINS.find(train => train.number === getTrainNumber(card))?.price ?? 0;
+
+    const getCompanyTrains = (companyCode) => Ren.VisualisationCollection.getVisualisations()
+        .filter(piece => isTrain(piece) && piece.ownerCompanyCode === companyCode);
+
+    /**
+     * Gets a value indicating whether the train is out of the game: a 2 train in Phase Three, when
+     * they're obsolete and have been removed (the rulebook's section 4.7.3).  None of them are the
+     * bank's by then, as they'd all been bought before any 3 train could be.
+     */
+    const isTrainOutOfGame = (card) =>
+        isTrain(card) && getTrainNumber(card) === 2 && !isHeld(card) && getPhase() === GAME_PHASES.Three;
+
+    /**
+     * Gets the bank's trains that can be bought: all of the smallest size it has of those that are
+     * new in this phase or later, and any smaller ones, which companies must have given back to it,
+     * as they can be bought instead (the rulebook's sections 1.14, 4.6.1 and 6.3.4).
+     */
+    const getTrainsForSale = () => {
+
+        const firstNew = FIRST_NEW_TRAINS[getPhase()];
+
+        const banks = Ren.VisualisationCollection.getVisualisations()
+            .filter(piece => isTrain(piece) && !isHeld(piece) && !isTrainOutOfGame(piece));
+
+        const nextNew = Math.min(...banks.map(getTrainNumber).filter(number => number >= firstNew));
+
+        return banks.filter(card => getTrainNumber(card) < firstNew || getTrainNumber(card) === nextNew);
+    };
+
+    /**
+     * Describes the trains as the sizes of them there are, with their prices, as "a 3 train (£300)
+     * or a 5 train (£550)", for example.
+     */
+    const describeTrains = (cards) => [...new Set(cards.map(getTrainNumber))]
+        .sort((first, second) => first - second)
+        .map(number => "a " + number + " train (" + formatPounds(getTrainPrice({ trainNumber: number })) + ")")
+        .join(" or ");
+
+    /**
+     * Gets why the company can't buy the bank's train now, or null if it can.  It can only buy at the
+     * end of its turn, a train that's for sale, if it has fewer than its limit and the credits for it
+     * (the rulebook's section 4.6).
+     */
+    const getReasonNotToBuyTrain = (card, companyCode) => {
+
+        const state = currentGameState;
+
+        if (state?.stage !== GAME_STAGES.RailwayOperation || state.turnPart !== TURN_PARTS.BuyTrains) {
+            return "Trains are only bought at the end of a company's turn, after it's run its trains.";
+        }
+
+        if (companyCode !== state.companyCode) return "It's " + state.companyCode + "'s turn to buy trains.";
+
+        const trainsForSale = getTrainsForSale();
+
+        if (!trainsForSale.includes(card)) {
+
+            return trainsForSale.length
+                ? "That isn't for sale yet. What's for sale is " + describeTrains(trainsForSale) + "."
+                : "There are no trains left to buy.";
+        }
+
+        const limit = TRAIN_LIMITS[getPhase()];
+
+        if (getCompanyTrains(companyCode).length >= limit) {
+            return companyCode + " has " + limit + " trains already, which is as many as a company can have now.";
+        }
+
+        const price = getTrainPrice(card);
+        const credits = getFormedCompany(companyCode)?.credits ?? 0;
+
+        if (credits < price) return "It costs " + formatPounds(price) + ", and " + companyCode + " has only " + formatPounds(credits) + ".";
+
+        return null;
+    };
+
+    /**
+     * Gets what's to be done in the part of the company's turn where it buys trains.
+     */
+    const getBuyTrainsPrompt = (companyCode) => {
+
+        const trainsForSale = getTrainsForSale();
+        const credits = formatPounds(getFormedCompany(companyCode)?.credits ?? 0);
+
+        if (!trainsForSale.length) return "There are no trains left to buy.";
+
+        if (getCompanyTrains(companyCode).length >= TRAIN_LIMITS[getPhase()]) return "It has as many trains as it can have.";
+
+        return "To buy " + describeTrains(trainsForSale) + ", drag it onto " + companyCode + ", which has " + credits + ".";
+    };
+
+    /**
+     * Puts the train back with the bank's, on top of one of the same size, or of any other, a little to
+     * the right and down, at the size it was there.
+     */
+    const returnTrainToBank = (card) => {
+
+        const popupWindow = getCardWindow(card);
+        const others = Ren.VisualisationCollection.getVisualisations()
+            .filter(piece => piece !== card && isTrain(piece) && !isHeld(piece) && !isTrainOutOfGame(piece));
+
+        const other = others.find(piece => getTrainNumber(piece) === getTrainNumber(card)) ?? others[0];
+
+        delete card.ownerCompanyCode;
+        delete card.playerNumber;
+
+        if (popupWindow) {
+
+            popupWindow.classList.remove("board-game-1825-held-card");
+
+            if (card.bankWidth) setCardWidth(card, popupWindow, card.bankWidth);
+
+            const rect = getCardWindow(other)?.getBoundingClientRect();
+
+            if (rect) {
+
+                card.popup.setLeftPos(Math.round(rect.left + window.scrollX + 8));
+                card.popup.setTopPos(Math.round(rect.top + window.scrollY + 8));
+                Ren.PopupWindowOrder.bringToFront(popupWindow);
+            }
+        }
+
+        delete card.bankWidth;
+
+        Ren.VisualisationSettingsSynchroniser.commitChange(card);
+    };
+
+    /**
+     * Starts the phase that buying the train starts, if it's a later one than the game's in (the
+     * rulebook's section 4.7).  In Phase Three, the 2 trains are removed from the game, and any
+     * company with more trains than the limit gives its smallest back to the bank, which can sell
+     * them again, without being paid for them (sections 4.7.3 and 6.3.4).
+     */
+    const startPhaseOf = (card) => {
+
+        const phases = Object.values(GAME_PHASES);
+        const phase = getTrainNumber(card) >= FIRST_NEW_TRAINS[GAME_PHASES.Three] ? GAME_PHASES.Three
+            : getTrainNumber(card) >= FIRST_NEW_TRAINS[GAME_PHASES.Two] ? GAME_PHASES.Two
+            : GAME_PHASES.One;
+
+        if (phases.indexOf(phase) <= phases.indexOf(getPhase())) return;
+
+        currentGameState.phase = phase;
+
+        const news = ["Phase " + phase + " has started: " + (phase === GAME_PHASES.Two
+            ? "green tiles can be laid now."
+            : "russet tiles can be laid now, and the 2 trains are obsolete, so they're out of the game.")];
+
+        if (phase === GAME_PHASES.Three) {
+
+            Ren.VisualisationCollection.getVisualisations()
+                .filter(piece => isTrain(piece) && getTrainNumber(piece) === 2 && isHeld(piece))
+                .forEach(piece => {
+
+                    delete piece.ownerCompanyCode;
+                    delete piece.playerNumber;
+                    getCardWindow(piece)?.classList.remove("board-game-1825-held-card");
+                    Ren.VisualisationSettingsSynchroniser.commitChange(piece);
+                });
+
+            const limit = TRAIN_LIMITS[phase];
+
+            for (const { code } of playersVisualisation?.companies ?? []) {
+
+                const surplus = getCompanyTrains(code)
+                    .sort((first, second) => getTrainNumber(first) - getTrainNumber(second))
+                    .slice(0, Math.max(getCompanyTrains(code).length - limit, 0));
+
+                surplus.forEach(returnTrainToBank);
+
+                if (surplus.length) {
+                    news.push(code + " had more than " + limit + " trains, so it's given " +
+                        surplus.map(train => "a " + getTrainNumber(train) + " train").join(" and ") + " back to the bank.");
+                }
+            }
+        }
+
+        Ren.PopupSuccessMessage(news.map(Ren.HtmlUtils.escapeHtml).join("<br>"));
+    };
+
+    /**
+     * Has the company buy the bank's train, whose director is the given player: it's the company's,
+     * and it pays the bank for it in company credits, at once, while that's shown, and any phase that
+     * buying it starts starts.
+     */
+    const buyTrain = (card, companyCode, playerNumber) => {
+
+        card.bankWidth = getCardWindow(card).clientWidth;
+        card.ownerCompanyCode = companyCode;
+        card.playerNumber = playerNumber;
+
+        Ren.VisualisationSettingsSynchroniser.commitChange(card);
+
+        transferMoney({ payer: companyCode, payee: CREDITS_SUPPLY, amount: getTrainPrice(card) });
+
+        startPhaseOf(card);
+        arrangePlayers();
+        restartRoutePlan();
+        refreshGameState?.();
+    };
+
+    /**
+     * Gets the company whose place, on the player's panel, is nearest the given point on the screen,
+     * of those they're the director of, or null if they're none's.
+     */
+    const getDirectedCompanyAt = (playerNumber, x, y) => {
+
+        const holdings = getPlayerPanelAt(x, y)?.querySelector(".board-game-1825-player__holdings");
+
+        if (!holdings) return null;
+
+        const holdingsX = x - holdings.getBoundingClientRect().left;
+
+        const [place] = (companyPlacesByPlayer.get(playerNumber) ?? [])
+            .filter(({ companyCode }) => getDirectorNumber(companyCode) === playerNumber)
+            .sort((first, second) => Math.abs(first.centreX - holdingsX) - Math.abs(second.centreX - holdingsX));
+
+        return place?.companyCode ?? null;
+    };
+
+    /**
+     * Deals with a train dropped on the player's panel, or elsewhere, for null, with its centre at
+     * the given point on the screen.  One of the bank's dropped on the panel is bought by the company
+     * there that they're the director of, the nearest if there are several, if it can buy it (see
+     * getReasonNotToBuyTrain), or else goes back to where it was.  Dropped elsewhere, it stays there.
+     * A company's goes back to it, as companies' trading trains between them isn't in the game yet,
+     * and they can't give them back to the bank.
+     */
+    const dropTrain = (card, playerNumber, x, y, startLeft, startTop) => {
+
+        const companyCode = playerNumber === null ? null : getDirectedCompanyAt(playerNumber, x, y);
+
+        if (isHeld(card)) {
+
+            arrangePlayers();
+
+            if (companyCode === card.ownerCompanyCode) return;
+
+            showReason(companyCode
+                ? "Companies can't sell trains to each other yet."
+                : "A company can't give its trains back to the bank.", "Can't be moved");
+
+            return;
+        }
+
+        // One of the bank's can be put anywhere.
+        if (playerNumber === null) return;
+
+        const reason = companyCode
+            ? getReasonNotToBuyTrain(card, companyCode)
+            : getPlayerName(playerNumber) + " isn't the director of any company.";
+
+        if (reason === null) {
+
+            buyTrain(card, companyCode, playerNumber);
+            return;
+        }
+
+        card.popup.setLeftPos(startLeft);
+        card.popup.setTopPos(startTop);
+        arrangePlayers();
+
+        showReason(reason, "Can't be bought");
+    };
+
+    /**
      * Deals with a private company or share certificate dropped on the player's panel, or elsewhere,
      * for null, while shares are being dealt in.  One of the bank's is bought by the player whose
      * panel it is, if they can buy it, or else goes back to where it was, as does a player's dropped
      * anywhere but on their own panel, as they can't deal with each other, and can't sell yet.
      */
     const dropCardInShareDealing = (card, playerNumber, startLeft, startTop) => {
-
-        const showReason = (reason, title) => {
-
-            // It's already showing one.
-            if (document.querySelector(".ren-popup-message")) return;
-
-            Ren.PopupErrorMessage(Ren.HtmlUtils.escapeHtml(reason), { title });
-        };
 
         if (isHeld(card)) {
 
@@ -6974,12 +7274,10 @@
 
     /**
      * Puts a card dragged within or out of the players' section, or into it, where it was dropped:
-     * a share certificate or private company dropped on a player's panel is theirs, and a train
-     * belongs to the company there they're the director of, the nearest if there are several.  A
-     * card dropped anywhere else is no one's, stays there, and is the size it was before it was held.
-     * A train dropped on a player who's no company's director goes back to where it was.  While shares
+     * a share certificate or private company dropped on a player's panel is theirs.  A card dropped
+     * anywhere else is no one's, stays there, and is the size it was before it was held.  While shares
      * are being dealt in, certificates and private companies are bought instead (see
-     * dropCardInShareDealing).
+     * dropCardInShareDealing), and trains are only ever bought (see dropTrain).
      */
     const dropCard = (visualisation, popupWindow, startLeft, startTop) => {
 
@@ -6992,6 +7290,12 @@
         if (currentGameState?.stage === GAME_STAGES.ShareDealing && (isShare(visualisation) || isPrivateCompany(visualisation))) {
 
             dropCardInShareDealing(visualisation, playerNumber, startLeft, startTop);
+            return;
+        }
+
+        if (isTrain(visualisation)) {
+
+            dropTrain(visualisation, playerNumber, centreX, centreY, startLeft, startTop);
             return;
         }
 
@@ -7018,26 +7322,6 @@
         }
         else {
 
-            if (isTrain(visualisation)) {
-
-                const holdings = getPlayerPanelAt(centreX, centreY).querySelector(".board-game-1825-player__holdings");
-                const x = centreX - holdings.getBoundingClientRect().left;
-
-                const [place] = (companyPlacesByPlayer.get(playerNumber) ?? [])
-                    .filter(({ companyCode }) => getDirectorNumber(companyCode) === playerNumber)
-                    .sort((first, second) => Math.abs(first.centreX - x) - Math.abs(second.centreX - x));
-
-                if (!place) {
-
-                    visualisation.popup.setLeftPos(startLeft);
-                    visualisation.popup.setTopPos(startTop);
-                    arrangePlayers();
-                    return;
-                }
-
-                visualisation.ownerCompanyCode = place.companyCode;
-            }
-
             visualisation.playerNumber = playerNumber;
 
             if (!wasHeld) visualisation.bankWidth = popupWindow.clientWidth;
@@ -7045,8 +7329,6 @@
 
         Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
         arrangePlayers();
-
-        if (isTrain(visualisation)) restartRoutePlan();
 
         // What's for sale may have changed.
         refreshGameState?.();
