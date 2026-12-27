@@ -80,8 +80,9 @@ body {
   margin-bottom: 0.75rem;
 }
 
-/* Tile group titles in ordinary case, not Ren's small capitals. */
+/* Tile group titles in ordinary case, not Ren's small capitals, and monospace. */
 .ren-tile-group__title {
+  font-family: monospace;
   font-variant: normal;
 }
 
