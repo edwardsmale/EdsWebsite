@@ -49,12 +49,16 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 app.UseWebOptimizer();
 app.UseRouting();
 
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// The music player that was here is now Continua, a site of its own.
+app.MapGet("/Temper", () => Results.Redirect("https://www.continuamusic.com/", permanent: true));
 
 // Every page is a Ren web report: / is the Home report and /{reportName} the report of that name
 // (see WebReportController).  Static files are matched first.

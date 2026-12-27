@@ -47,14 +47,14 @@
             "clientSide": true,
             "containerOrder": 2,
             "containerVisualisationId": "home-menu",
-            "imageUrl": "temper-icon.svg",
+            "imageUrl": "continua-icon.svg",
             "showRowAndColumnHeadings": true,
             "showTabTitles": true,
             "suppressLoadingAnimation": true,
             "tabbedModuleTabId": null,
             "tabularDataTransformers": [],
-            "title": "Temper",
-            "url": "/Temper"
+            "title": "Continua",
+            "url": "https://www.continuamusic.com/"
         },
         {
             "visualisationTypeName": "LinkTile",
