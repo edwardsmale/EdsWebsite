@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 462 144">
+  <!-- Each piece has a thin edge of its own colour, so that no gap shows between it and its neighbours. -->
+  <g stroke-width=".5" stroke-linejoin="round">
+    <!-- R -->
+    <path fill="#a189c9" stroke="#a189c9" d="M34.4 40H72L56 134H19V124Z"/>
+    <path fill="#33b8b3" stroke="#33b8b3" d="M78 8.6L132 7.4Q137 7.4 140.500 11L155.500 28.500Q158 31 158 35V40H72Z"/>
+    <path fill="#32c5d7" stroke="#32c5d7" d="M78 8.600H85Q87.500 8.600 89 10.500L112 40H72Z"/>
+    <path fill="#21aecd" stroke="#21aecd" d="M40 8.900L78 8.600L72.500 40H34.400Z"/>
+    <path fill="#29bdae" stroke="#29bdae" d="M142 40L154.500 29.500Q158 32 158 35V40Z"/>
+    <path fill="#f7b948" stroke="#f7b948" d="M112 40H142L131 51Q127 55 123.500 55Z"/>
+    <path fill="#b2d338" stroke="#b2d338" d="M142 40H158L155 66Q154 75 148 79.500L143 83L123.500 55Q127 55 131 51Z"/>
+    <path fill="#b2e05a" stroke="#b2e05a" d="M123.500 55L143 78Q145 81 142.500 83.500L122.500 100.500L100 76L121 57.500Z"/>
+    <path fill="#b2c33e" stroke="#b2c33e" d="M100.500 75.500L122 101L91 125.500L71 101Z"/>
+    <path fill="#fe6f70" stroke="#fe6f70" d="M122.300 100.700L140 118.500Q142 120.500 142 124L141 134.300H103Q97 134.300 94 130L91 125.500Z"/>
+    <!-- E -->
+    <path fill="#fe6f70" stroke="#fe6f70" d="M218 9H293L288 40H212Z"/>
+    <path fill="#feb945" stroke="#feb945" d="M209 56H266L261 83.500H205Z"/>
+    <path fill="#a189c9" stroke="#a189c9" d="M201 102.500H278L273 134H196Z"/>
+    <path fill="#b2e05b" stroke="#b2e05b" d="M180 9H218L196 134H159V122Z"/>
+    <path fill="#b2c33e" stroke="#b2c33e" d="M180 9H218L212.500 40H174.300Z"/>
+    <path fill="#b2d336" stroke="#b2d336" d="M171.300 56H209.700L204.900 83.500H166.200Z"/>
+    <path fill="#9fc950" stroke="#9fc950" d="M162.800 102.300H201.600L196 134H159V122Z"/>
+    <!-- N -->
+    <path fill="#b2e05b" stroke="#b2e05b" d="M313.300 18L342 60L343 65L331 134H294V123Z"/>
+    <path fill="#fe6f70" stroke="#fe6f70" d="M412.500 9H450L430 121L400.500 80V76Z"/>
+    <path fill="#a189c9" stroke="#a189c9" d="M315 9L346 7.600Q351 7.600 354 11.500L365 28L398 73Q400 76 400 79L430 121V126L428 134.300L404 135.600Q394 135.600 389 130Q386 127 379 114.500L344 65L316 24Q313.500 20 314 16Z"/>
+    <path fill="#9283a7" stroke="#9283a7" d="M315 9L353 8.600L344 61H342L316 24Q313.500 20 314 16Z"/>
+    <path fill="#a16cab" stroke="#a16cab" d="M400 79H401L430 121V126L428 134.300H391Z"/>
+  </g>
+</svg>

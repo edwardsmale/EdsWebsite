@@ -85,6 +85,27 @@ body {
   font-variant: normal;
 }
 
+/* A link tile whose image is a logo that says its name (its moduleCssClass is logo-tile): the logo
+   fills the tile, and the title is only for screen readers. */
+.logo-tile .ren-link-tile__image {
+  width: 100%;
+  object-fit: contain;
+}
+
+/* For a bold logo, which would look larger than the others. */
+.logo-tile--smaller .ren-link-tile__image {
+  padding: 0.2rem 0;
+}
+
+.logo-tile .ren-link-tile__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* A table in an HtmlContent module whose rows stack on narrow screens, where each cell is labelled
    with its column's heading, from its data-l attribute. */
 .ren-html-content .stack :is(th, td) {
