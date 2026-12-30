@@ -15,9 +15,9 @@ public class SavedGamesController(SavedGames savedGames, ReportFiles reportFiles
     private const int MaxRequestBytes = 2 * 1024 * 1024;
 
     /// <summary>
-    /// Gets the saved games' names, and whether the visitor may also save the initial setup, as only
-    /// a developer may, by their address (see ReportFiles.CanSave).  That's saved as any report's
-    /// settings are, by WebReportController, which checks it again.
+    /// Gets the saved games' names, and whether the visitor may also save the initial setup, as
+    /// only a developer may, by their address (see ReportFiles.CanSave).  That's saved as any
+    /// report's settings are, by WebReportController, which checks it again.
     /// </summary>
     [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -28,8 +28,8 @@ public class SavedGamesController(SavedGames savedGames, ReportFiles reportFiles
     });
 
     /// <summary>
-    /// Saves a game, its body being as Ren posts settings.  If there's already one of that name, it's
-    /// a conflict unless it's to be overwritten.
+    /// Saves a game, its body being as Ren posts settings.  If there's already one of that name,
+    /// it's a conflict unless it's to be overwritten.
     /// </summary>
     [HttpPost]
     [RequestSizeLimit(MaxRequestBytes)]
@@ -42,27 +42,34 @@ public class SavedGamesController(SavedGames savedGames, ReportFiles reportFiles
         {
             return this.SaveError(
                 StatusCodes.Status400BadRequest,
-                "A game's name can be up to 50 letters, numbers, spaces, hyphens and underscores, starting " +
-                $"with a letter or number, and can't be '{SavedGames.InitialSetupName}'.");
+                "A game's name can be up to 50 letters, numbers, spaces, hyphens and " +
+                "underscores, starting with a letter or number, and can't be " +
+                $"'{SavedGames.InitialSetupName}'.");
         }
 
         var exists = savedGames.Exists(name);
 
         if (exists && !overwrite)
         {
-            return this.SaveError(StatusCodes.Status409Conflict, $"There's already a saved game called '{name}'.");
+            return this.SaveError(
+                StatusCodes.Status409Conflict,
+                $"There's already a saved game called '{name}'.");
         }
 
         if (!exists && savedGames.IsFull)
         {
-            return this.SaveError(StatusCodes.Status403Forbidden, "There are too many saved games to add another.");
+            return this.SaveError(
+                StatusCodes.Status403Forbidden,
+                "There are too many saved games to add another.");
         }
 
         try
         {
             if (JsonNode.Parse(request?.SerializedReportSettings ?? "") is not JsonObject settings)
             {
-                return this.SaveError(StatusCodes.Status400BadRequest, "The game must be a JSON object.");
+                return this.SaveError(
+                    StatusCodes.Status400BadRequest,
+                    "The game must be a JSON object.");
             }
 
             savedGames.Save(name, settings);
@@ -77,7 +84,7 @@ public class SavedGamesController(SavedGames savedGames, ReportFiles reportFiles
     }
 
     /// <summary>
-    /// Deletes a saved game.  As anyone may save over one, anyone may delete one.  It isn't an error
+    /// Deletes a saved game.  As anyone may save over one, anyone may delete one. It isn't an error
     /// if it's already gone.  It's a POST, as IIS can refuse a DELETE.
     /// </summary>
     [HttpPost("delete")]
@@ -85,7 +92,9 @@ public class SavedGamesController(SavedGames savedGames, ReportFiles reportFiles
     {
         if (name is null || !SavedGames.IsValidName(name))
         {
-            return this.SaveError(StatusCodes.Status400BadRequest, "There can't be a game of that name.");
+            return this.SaveError(
+                StatusCodes.Status400BadRequest,
+                "There can't be a game of that name.");
         }
 
         savedGames.Delete(name);

@@ -5,7 +5,10 @@
 @{
     // Every page is a Ren web report (see WebReportController), apart from the error page.
     var report = Model as WebReportModel;
-    var title = ViewBag.Title as string ?? ViewData["Title"] as string ?? report?.ReportName ?? "Ed's Website";
+    var title = ViewBag.Title as string ??
+        ViewData["Title"] as string ??
+        report?.ReportName ??
+        "Ed's Website";
 
     // The settings go into a script element, which the first "</script" in them would end.
     var settingsJson = report?.SettingsJson is null
@@ -15,7 +18,10 @@
     // Ren's config.  Where the visitor may save settings (see ReportFiles.CanSave), Ctrl+S posts
     // them to the save endpoint; elsewhere Ren leaves Ctrl+S to the browser.
     var renConfig = ReportFiles.CanSave(Context)
-        ? (object)new { endpoints = new { saveDefaultReportSettings = WebReportController.SaveSettingsUrl } }
+        ? (object)new
+        {
+            endpoints = new { saveDefaultReportSettings = WebReportController.SaveSettingsUrl }
+        }
         : new { featureFlags = new { saveShortcut = false } };
 
     // A page styled apart from the others, such as 1825, names a modifier (ViewBag.PageModifier),
@@ -23,6 +29,11 @@
     var pageModifier = ViewBag.PageModifier as string;
     var bodyModifierClass = pageModifier is null ? null : "site-body--" + pageModifier;
     var pageModifierClass = pageModifier is null ? null : "site-page--" + pageModifier;
+
+    var reportContextClasses = report is null
+        ? null
+        : "js-ren-report-context js-ren-report-context--on-page";
+    var settingsBasedClass = report?.IsSettingsOnly == true ? "js-ren-settings-based-report" : null;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -38,11 +49,12 @@
         window.imageUrl = (imagePath) =>
             /^(\/|[a-z]+:)/i.test(imagePath) ? imagePath : "/images/" + imagePath;
     </script>
-    <script class="js-ren-config" type="application/json">@Html.Raw(JsonSerializer.Serialize(renConfig))</script>
+    <script class="js-ren-config"
+            type="application/json">@Html.Raw(JsonSerializer.Serialize(renConfig))</script>
 </head>
 @* The body is the report context, so that key presses anywhere on the page, such as Ctrl+S, are
    the report's: Ren leaves those outside its report contexts to the browser. *@
-<body class="site-body @bodyModifierClass @(report is null ? null : "js-ren-report-context js-ren-report-context--on-page") @(report?.IsSettingsOnly == true ? "js-ren-settings-based-report" : null)"
+<body class="site-body @bodyModifierClass @reportContextClasses @settingsBasedClass"
       data-report-name="@report?.ReportName">
     @if (report is not null)
     {
@@ -51,7 +63,8 @@
         </div>
         @if (settingsJson is not null)
         {
-            <script class="js-ren-report-settings" type="application/json">@Html.Raw(settingsJson)</script>
+            <script class="js-ren-report-settings"
+                    type="application/json">@Html.Raw(settingsJson)</script>
         }
     }
     else

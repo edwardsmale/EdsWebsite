@@ -15,7 +15,9 @@ namespace EdWeb.Controllers;
 /// Serves every page of the site as a Ren web report: /{reportName} shows the report of that name,
 /// and / redirects to the Home report.  Also saves a report's settings, from Ren's Ctrl+S.
 /// </summary>
-public partial class WebReportController(ReportFiles reportFiles, SavedGames savedGames) : Controller
+public partial class WebReportController(
+    ReportFiles reportFiles,
+    SavedGames savedGames) : Controller
 {
     public const string HomeReportName = "Home";
 
@@ -52,10 +54,7 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
     [HttpGet("/{reportName}")]
     public IActionResult Show(string reportName, [FromQuery] string? game = null)
     {
-        if (!IsValidReportName(reportName))
-        {
-            return this.NotFound();
-        }
+        if (!IsValidReportName(reportName)) return this.NotFound();
 
         // Settings are read from disk on each request, so editing a .json file needs no rebuild.
         var settingsPath = reportFiles.GetSettingsPath(reportName);
@@ -63,10 +62,7 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
 
         if (reportName == SavedGames.ReportName && !string.IsNullOrEmpty(game))
         {
-            if (!SavedGames.IsValidName(game) || !savedGames.Exists(game))
-            {
-                return this.NotFound();
-            }
+            if (!SavedGames.IsValidName(game) || !savedGames.Exists(game)) return this.NotFound();
 
             settingsJson = savedGames.GetSettingsJson(game);
         }
@@ -82,10 +78,7 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
         var viewName = GetViewName(reportName);
         var hasView = this.HasView(viewName);
 
-        if (!hasSettings && !hasView)
-        {
-            return this.NotFound();
-        }
+        if (!hasSettings && !hasView) return this.NotFound();
 
         var model = new WebReportModel
         {
@@ -102,7 +95,9 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
     /// report, and the body is { "serializedReportSettings": "..." }.
     /// </summary>
     [HttpPost(SaveSettingsUrl)]
-    public IActionResult SaveSettings([FromQuery] string? reportName, [FromBody] SaveReportSettingsRequest? request)
+    public IActionResult SaveSettings(
+        [FromQuery] string? reportName,
+        [FromBody] SaveReportSettingsRequest? request)
     {
         if (!reportFiles.CanSave(this.HttpContext))
         {
@@ -111,14 +106,18 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
 
         if (reportName is null || !IsValidReportName(reportName))
         {
-            return SaveError(StatusCodes.Status400BadRequest, $"There is no report called '{reportName}'.");
+            return SaveError(
+                StatusCodes.Status400BadRequest,
+                $"There is no report called '{reportName}'.");
         }
 
         var settingsPath = reportFiles.GetSettingsPath(reportName);
 
         if (!System.IO.File.Exists(settingsPath) && !this.HasView(GetViewName(reportName)))
         {
-            return SaveError(StatusCodes.Status404NotFound, $"There is no report called '{reportName}'.");
+            return SaveError(
+                StatusCodes.Status404NotFound,
+                $"There is no report called '{reportName}'.");
         }
 
         JsonObject? settings;
@@ -129,12 +128,16 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
         }
         catch (JsonException exception)
         {
-            return SaveError(StatusCodes.Status400BadRequest, "The report settings aren't valid JSON: " + exception.Message);
+            return SaveError(
+                StatusCodes.Status400BadRequest,
+                "The report settings aren't valid JSON: " + exception.Message);
         }
 
         if (settings is null)
         {
-            return SaveError(StatusCodes.Status400BadRequest, "The report settings must be a JSON object.");
+            return SaveError(
+                StatusCodes.Status400BadRequest,
+                "The report settings must be a JSON object.");
         }
 
         ReportFiles.WriteSettings(
@@ -156,12 +159,15 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
     {
         var exceptionFeature = this.HttpContext.Features.Get<IExceptionHandlerPathFeature>();
 
-        return this.View("~/Views/Shared/Error.cshtml",
+        return this.View(
+            "~/Views/Shared/Error.cshtml",
             new ErrorViewModel
             {
                 RequestId = Activity.Current?.Id ?? this.HttpContext.TraceIdentifier,
                 Path = exceptionFeature?.Path,
-                ExceptionDetails = reportFiles.CanSave(this.HttpContext) ? exceptionFeature?.Error.ToString() : null
+                ExceptionDetails = reportFiles.CanSave(this.HttpContext)
+                    ? exceptionFeature?.Error.ToString()
+                    : null
             });
     }
 
@@ -169,7 +175,8 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
     private static bool IsValidReportName(string reportName) =>
         ReportNameRegex().IsMatch(reportName) && !reportName.StartsWith('_');
 
-    private static string GetViewName(string reportName) => $"~/{ReportsFolder}/{reportName}.cshtml";
+    private static string GetViewName(string reportName) =>
+        $"~/{ReportsFolder}/{reportName}.cshtml";
 
     /// <summary>
     /// A failed save, in the form Ren reads a server's errors from, whose Error it shows.  A
@@ -209,16 +216,24 @@ public partial class WebReportController(ReportFiles reportFiles, SavedGames sav
 
         if (!System.IO.File.Exists(settingsPath)) return defaultName;
 
-        var match = Regex.Match(System.IO.File.ReadAllText(settingsPath), "\"lastUpdatedBy\"\\s*:\\s*\"([^\"]*)\"");
+        var match = Regex.Match(
+            System.IO.File.ReadAllText(settingsPath),
+            "\"lastUpdatedBy\"\\s*:\\s*\"([^\"]*)\"");
 
         return match.Success ? match.Groups[1].Value : defaultName;
     }
 
     private bool HasView(string viewName)
     {
-        var viewEngine = this.HttpContext.RequestServices.GetRequiredService<ICompositeViewEngine>();
+        var viewEngine =
+            this.HttpContext.RequestServices.GetRequiredService<ICompositeViewEngine>();
 
-        return viewEngine.GetView(executingFilePath: null, viewPath: viewName, isMainPage: true).Success;
+        var result = viewEngine.GetView(
+            executingFilePath: null,
+            viewPath: viewName,
+            isMainPage: true);
+
+        return result.Success;
     }
 }
 

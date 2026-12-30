@@ -95,7 +95,8 @@ public partial class SavedGames(ReportFiles reportFiles)
     /// </summary>
     public string GetSettingsJson(string name)
     {
-        var game = JsonNode.Parse(File.ReadAllText(this.GetPath(name)), documentOptions: ReadOptions)!.AsObject();
+        var gameText = File.ReadAllText(this.GetPath(name));
+        var game = JsonNode.Parse(gameText, documentOptions: ReadOptions)!.AsObject();
         var initialText = File.ReadAllText(reportFiles.GetSettingsPath(ReportName));
         var initialSetup = JsonNode.Parse(initialText, documentOptions: ReadOptions)!.AsObject();
 
@@ -103,7 +104,9 @@ public partial class SavedGames(ReportFiles reportFiles)
         {
             var ids = visualisations.OfType<JsonObject>().Select(GetId).ToHashSet();
 
-            foreach (var visualisation in (initialSetup["visualisations"] as JsonArray ?? []).OfType<JsonObject>())
+            var initialVisualisations = initialSetup["visualisations"] as JsonArray ?? [];
+
+            foreach (var visualisation in initialVisualisations.OfType<JsonObject>())
             {
                 if (ids.Add(GetId(visualisation))) visualisations.Add(visualisation.DeepClone());
             }
@@ -184,7 +187,8 @@ public partial class SavedGames(ReportFiles reportFiles)
                 continue;
             }
 
-            // One that's left out has been removed, as a tile's place in the tray is once it's laid.
+            // One that's left out has been removed, as a tile's place in the tray is once it's
+            // laid.
             foreach (var key in StateKeys)
             {
                 visualisation.Remove(key);
@@ -197,7 +201,9 @@ public partial class SavedGames(ReportFiles reportFiles)
     }
 
     private static string? GetId(JsonObject visualisation) =>
-        visualisation["visualisationId"] is JsonValue value && value.TryGetValue<string>(out var id) ? id : null;
+        visualisation["visualisationId"] is JsonValue value && value.TryGetValue<string>(out var id)
+            ? id
+            : null;
 
     /// <summary>
     /// Gets a copy of the posted value, or null if it isn't what the key should have.
@@ -221,7 +227,10 @@ public partial class SavedGames(ReportFiles reportFiles)
             case "companies":
 
                 return value is JsonArray companies
-                    ? new JsonArray([.. companies.Take(MaxCompanies).Select(GetHarmlessCompany).OfType<JsonNode>()])
+                    ? new JsonArray([.. companies
+                        .Take(MaxCompanies)
+                        .Select(GetHarmlessCompany)
+                        .OfType<JsonNode>()])
                     : null;
 
             case "gameState":
@@ -270,8 +279,8 @@ public partial class SavedGames(ReportFiles reportFiles)
     }
 
     /// <summary>
-    /// Gets a copy of a company that's been formed, with its initials and its company credits, or null
-    /// if it doesn't have them.
+    /// Gets a copy of a company that's been formed, with its initials and its company credits, or
+    /// null if it doesn't have them.
     /// </summary>
     private static JsonObject? GetHarmlessCompany(JsonNode? company)
     {

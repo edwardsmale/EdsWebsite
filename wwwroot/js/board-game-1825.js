@@ -28,16 +28,17 @@
  * - BoardGame1825PaymentAnimation, which is hidden until money is transferred, by anyone to anyone
  *   (the moneySent message), when it shows the amount going from one to the other, and then sends
  *   moneyReceived.
- * - BoardGame1825GameState, the stage the game is at, whose turn it is, and what can be done now, in
- *   a popup window.  It isn't the game status diagram, which is only printing.
+ * - BoardGame1825GameState, the stage the game is at, whose turn it is, and what can be done now,
+ *   in a popup window.  It isn't the game status diagram, which is only printing.
  * - BoardGame1825PassButton, the button a player passes with, in a popup window that's shown only
- *   while shares are being dealt in (the gameStateChanged message), which sends turnPassed, or, once
- *   all the players have passed in a row, the allPlayersPassed event.
+ *   while shares are being dealt in (the gameStateChanged message), which sends turnPassed, or,
+ *   once all the players have passed in a row, the allPlayersPassed event.
  * - BoardGame1825CompanyTurn, whose turn it is to operate, of the companies, and which part of the
- *   turn it's at, with the buttons that go on to the next (companyTurnPartFinished), in a popup window
- *   in the pass button's place, that's shown only while companies are operating.  While it's to run
- *   its trains, it has them too, with what each earns, and their routes are chosen by clicking
- *   stations on the board, which shows them (the trainRoutesChanged message, see routePlan).
+ *   turn it's at, with the buttons that go on to the next (companyTurnPartFinished), in a popup
+ *   window in the pass button's place, that's shown only while companies are operating.  While it's
+ *   to run its trains, it has them too, with what each earns, and their routes are chosen by
+ *   clicking stations on the board, which shows them (the trainRoutesChanged message, see
+ *   routePlan).
  * - BoardGame1825Players, a popup window with a panel for each player, which the cards they hold
  *   are laid out over, by the cards' playerNumber and ownerCompanyCode, and which contains the
  *   tokens given to companies' directors (see arrangePlayers).  It also has the companies that have
@@ -51,14 +52,14 @@
 
     // The game's own messages on Ren's message bus.  Money has been sent, as a transfer says (see
     // transferMoney), then the amount covers where it's from, so what the payer has left is to be
-    // shown, and then, once it's been shown getting there, the payee is to have it.  The bank is also
-    // to give out an amount, for the players' starting money.  A player is also to have the Priority Deal, and
-    // a player's state is to be updated with the given changes, such as { isTheirTurn: true }.  The
-    // game state has changed, to the one given, and the player whose turn it is has passed, or has
-    // bought a card and paid for it.  A part of the operating company's turn has finished, and the
-    // next is as given, or null if that's the end of the turn.  The routes its trains are to run on
-    // have changed, to those of the given plan, or null for none (see routePlan), or the trains have
-    // been run on them, and have earned the given amount.
+    // shown, and then, once it's been shown getting there, the payee is to have it.  The bank is
+    // also to give out an amount, for the players' starting money.  A player is also to have the
+    // Priority Deal, and a player's state is to be updated with the given changes, such as {
+    // isTheirTurn: true }.  The game state has changed, to the one given, and the player whose turn
+    // it is has passed, or has bought a card and paid for it.  A part of the operating company's
+    // turn has finished, and the next is as given, or null if that's the end of the turn.  The
+    // routes its trains are to run on have changed, to those of the given plan, or null for none
+    // (see routePlan), or the trains have been run on them, and have earned the given amount.
     const GAME_MESSAGES = {
         moneySent: Ren.MessageBus.createMessageType(["transfer"]),
         moneyShown: Ren.MessageBus.createMessageType(["transfer"]),
@@ -88,7 +89,8 @@
     const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
     // A hex's size, in the board's units: a regular hex as wide as the app's, widened very slightly
-    // (WIDTH_SCALE).  Everything across a hex is widened with it, but circles and text keep their shape.
+    // (WIDTH_SCALE).  Everything across a hex is widened with it, but circles and text keep their
+    // shape.
     const REGULAR_HEX_WIDTH = 112;
     const WIDTH_SCALE = 1.035;
     const HEX_WIDTH = REGULAR_HEX_WIDTH * WIDTH_SCALE;
@@ -146,6 +148,21 @@
     const POINTS = VERTICES.map(vertex => vertex.x + "," + vertex.y).join(" ");
 
     /**
+     * Replaces an element's children with those listed.  The list may be long, so it isn't spread
+     * into a call to the element's own replaceChildren.
+     */
+    const replaceChildren = (element, children) => {
+
+        const fragment = document.createDocumentFragment();
+
+        for (const child of children) {
+            fragment.appendChild(child);
+        }
+
+        element.replaceChildren(fragment);
+    };
+
+    /**
      * Gets the centre of the hex at the given column and row, in the board's units.
      */
     const getHexCentre = (column, row) => ({
@@ -159,7 +176,9 @@
 
         for (const [attribute, value] of Object.entries(attributes ?? {})) {
 
-            if (value !== undefined && value !== null) element.setAttribute(attribute, String(value));
+            if (value !== undefined && value !== null) {
+                element.setAttribute(attribute, String(value));
+            }
         }
 
         return element;
@@ -178,18 +197,26 @@
             const theta = ((getSideIndex(station.side) + 4) % 6) * Math.PI / 3;
             const r = station.radius ?? 28;
 
-            return { x: r * Math.cos(theta) * WIDTH_SCALE, y: r * Math.sin(theta) * APP_TO_REGULAR_Y };
+            return {
+                x: r * Math.cos(theta) * WIDTH_SCALE,
+                y: r * Math.sin(theta) * APP_TO_REGULAR_Y
+            };
         }
 
         if (station.x !== undefined) {
 
             const r = station.radius;
 
-            if (r === undefined) return { x: station.x * WIDTH_SCALE, y: station.y * APP_TO_REGULAR_Y };
+            if (r === undefined) {
+                return { x: station.x * WIDTH_SCALE, y: station.y * APP_TO_REGULAR_Y };
+            }
 
             const theta = Math.atan2(station.y, station.x);
 
-            return { x: r * Math.cos(theta) * WIDTH_SCALE, y: r * Math.sin(theta) * APP_TO_REGULAR_Y };
+            return {
+                x: r * Math.cos(theta) * WIDTH_SCALE,
+                y: r * Math.sin(theta) * APP_TO_REGULAR_Y
+            };
         }
 
         return {
@@ -219,7 +246,10 @@
         const corner1 = VERTICES[(first + 1) % 6];
         const corner2 = VERTICES[(first + 2) % 6];
 
-        return { centre: { x: corner1.x + corner2.x, y: corner1.y + corner2.y }, radius: 1.5 * SIDE_LENGTH };
+        return {
+            centre: { x: corner1.x + corner2.x, y: corner1.y + corner2.y },
+            radius: 1.5 * SIDE_LENGTH
+        };
     };
 
     /**
@@ -237,13 +267,17 @@
             const length = Math.hypot(end.x - start.x, end.y - start.y);
 
             return {
-                point: { x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction },
+                point: {
+                    x: start.x + (end.x - start.x) * fraction,
+                    y: start.y + (end.y - start.y) * fraction
+                },
                 across: { x: -(end.y - start.y) / length, y: (end.x - start.x) / length }
             };
         }
 
         // Worked out on the regular hex, where the arc is a circle's, the short way round it.
-        const angleTo = point => Math.atan2(point.y - arc.centre.y, (point.x - arc.centre.x) / WIDTH_SCALE);
+        const angleTo = point =>
+            Math.atan2(point.y - arc.centre.y, (point.x - arc.centre.x) / WIDTH_SCALE);
         const startAngle = angleTo(start);
         let turn = angleTo(end) - startAngle;
 
@@ -262,11 +296,11 @@
     };
 
     /**
-     * Gets the SVG path of track from one side of the hex to another.  Track leaves each side
-     * square on, at its middle: straight across to the opposite side, and otherwise as an arc
-     * about the point where the lines of the two sides meet - a corner of the hex for a tight
-     * curve between neighbouring sides, and for a gentle one, a point outside the hex beyond the
-     * side between them.
+     * Gets the SVG path of track from one side of the hex to another. Track leaves each side square
+     * on, at its middle: straight across to the opposite side, and otherwise as an arc about the
+     * point where the lines of the two sides meet - a corner of the hex for a tight curve between
+     * neighbouring sides, and for a gentle one, a point outside the hex beyond the side between
+     * them.
      */
     const getSideToSidePath = (startSide, endSide) => {
 
@@ -281,10 +315,12 @@
         const { centre, radius } = arc;
 
         // Sweeps the way that keeps the arc inside the hex.
-        const cross = (start.x - centre.x) * (end.y - centre.y) - (start.y - centre.y) * (end.x - centre.x);
+        const cross = (start.x - centre.x) * (end.y - centre.y) -
+            (start.y - centre.y) * (end.x - centre.x);
         const sweep = cross > 0 ? 1 : 0;
 
-        return move + " A " + radius * WIDTH_SCALE + " " + radius + " 0 0 " + sweep + " " + end.x + " " + end.y;
+        return move + " A " + radius * WIDTH_SCALE + " " + radius + " 0 0 " + sweep + " " + end.x +
+            " " + end.y;
     };
 
     /**
@@ -313,7 +349,8 @@
         const radius = Math.abs((toPoint.x * toPoint.x + toPoint.y * toPoint.y) / (2 * offset));
         const sweep = inward.x * toPoint.y - inward.y * toPoint.x > 0 ? 1 : 0;
 
-        return move + " A " + radius + " " + radius + " 0 0 " + sweep + " " + point.x + " " + point.y;
+        return move + " A " + radius + " " + radius + " 0 0 " + sweep + " " + point.x + " " +
+            point.y;
     };
 
     /**
@@ -358,7 +395,10 @@
         const angle = startAngle + turn * fraction;
 
         return {
-            point: { x: centre.x + radius * Math.cos(angle), y: centre.y + radius * Math.sin(angle) },
+            point: {
+                x: centre.x + radius * Math.cos(angle),
+                y: centre.y + radius * Math.sin(angle)
+            },
             across: { x: Math.cos(angle), y: Math.sin(angle) }
         };
     };
@@ -447,9 +487,9 @@
 
     /**
      * Gets where track that bridges over other track crosses it, as the point on the bridging
-     * track, the direction square to it there and the fraction of the way along it that is, or
-     * null if they don't cross.  Track that shares an end with the bridging track, such as a side
-     * or a station, runs beside it from there rather than under it, so isn't crossed.
+     * track, the direction square to it there and the fraction of the way along it that is, or null
+     * if they don't cross.  Track that shares an end with the bridging track, such as a side or a
+     * station, runs beside it from there rather than under it, so isn't crossed.
      */
     const getBridgeCrossing = (hex, overJoin, underJoin) => {
 
@@ -488,7 +528,9 @@
 
         if (nearestFraction === null) return null;
 
-        return Object.assign(getJoinPoint(hex, overJoin, nearestFraction), { fraction: nearestFraction });
+        return Object.assign(
+            getJoinPoint(hex, overJoin, nearestFraction),
+            { fraction: nearestFraction });
     };
 
     /**
@@ -528,15 +570,17 @@
                 (point.x + along.x * alongBy + across.x * side * acrossBy) + " " +
                 (point.y + along.y * alongBy + across.y * side * acrossBy);
 
-            group.appendChild(createSvgElement("path", {
-                d: "M " + at(-half - BRIDGE_BRACKET_FLARE, offset + BRIDGE_BRACKET_FLARE) +
-                    " L " + at(-half, offset) +
-                    " L " + at(half, offset) +
-                    " L " + at(half + BRIDGE_BRACKET_FLARE, offset + BRIDGE_BRACKET_FLARE),
-                stroke: "#000",
-                "stroke-width": BRIDGE_BRACKET_WIDTH,
-                "stroke-linejoin": "round"
-            }));
+            group.appendChild(createSvgElement(
+                "path",
+                {
+                    d: "M " + at(-half - BRIDGE_BRACKET_FLARE, offset + BRIDGE_BRACKET_FLARE) +
+                        " L " + at(-half, offset) +
+                        " L " + at(half, offset) +
+                        " L " + at(half + BRIDGE_BRACKET_FLARE, offset + BRIDGE_BRACKET_FLARE),
+                    stroke: "#000",
+                    "stroke-width": BRIDGE_BRACKET_WIDTH,
+                    "stroke-linejoin": "round"
+                }));
         }
     };
 
@@ -549,21 +593,25 @@
 
             for (const { path } of tracks) {
 
-                group.appendChild(createSvgElement("path", {
-                    d: path,
-                    stroke: "#fff",
-                    "stroke-width": TRACK_EDGING_WIDTH
-                }));
+                group.appendChild(createSvgElement(
+                    "path",
+                    {
+                        d: path,
+                        stroke: "#fff",
+                        "stroke-width": TRACK_EDGING_WIDTH
+                    }));
             }
         }
 
         for (const { path } of tracks) {
 
-            group.appendChild(createSvgElement("path", {
-                d: path,
-                stroke: "#000",
-                "stroke-width": TRACK_WIDTH
-            }));
+            group.appendChild(createSvgElement(
+                "path",
+                {
+                    d: path,
+                    stroke: "#000",
+                    "stroke-width": TRACK_WIDTH
+                }));
         }
     };
 
@@ -599,19 +647,23 @@
                 const from = Math.max(0, crossing.fraction - reach);
                 const to = Math.min(1, crossing.fraction + reach);
 
-                group.appendChild(createSvgElement("path", {
-                    d: over.path,
-                    pathLength: 1,
-                    stroke: HEX_COLOURS[hex.colour] ?? HEX_COLOURS.Buff,
-                    "stroke-width": TRACK_WIDTH + 2 * BRIDGE_GAP,
-                    "stroke-dasharray": (to - from) + " 2",
-                    "stroke-dashoffset": -from
-                }));
+                group.appendChild(createSvgElement(
+                    "path",
+                    {
+                        d: over.path,
+                        pathLength: 1,
+                        stroke: HEX_COLOURS[hex.colour] ?? HEX_COLOURS.Buff,
+                        "stroke-width": TRACK_WIDTH + 2 * BRIDGE_GAP,
+                        "stroke-dasharray": (to - from) + " 2",
+                        "stroke-dashoffset": -from
+                    }));
             }
 
             drawTrackPaths(group, hex, [over]);
 
-            for (const crossing of crossings) drawBridgeBrackets(group, crossing);
+            for (const crossing of crossings) {
+                drawBridgeBrackets(group, crossing);
+            }
         }
 
         svg.appendChild(group);
@@ -640,14 +692,16 @@
             const { point, across } = getSideToSidePoint(startSide, endSide, join.townAt ?? 0.5);
             const half = TOWN_BAR_LENGTH / 2;
 
-            svg.appendChild(createSvgElement("line", {
-                x1: point.x - across.x * half,
-                y1: point.y - across.y * half,
-                x2: point.x + across.x * half,
-                y2: point.y + across.y * half,
-                stroke: "#000",
-                "stroke-width": TOWN_BAR_WIDTH
-            }));
+            svg.appendChild(createSvgElement(
+                "line",
+                {
+                    x1: point.x - across.x * half,
+                    y1: point.y - across.y * half,
+                    x2: point.x + across.x * half,
+                    y2: point.y + across.y * half,
+                    stroke: "#000",
+                    "stroke-width": TOWN_BAR_WIDTH
+                }));
         }
     };
 
@@ -665,25 +719,36 @@
         const [first, second] = stations.map(getStationCentre);
         const radius = (stations[0].size ?? 38) / 2 - 1;
         const length = Math.hypot(second.x - first.x, second.y - first.y);
-        const across = { x: -(second.y - first.y) / length * radius, y: (second.x - first.x) / length * radius };
-        const point = (centre, side) => (centre.x + across.x * side) + " " + (centre.y + across.y * side);
-        const circle = (centre, attributes) => createSvgElement("circle", Object.assign({ cx: centre.x, cy: centre.y, r: radius }, attributes));
+        const across = {
+            x: -(second.y - first.y) / length * radius,
+            y: (second.x - first.x) / length * radius
+        };
+        const point = (centre, side) => (centre.x + across.x * side) + " " +
+            (centre.y + across.y * side);
+        const circle = (centre, attributes) => createSvgElement(
+            "circle",
+            Object.assign({ cx: centre.x, cy: centre.y, r: radius }, attributes));
 
-        svg.appendChild(createSvgElement("path", {
-            d: "M " + point(first, -1) + " L " + point(second, -1) + " L " + point(second, 1) + " L " + point(first, 1) + " Z",
-            fill: "#fff"
-        }));
+        svg.appendChild(createSvgElement(
+            "path",
+            {
+                d: "M " + point(first, -1) + " L " + point(second, -1) + " L " + point(second, 1) +
+                    " L " + point(first, 1) + " Z",
+                fill: "#fff"
+            }));
 
         svg.appendChild(circle(first, { fill: "#fff" }));
         svg.appendChild(circle(second, { fill: "#fff" }));
 
         for (const side of [-1, 1]) {
 
-            svg.appendChild(createSvgElement("path", {
-                d: "M " + point(first, side) + " L " + point(second, side),
-                stroke: "#000",
-                "stroke-width": 2
-            }));
+            svg.appendChild(createSvgElement(
+                "path",
+                {
+                    d: "M " + point(first, side) + " L " + point(second, side),
+                    stroke: "#000",
+                    "stroke-width": 2
+                }));
         }
 
         svg.appendChild(circle(first, { fill: "none", stroke: "#000", "stroke-width": 2 }));
@@ -703,37 +768,58 @@
 
             if (station.dot) {
 
-                svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 8, fill: "#fff" }));
-                svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 6, fill: "#000" }));
+                svg.appendChild(
+                    createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 8, fill: "#fff" }));
+                svg.appendChild(
+                    createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 6, fill: "#000" }));
             }
             else if (station.isTown) {
 
                 // A town on a tile: a small white circle in a thick black ring, edged in white.
-                svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 8, fill: "#fff" }));
-                svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 6.7, fill: "#000" }));
-                svg.appendChild(createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 4.2, fill: "#fff" }));
+                svg.appendChild(
+                    createSvgElement("circle", { cx: centre.x, cy: centre.y, r: 8, fill: "#fff" }));
+                svg.appendChild(createSvgElement(
+                    "circle",
+                    {
+                        cx: centre.x,
+                        cy: centre.y,
+                        r: 6.7,
+                        fill: "#000"
+                    }));
+                svg.appendChild(createSvgElement(
+                    "circle",
+                    {
+                        cx: centre.x,
+                        cy: centre.y,
+                        r: 4.2,
+                        fill: "#fff"
+                    }));
             }
             else if (station.hollow) {
 
-                svg.appendChild(createSvgElement("circle", {
-                    cx: centre.x,
-                    cy: centre.y,
-                    r: size / 2 - 1,
-                    fill: "none",
-                    stroke: "#000",
-                    "stroke-width": 2
-                }));
+                svg.appendChild(createSvgElement(
+                    "circle",
+                    {
+                        cx: centre.x,
+                        cy: centre.y,
+                        r: size / 2 - 1,
+                        fill: "none",
+                        stroke: "#000",
+                        "stroke-width": 2
+                    }));
             }
             else {
 
-                svg.appendChild(createSvgElement("circle", {
-                    cx: centre.x,
-                    cy: centre.y,
-                    r: size / 2 - 1,
-                    fill: "#fff",
-                    stroke: "#000",
-                    "stroke-width": 2
-                }));
+                svg.appendChild(createSvgElement(
+                    "circle",
+                    {
+                        cx: centre.x,
+                        cy: centre.y,
+                        r: size / 2 - 1,
+                        fill: "#fff",
+                        stroke: "#000",
+                        "stroke-width": 2
+                    }));
             }
         }
 
@@ -754,7 +840,8 @@
         for (const join of hex.joins ?? []) {
 
             const sideIndex = getSideIndex(join.start);
-            const station = (hex.largeStations ?? []).find(candidate => candidate.id === join.endStation);
+            const station = (hex.largeStations ?? [])
+                .find(candidate => candidate.id === join.endStation);
 
             if (sideIndex < 0 || !station || station.dot) continue;
 
@@ -784,15 +871,18 @@
             const halfAngle = 0.32;
             const outer = radius + 1;
             const inner = radius - 13;
-            const point = (r, a) => (centre.x + r * Math.cos(a)) + " " + (centre.y + r * Math.sin(a));
+            const point = (r, a) => (centre.x + r * Math.cos(a)) + " " +
+                (centre.y + r * Math.sin(a));
 
-            svg.appendChild(createSvgElement("path", {
-                d: "M " + point(inner, angle) +
-                    " L " + point(outer, angle - halfAngle) +
-                    " A " + outer + " " + outer + " 0 0 1 " + point(outer, angle + halfAngle) +
-                    " Z",
-                fill: "#000"
-            }));
+            svg.appendChild(createSvgElement(
+                "path",
+                {
+                    d: "M " + point(inner, angle) +
+                        " L " + point(outer, angle - halfAngle) +
+                        " A " + outer + " " + outer + " 0 0 1 " + point(outer, angle + halfAngle) +
+                        " Z",
+                    fill: "#000"
+                }));
         }
     };
 
@@ -802,11 +892,15 @@
      */
     const addText = (svg, text, x, y, attributes) => {
 
-        const element = createSvgElement("text", Object.assign({
-            x,
-            y,
-            "dominant-baseline": "text-before-edge"
-        }, attributes));
+        const element = createSvgElement(
+            "text",
+            Object.assign(
+                {
+                    x,
+                    y,
+                    "dominant-baseline": "text-before-edge"
+                },
+                attributes));
 
         element.style.whiteSpace = "pre";
 
@@ -829,14 +923,28 @@
             const x = (town.circleX * APP_SCALE_X + 5.6) * WIDTH_SCALE;
             const y = (town.circleY + 5.8) * APP_TO_REGULAR_Y;
 
-            svg.appendChild(createSvgElement("circle", { cx: x, cy: y, r: 5.5, fill: "none", stroke: "#000", "stroke-width": 1 }));
+            svg.appendChild(createSvgElement(
+                "circle",
+                {
+                    cx: x,
+                    cy: y,
+                    r: 5.5,
+                    fill: "none",
+                    stroke: "#000",
+                    "stroke-width": 1
+                }));
             svg.appendChild(createSvgElement("circle", { cx: x, cy: y, r: 3.5, fill: "#000" }));
 
-            addText(svg, town.name, town.nameX * APP_SCALE_X * WIDTH_SCALE, town.nameY * APP_TO_REGULAR_Y, {
-                "font-family": "sans-serif",
-                "font-size": 9,
-                fill: "#000"
-            });
+            addText(
+                svg,
+                town.name,
+                town.nameX * APP_SCALE_X * WIDTH_SCALE,
+                town.nameY * APP_TO_REGULAR_Y,
+                {
+                    "font-family": "sans-serif",
+                    "font-size": 9,
+                    fill: "#000"
+                });
         }
     };
 
@@ -848,16 +956,19 @@
 
         if (!hex.codeLabel) return;
 
-        const label = createSvgElement("text", {
-            x: hex.codeLabel.x,
-            y: hex.codeLabel.y,
-            "text-anchor": "middle",
-            "dominant-baseline": "central",
-            "font-family": "Arial, sans-serif",
-            "font-size": TILE_CODE_FONT_SIZE,
-            fill: TILE_CODE_COLOUR,
-            transform: "rotate(" + hex.codeLabel.rotation + " " + hex.codeLabel.x + " " + hex.codeLabel.y + ")"
-        });
+        const label = createSvgElement(
+            "text",
+            {
+                x: hex.codeLabel.x,
+                y: hex.codeLabel.y,
+                "text-anchor": "middle",
+                "dominant-baseline": "central",
+                "font-family": "Arial, sans-serif",
+                "font-size": TILE_CODE_FONT_SIZE,
+                fill: TILE_CODE_COLOUR,
+                transform: "rotate(" + hex.codeLabel.rotation + " " + hex.codeLabel.x + " " +
+                    hex.codeLabel.y + ")"
+            });
 
         label.textContent = hex.codeLabel.text;
         svg.appendChild(label);
@@ -871,17 +982,21 @@
 
         for (const label of hex.tileLabels ?? []) {
 
-            const element = createSvgElement("text", {
-                x: label.x,
-                y: label.y,
-                "text-anchor": "middle",
-                "dominant-baseline": "central",
-                "font-family": label.serif ? "Georgia, 'Times New Roman', serif" : "Arial, sans-serif",
-                "font-weight": label.bold ? "bold" : "normal",
-                "font-size": label.size,
-                fill: (label.colour ?? "Black").toLowerCase(),
-                transform: "rotate(" + label.rotation + " " + label.x + " " + label.y + ")"
-            });
+            const element = createSvgElement(
+                "text",
+                {
+                    x: label.x,
+                    y: label.y,
+                    "text-anchor": "middle",
+                    "dominant-baseline": "central",
+                    "font-family": label.serif
+                        ? "Georgia, 'Times New Roman', serif"
+                        : "Arial, sans-serif",
+                    "font-weight": label.bold ? "bold" : "normal",
+                    "font-size": label.size,
+                    fill: (label.colour ?? "Black").toLowerCase(),
+                    transform: "rotate(" + label.rotation + " " + label.x + " " + label.y + ")"
+                });
 
             element.textContent = label.text;
             svg.appendChild(element);
@@ -896,24 +1011,28 @@
             const x = circle.x * WIDTH_SCALE;
             const y = circle.y * APP_TO_REGULAR_Y;
 
-            svg.appendChild(createSvgElement("circle", {
-                cx: x,
-                cy: y,
-                r: circle.size / 2,
-                fill: "none",
-                stroke: colour,
-                "stroke-width": 2
-            }));
+            svg.appendChild(createSvgElement(
+                "circle",
+                {
+                    cx: x,
+                    cy: y,
+                    r: circle.size / 2,
+                    fill: "none",
+                    stroke: colour,
+                    "stroke-width": 2
+                }));
 
-            const value = createSvgElement("text", {
-                x,
-                y,
-                "text-anchor": "middle",
-                "dominant-baseline": "central",
-                "font-family": "Arial, sans-serif",
-                "font-size": circle.size * 0.6,
-                fill: colour
-            });
+            const value = createSvgElement(
+                "text",
+                {
+                    x,
+                    y,
+                    "text-anchor": "middle",
+                    "dominant-baseline": "central",
+                    "font-family": "Arial, sans-serif",
+                    "font-size": circle.size * 0.6,
+                    fill: colour
+                });
 
             value.textContent = String(circle.value);
             svg.appendChild(value);
@@ -931,7 +1050,9 @@
         for (const text of hex.texts ?? []) {
 
             const attributes = {
-                "font-family": text.fontFamily ? "'" + text.fontFamily + "', serif" : "Arial, sans-serif",
+                "font-family": text.fontFamily
+                    ? "'" + text.fontFamily + "', serif"
+                    : "Arial, sans-serif",
                 "font-style": text.fontStyle,
                 "font-size": text.fontSize * 4 / 3,
                 fill: (text.colour ?? "Black").toLowerCase()
@@ -943,15 +1064,27 @@
 
                 const centre = getStationCentre(base);
 
-                addText(svg, text.text, centre.x, centre.y, Object.assign(attributes, {
-                    "font-weight": "bold",
-                    "text-anchor": "middle",
-                    "dominant-baseline": "central"
-                }));
+                addText(
+                    svg,
+                    text.text,
+                    centre.x,
+                    centre.y,
+                    Object.assign(
+                        attributes,
+                        {
+                            "font-weight": "bold",
+                            "text-anchor": "middle",
+                            "dominant-baseline": "central"
+                        }));
             }
             else {
 
-                addText(svg, text.text, text.x * APP_SCALE_X * WIDTH_SCALE, text.y * APP_SCALE_Y * APP_TO_REGULAR_Y, attributes);
+                addText(
+                    svg,
+                    text.text,
+                    text.x * APP_SCALE_X * WIDTH_SCALE,
+                    text.y * APP_SCALE_Y * APP_TO_REGULAR_Y,
+                    attributes);
             }
         }
     };
@@ -962,29 +1095,33 @@
 
         const k = APP_TO_REGULAR_Y;
 
-        svg.appendChild(createSvgElement("polygon", {
-            points: "0," + (-16 * k) + " -12," + (4 * k) + " 12," + (4 * k),
-            fill: "none",
-            stroke: "#fff",
-            "stroke-width": 3,
-            "stroke-linejoin": "round"
-        }));
+        svg.appendChild(createSvgElement(
+            "polygon",
+            {
+                points: "0," + (-16 * k) + " -12," + (4 * k) + " 12," + (4 * k),
+                fill: "none",
+                stroke: "#fff",
+                "stroke-width": 3,
+                "stroke-linejoin": "round"
+            }));
     };
 
     const drawReservedFor = (svg, hex) => {
 
         if (!hex.reservedFor) return;
 
-        const text = createSvgElement("text", {
-            x: 0,
-            y: 0,
-            "text-anchor": "middle",
-            "dominant-baseline": "central",
-            "font-family": "'Times New Roman', serif",
-            "font-style": "italic",
-            "font-size": 16,
-            fill: "#fff"
-        });
+        const text = createSvgElement(
+            "text",
+            {
+                x: 0,
+                y: 0,
+                "text-anchor": "middle",
+                "dominant-baseline": "central",
+                "font-family": "'Times New Roman', serif",
+                "font-style": "italic",
+                "font-size": 16,
+                fill: "#fff"
+            });
 
         text.textContent = hex.reservedFor;
         svg.appendChild(text);
@@ -1000,9 +1137,15 @@
      */
     const applyBoardSizeAndPosition = (board, visualisation) => {
 
-        board.style.width = Number.isFinite(visualisation.boardWidth) ? visualisation.boardWidth + "px" : "";
-        board.style.left = Number.isFinite(visualisation.boardLeft) ? visualisation.boardLeft + "px" : "";
-        board.style.top = Number.isFinite(visualisation.boardTop) ? visualisation.boardTop + "px" : "";
+        board.style.width = Number.isFinite(visualisation.boardWidth)
+            ? visualisation.boardWidth + "px"
+            : "";
+        board.style.left = Number.isFinite(visualisation.boardLeft)
+            ? visualisation.boardLeft + "px"
+            : "";
+        board.style.top = Number.isFinite(visualisation.boardTop)
+            ? visualisation.boardTop + "px"
+            : "";
     };
 
     /**
@@ -1019,7 +1162,8 @@
         element.setPointerCapture(downEvent.pointerId);
         if (grabbedClass) element.classList.add(grabbedClass);
 
-        const onPointerMove = moveEvent => onMove(moveEvent.clientX - downEvent.clientX, moveEvent.clientY - downEvent.clientY);
+        const onPointerMove = moveEvent =>
+            onMove(moveEvent.clientX - downEvent.clientX, moveEvent.clientY - downEvent.clientY);
 
         const onEnd = () => {
             if (grabbedClass) element.classList.remove(grabbedClass);
@@ -1042,13 +1186,17 @@
         const left = visualisation.boardLeft ?? 0;
         const top = visualisation.boardTop ?? 0;
 
-        followDrag(element, downEvent, (dx, dy) => {
+        followDrag(
+            element,
+            downEvent,
+            (dx, dy) => {
 
-            visualisation.boardLeft = Math.round(left + dx);
-            visualisation.boardTop = Math.round(top + dy);
+                visualisation.boardLeft = Math.round(left + dx);
+                visualisation.boardTop = Math.round(top + dy);
 
-            applyBoardSizeAndPosition(board, visualisation);
-        }, grabbedClass);
+                applyBoardSizeAndPosition(board, visualisation);
+            },
+            grabbedClass);
     };
 
     /**
@@ -1061,7 +1209,11 @@
 
         board.addEventListener("pointerdown", downEvent => {
 
-            if (downEvent.target.closest(".board-game-1825__handle, .board-game-1825__hex--draggable")) return;
+            if (downEvent.target.closest(
+                ".board-game-1825__handle, .board-game-1825__hex--draggable")) {
+
+                return;
+            }
 
             followBoardMove(board, "board-game-1825--grabbed", downEvent, board, visualisation);
         });
@@ -1071,9 +1223,9 @@
      * Adds invisible handles to the board's edges.  Those on its top and left edges move it when
      * dragged, as the rest of it does.  Those on its right and bottom edges and bottom-right corner
      * resize it, keeping its shape: dragging an edge sets its width (its height follows), and
-     * dragging the corner scales it to the point on its diagonal nearest the pointer.  Once
-     * resized, the board keeps the width it's given rather than fitting its space.  The size is set
-     * on the visualisation, so Ctrl+S saves it in the report's settings.
+     * dragging the corner scales it to the point on its diagonal nearest the pointer. Once resized,
+     * the board keeps the width it's given rather than fitting its space.  The size is set on the
+     * visualisation, so Ctrl+S saves it in the report's settings.
      */
     const addHandles = (board, visualisation) => {
 
@@ -1086,7 +1238,12 @@
 
                 if (edge === "top" || edge === "left") {
 
-                    followBoardMove(handle, "board-game-1825__handle--grabbed", downEvent, board, visualisation);
+                    followBoardMove(
+                        handle,
+                        "board-game-1825__handle--grabbed",
+                        downEvent,
+                        board,
+                        visualisation);
                     return;
                 }
 
@@ -1101,7 +1258,9 @@
                     } else if (edge === "bottom") {
                         newWidth = (height + dy) * width / height;
                     } else {
-                        newWidth = width * ((width + dx) * width + (height + dy) * height) / (width * width + height * height);
+
+                        newWidth = width * ((width + dx) * width + (height + dy) * height) /
+                            (width * width + height * height);
                     }
 
                     visualisation.boardWidth = Math.round(Math.max(MIN_BOARD_WIDTH, newWidth));
@@ -1118,10 +1277,10 @@
      * Creates the board: the sea, with an element sized to the board that the hexes are put in.
      */
     /**
-     * Gets the edges of the board, in the board's units.  The board is cut at the outer sides of
-     * the even rows' first and last hexes, so the odd rows' first hexes are cut in half, and at the
-     * top halfway between the first row and the one before it, so slivers of that row, from the
-     * board above, show.  Only the bottom has sea round it.
+     * Gets the edges of the board, in the board's units. The board is cut at the outer sides of the
+     * even rows' first and last hexes, so the odd rows' first hexes are cut in half, and at the top
+     * halfway between the first row and the one before it, so slivers of that row, from the board
+     * above, show.  Only the bottom has sea round it.
      */
     const getBoardEdges = (visualisation) => {
 
@@ -1157,14 +1316,17 @@
         board.style.setProperty("--hex-width", String(HEX_WIDTH));
         board.style.setProperty("--hex-height", String(2 * SIDE_LENGTH));
 
-        // The trains' routes, over the hexes and tiles, and the stations they're chosen by, over the
-        // tokens too, both drawn in the board's units.
-        const [routes, routeStations] = ["routes", "route-stations"].map(name => createSvgElement("svg", {
-            viewBox: left + " " + top + " " + (right - left) + " " + (bottom - top),
-            class: "board-game-1825__" + name
-        }));
+        // The trains' routes, over the hexes and tiles, and the stations they're chosen by, over
+        // the tokens too, both drawn in the board's units.
+        const [routes, routeStations] = ["routes", "route-stations"].map(name => createSvgElement(
+            "svg",
+            {
+                viewBox: left + " " + top + " " + (right - left) + " " + (bottom - top),
+                class: "board-game-1825__" + name
+            }));
 
-        Ren.Messages.Requests.trainRoutesChanged.handle(plan => drawRoutes(routes, routeStations, plan));
+        Ren.Messages.Requests.trainRoutesChanged.handle(plan =>
+            drawRoutes(routes, routeStations, plan));
 
         board.append(hexes, routes, routeStations);
         addHandles(board, visualisation);
@@ -1188,19 +1350,22 @@
 
         if (!areas?.length) return;
 
-        const path = areas.map(area => "M " + area.map(point => point[0] + " " + point[1]).join(" L ") + " Z").join(" ");
+        const path = areas.map(area =>
+            "M " + area.map(point => point[0] + " " + point[1]).join(" L ") + " Z").join(" ");
 
-        svg.appendChild(createSvgElement("path", {
-            d: path,
-            fill: colour,
-            "fill-rule": "evenodd",
-            "clip-path": "url(#" + clipId + ")"
-        }));
+        svg.appendChild(createSvgElement(
+            "path",
+            {
+                d: path,
+                fill: colour,
+                "fill-rule": "evenodd",
+                "clip-path": "url(#" + clipId + ")"
+            }));
     };
 
     /**
-     * Creates a hex, positioned on the board by its column and row.  A hex coloured Sea is a
-     * cell of the board's sea, not a hex: it has no fill or outline, only its areas and texts.  Any hex may
+     * Creates a hex, positioned on the board by its column and row. A hex coloured Sea is a cell of
+     * the board's sea, not a hex: it has no fill or outline, only its areas and texts.  Any hex may
      * have areas of sea, and of outland, the dark green land off the playing area.
      */
     const createHex = (_tabularData, visualisation) => {
@@ -1216,8 +1381,12 @@
 
         // A cell of sea goes under the hexes, so the land on it doesn't cover their outlines.
         visualisation.element.classList.add("board-game-1825__hex");
-        visualisation.element.classList.toggle("board-game-1825__hex--sea", visualisation.colour === "Sea");
-        visualisation.element.classList.toggle("board-game-1825__hex--over-neighbours", getJoinsHiddenByStations(visualisation).length > 0);
+        visualisation.element.classList.toggle(
+            "board-game-1825__hex--sea",
+            visualisation.colour === "Sea");
+        visualisation.element.classList.toggle(
+            "board-game-1825__hex--over-neighbours",
+            getJoinsHiddenByStations(visualisation).length > 0);
 
         hex.appendChild(createHexDrawing(visualisation));
 
@@ -1232,10 +1401,13 @@
      */
     const createHexDrawing = (hex) => {
 
-        const svg = createSvgElement("svg", {
-            viewBox: (-HEX_WIDTH / 2) + " " + (-SIDE_LENGTH) + " " + HEX_WIDTH + " " + (2 * SIDE_LENGTH),
-            class: "board-game-1825-hex__drawing"
-        });
+        const svg = createSvgElement(
+            "svg",
+            {
+                viewBox: (-HEX_WIDTH / 2) + " " + (-SIDE_LENGTH) + " " + HEX_WIDTH + " " +
+                    (2 * SIDE_LENGTH),
+                class: "board-game-1825-hex__drawing"
+            });
 
         const clipId = "board-game-1825-hex-clip-" + Ren.RandomUtils.generateRandomClassName("hex");
         const clipPath = createSvgElement("clipPath", { id: clipId });
@@ -1247,10 +1419,12 @@
 
         if (!isSea) {
 
-            svg.appendChild(createSvgElement("polygon", {
-                points: POINTS,
-                fill: HEX_COLOURS[hex.colour] ?? HEX_COLOURS.Buff
-            }));
+            svg.appendChild(createSvgElement(
+                "polygon",
+                {
+                    points: POINTS,
+                    fill: HEX_COLOURS[hex.colour] ?? HEX_COLOURS.Buff
+                }));
         }
 
         drawAreas(svg, hex.sea, SEA_COLOUR, clipId);
@@ -1274,13 +1448,15 @@
         // colour, and its track runs, right to its edges.
         if (hex.hasOutline !== false) {
 
-            svg.appendChild(createSvgElement("polygon", {
-                points: POINTS,
-                fill: "none",
-                stroke: "#fff",
-                "stroke-width": 3,
-                "stroke-linejoin": "round"
-            }));
+            svg.appendChild(createSvgElement(
+                "polygon",
+                {
+                    points: POINTS,
+                    fill: "none",
+                    stroke: "#fff",
+                    "stroke-width": 3,
+                    "stroke-linejoin": "round"
+                }));
         }
 
         // Stations go over the outline, which London's run to the outer edge of, meeting the track
@@ -1299,13 +1475,14 @@
     // sea at the bottom right of Unit 1's board.
     const GAME_STATUS_WIDTH = 205;
     const GAME_STATUS_HEIGHT = 82;
-    const GAME_STATUS_FONT = "'Century Schoolbook', 'New Century Schoolbook', Century, Georgia, serif";
+    const GAME_STATUS_FONT =
+        "'Century Schoolbook', 'New Century Schoolbook', Century, Georgia, serif";
 
     /**
      * Creates the game status diagram: GAME STATUS over a table of a game's rounds, share dealing
      * and then railway operation's rounds 1, 2 and 3, printed in white on the sea.  It's placed on
      * the board by its top left corner (x, y), in the board's units.  A white counter on it goes to
-     * the round the game is at (the gameStateChanged message), starting on share dealing.  It can be
+     * the round the game is at (the gameStateChanged message), starting on share dealing. It can be
      * dragged to another, which doesn't change the game state, and stays there (counterRound, which
      * is saved with the game) until the game goes on to another round.
      */
@@ -1320,31 +1497,37 @@
         visualisation.element.style.setProperty("--viewbox-width", String(GAME_STATUS_WIDTH));
         visualisation.element.style.setProperty("--viewbox-height", String(GAME_STATUS_HEIGHT));
 
-        const svg = createSvgElement("svg", {
-            viewBox: "0 0 " + GAME_STATUS_WIDTH + " " + GAME_STATUS_HEIGHT,
-            class: "board-game-1825-game-status",
-            fill: "none",
-            stroke: "#fff",
-            "stroke-width": 0.7
-        });
+        const svg = createSvgElement(
+            "svg",
+            {
+                viewBox: "0 0 " + GAME_STATUS_WIDTH + " " + GAME_STATUS_HEIGHT,
+                class: "board-game-1825-game-status",
+                fill: "none",
+                stroke: "#fff",
+                "stroke-width": 0.7
+            });
 
-        const addLine = (x1, y1, x2, y2) => svg.appendChild(createSvgElement("line", { x1, y1, x2, y2 }));
+        const addLine = (x1, y1, x2, y2) =>
+            svg.appendChild(createSvgElement("line", { x1, y1, x2, y2 }));
 
         const addLabel = (text, textX, textY, fontSize, textLength) => {
 
-            const label = createSvgElement("text", {
-                x: textX,
-                y: textY,
-                fill: "#fff",
-                stroke: "none",
-                "font-family": GAME_STATUS_FONT,
-                "font-size": fontSize,
-                "text-anchor": "middle",
-                textLength,
-                lengthAdjust: textLength ? "spacingAndGlyphs" : undefined
-            });
+            const label = createSvgElement(
+                "text",
+                {
+                    x: textX,
+                    y: textY,
+                    fill: "#fff",
+                    stroke: "none",
+                    "font-family": GAME_STATUS_FONT,
+                    "font-size": fontSize,
+                    "text-anchor": "middle",
+                    textLength,
+                    lengthAdjust: textLength ? "spacingAndGlyphs" : undefined
+                });
 
-            // Lining figures, as some serifs, such as Georgia, have numbers that drop below the line.
+            // Lining figures, as some serifs, such as Georgia, have numbers that drop below the
+            // line.
             label.style.fontVariantNumeric = "lining-nums";
             label.textContent = text;
             svg.appendChild(label);
@@ -1362,7 +1545,14 @@
         const railwayOperationBaseline = 54.9;
 
         svg.appendChild(createSvgElement("rect", { x: 3.5, y: 23.4, width: 199, height: 55.1 }));
-        svg.appendChild(createSvgElement("rect", { x: innerLeft, y: innerTop, width: innerRight - innerLeft, height: innerBottom - innerTop }));
+        svg.appendChild(createSvgElement(
+            "rect",
+            {
+                x: innerLeft,
+                y: innerTop,
+                width: innerRight - innerLeft,
+                height: innerBottom - innerTop
+            }));
 
         addLine(shareDealingRight, innerTop, shareDealingRight, innerBottom);
 
@@ -1371,6 +1561,7 @@
             const roundLeft = shareDealingRight + (round - 1) * roundWidth;
 
             if (round > 1) {
+
                 addLine(roundLeft, innerTop, roundLeft, railwayOperationBaseline - 10);
                 addLine(roundLeft, railwayOperationBaseline + 2, roundLeft, innerBottom);
             }
@@ -1383,12 +1574,15 @@
         addLabel("DEALING", (innerLeft + shareDealingRight) / 2, 61.4, 11.4, 42);
         addLabel("RAILWAY OPERATION", 127.4, railwayOperationBaseline, 12, 102.2);
 
-        // A little smaller than railway operation's rounds' columns, which are very slightly narrower
-        // than share dealing's: 5 units across, which is about 4 pixels at the board's usual size.
-        const counter = createSvgElement("circle", {
-            r: (roundWidth - 5) / 2 - 0.5,
-            class: "board-game-1825-game-status__counter"
-        });
+        // A little smaller than railway operation's rounds' columns, which are very slightly
+        // narrower than share dealing's: 5 units across, which is about 4 pixels at the board's
+        // usual size.
+        const counter = createSvgElement(
+            "circle",
+            {
+                r: (roundWidth - 5) / 2 - 0.5,
+                class: "board-game-1825-game-status__counter"
+            });
 
         // The middles of the columns: share dealing's, and then railway operation's rounds'.
         const centreY = (innerTop + innerBottom) / 2;
@@ -1409,7 +1603,9 @@
 
             if (stage === GAME_STAGES.GameOver) return;
 
-            const round = stage === GAME_STAGES.RailwayOperation ? Math.min(3, Math.max(1, roundNumber ?? 1)) : 0;
+            const round = stage === GAME_STAGES.RailwayOperation
+                ? Math.min(3, Math.max(1, roundNumber ?? 1))
+                : 0;
 
             // The game state also says when something else about it has changed.
             if (round === gameRound) return;
@@ -1439,7 +1635,8 @@
             // Along the row of columns, from the first to the last.
             const onPointerMove = moveEvent => {
 
-                const x = centresX[startRound] + (moveEvent.clientX - downEvent.clientX) * unitsPerPixel;
+                const x = centresX[startRound] +
+                    (moveEvent.clientX - downEvent.clientX) * unitsPerPixel;
 
                 centreX = Math.min(centresX.at(-1), Math.max(centresX[0], x));
                 placeCounterAt(centreX);
@@ -1454,15 +1651,21 @@
                 counter.classList.remove("board-game-1825-game-status__counter--dragged");
 
                 const distances = centresX.map(columnX => Math.abs(columnX - centreX));
-                const round = endEvent.type === "pointerup" ? distances.indexOf(Math.min(...distances)) : startRound;
+                const round = endEvent.type === "pointerup"
+                    ? distances.indexOf(Ren.ArrayUtils.minValue(distances))
+                    : startRound;
 
                 placeCounterAt(centresX[round]);
 
                 if (round === startRound) return;
 
                 // Left out where the game has it, as it is to begin with.
-                if (round === (gameRound ?? 0)) delete visualisation.counterRound;
-                else visualisation.counterRound = round;
+                if (round === (gameRound ?? 0)) {
+                    delete visualisation.counterRound;
+                }
+                else {
+                    visualisation.counterRound = round;
+                }
 
                 Ren.VisualisationSettingsSynchroniser.commitChange(visualisation);
             };
@@ -1509,8 +1712,8 @@
 
     // A tile's code, printed small along its bottom-left edge (its bottom edge, held with a flat
     // edge down, as the tiles are printed), running along it, and how far it is from the tile's
-    // centre, in the board's units.  Along the edge, it's at the angle its type gives (codeAngle), in
-    // degrees clockwise from the hex's right, clear of its track, or else at the edge's middle.
+    // centre, in the board's units.  Along the edge, it's at the angle its type gives (codeAngle),
+    // in degrees clockwise from the hex's right, clear of its track, or else at the edge's middle.
     const TILE_CODE_FONT_SIZE = 9;
     const TILE_CODE_COLOUR = "#3d3200";
     const TILE_CODE_DISTANCE = 52;
@@ -1538,12 +1741,12 @@
      * and stations, unrotated, as a board hex has them (see getTrackPaths): its joins, from side to
      * side or from a side to a large station (a city), any of which may have a town on it (see
      * drawTownsOnTrack) or bridge over the others (over: true, see drawTrack), and its
-     * largeStations.  Each of its values is drawn in a circle, placed
-     * by its angle, in degrees clockwise from the hex's right, and its distance from the hex's
-     * centre, in the board's units (a hex is 112 across), as is each of its labels, such as London's
-     * name, which is also turned by its rotation.  Each is as the tile is printed, held with a flat
-     * edge, the one its code is printed along, at the bottom, turned a twelfth of a turn clockwise,
-     * to the board's hexes' shape, with a point at the bottom: so that edge is its bottom-left one.
+     * largeStations.  Each of its values is drawn in a circle, placed by its angle, in degrees
+     * clockwise from the hex's right, and its distance from the hex's centre, in the board's units
+     * (a hex is 112 across), as is each of its labels, such as London's name, which is also turned
+     * by its rotation.  Each is as the tile is printed, held with a flat edge, the one its code is
+     * printed along, at the bottom, turned a twelfth of a turn clockwise, to the board's hexes'
+     * shape, with a point at the bottom: so that edge is its bottom-left one.
      */
     const TILE_TYPES = [
         {
@@ -1589,7 +1792,9 @@
             colour: "Yellow",
             count: 2,
             codeAngle: 140,
-            joins: [{ start: "BottomLeft", endStation: 0 }, { start: "BottomRight", endStation: 0 }],
+            joins: [
+                { start: "BottomLeft", endStation: 0 }, { start: "BottomRight", endStation: 0 }
+            ],
             largeStations: [{ id: 0, x: 0, y: 0, size: TILE_STATION_SIZE }],
             values: [{ value: 20, angle: 85, distance: 48 }]
         },
@@ -1613,7 +1818,9 @@
                 { start: "TopRight", end: "Left", town: true, townAt: 0.7 },
                 { start: "Right", end: "BottomLeft", town: true, townAt: 0.25 }
             ],
-            values: [{ value: 10, angle: -28, distance: 48 }, { value: 10, angle: 149, distance: 48 }]
+            values: [
+                { value: 10, angle: -28, distance: 48 }, { value: 10, angle: 149, distance: 48 }
+            ]
         },
         {
             code: "56",
@@ -1626,7 +1833,9 @@
                 { start: "Left", end: "BottomRight", town: true, townAt: 0.2, over: true },
                 { start: "Right", end: "BottomLeft", town: true, townAt: 0.2 }
             ],
-            values: [{ value: 10, angle: -128, distance: 24 }, { value: 10, angle: -48, distance: 26 }]
+            values: [
+                { value: 10, angle: -128, distance: 24 }, { value: 10, angle: -48, distance: 26 }
+            ]
         },
         {
             code: "55",
@@ -1639,7 +1848,9 @@
                 { start: "TopRight", end: "BottomLeft", town: true, townAt: 0.17 },
                 { start: "BottomRight", end: "TopLeft", town: true, townAt: 0.15, over: true }
             ],
-            values: [{ value: 10, angle: -20, distance: 45 }, { value: 10, angle: 20, distance: 45 }]
+            values: [
+                { value: 10, angle: -20, distance: 45 }, { value: 10, angle: 20, distance: 45 }
+            ]
         },
         {
             code: "2",
@@ -1650,7 +1861,9 @@
                 { start: "TopRight", end: "BottomLeft", town: true, townAt: 0.27 },
                 { start: "Right", end: "BottomRight", town: true }
             ],
-            values: [{ value: 10, angle: -110, distance: 41 }, { value: 10, angle: 88, distance: 43 }],
+            values: [
+                { value: 10, angle: -110, distance: 41 }, { value: 10, angle: 88, distance: 43 }
+            ],
             codeAngle: 137
         },
         {
@@ -1857,7 +2070,9 @@
                 { id: 0, angle: 100, distance: 28, size: GREEN_TILE_STATION_SIZE },
                 { id: 1, angle: -100, distance: 28, size: GREEN_TILE_STATION_SIZE }
             ],
-            values: [{ value: 40, angle: 29, distance: 40 }, { value: 40, angle: -29, distance: 40 }]
+            values: [
+                { value: 40, angle: 29, distance: 40 }, { value: 40, angle: -29, distance: 40 }
+            ]
         },
         {
             code: "88",
@@ -1889,7 +2104,9 @@
                 size: LONDON_TILE_STATION_SIZE
             })),
             values: [{ value: 70, angle: -159, distance: 7 }],
-            labels: [{ text: "London", angle: 32, distance: 13, rotation: -60, size: 13, serif: true }]
+            labels: [
+                { text: "London", angle: 32, distance: 13, rotation: -60, size: 13, serif: true }
+            ]
         },
         {
             code: "34",
@@ -1909,7 +2126,15 @@
                 { id: 2, angle: -148, distance: 31.5, size: RUSSET_TILE_STATION_SIZE }
             ],
             values: [{ value: 50, angle: 90, distance: 49 }],
-            labels: [{ text: "BGM", angle: -85, distance: 47, rotation: 180, size: 11, bold: true, colour: "White" }]
+            labels: [{
+                text: "BGM",
+                angle: -85,
+                distance: 47,
+                rotation: 180,
+                size: 11,
+                bold: true,
+                colour: "White"
+            }]
         },
         {
             code: "38",
@@ -2011,7 +2236,9 @@
                 { id: 0, angle: 153, distance: 20, size: RUSSET_TILE_STATION_SIZE },
                 { id: 1, angle: -31, distance: 30, size: RUSSET_TILE_STATION_SIZE }
             ],
-            values: [{ value: 50, angle: -157, distance: 51 }, { value: 50, angle: 27, distance: 44 }]
+            values: [
+                { value: 50, angle: -157, distance: 51 }, { value: 50, angle: 27, distance: 44 }
+            ]
         },
         {
             code: "65",
@@ -2029,7 +2256,9 @@
                 { id: 0, angle: -155, distance: 17.5, size: RUSSET_TILE_STATION_SIZE },
                 { id: 1, angle: 28.6, distance: 30.5, size: RUSSET_TILE_STATION_SIZE }
             ],
-            values: [{ value: 50, angle: 152, distance: 51 }, { value: 50, angle: -35.5, distance: 42 }]
+            values: [
+                { value: 50, angle: 152, distance: 51 }, { value: 50, angle: -35.5, distance: 42 }
+            ]
         },
         {
             code: "66",
@@ -2047,7 +2276,9 @@
                 { id: 0, angle: -150, distance: 31.6, size: RUSSET_TILE_STATION_SIZE },
                 { id: 1, angle: -37, distance: 21.6, size: RUSSET_TILE_STATION_SIZE }
             ],
-            values: [{ value: 50, angle: 158, distance: 42 }, { value: 50, angle: 33, distance: 39.5 }]
+            values: [
+                { value: 50, angle: 158, distance: 42 }, { value: 50, angle: 33, distance: 39.5 }
+            ]
         },
         {
             code: "67",
@@ -2065,7 +2296,9 @@
                 { id: 0, angle: -17, distance: 35, size: RUSSET_TILE_STATION_SIZE },
                 { id: 1, angle: -123, distance: 26, size: RUSSET_TILE_STATION_SIZE }
             ],
-            values: [{ value: 50, angle: 163, distance: 41 }, { value: 50, angle: -63, distance: 47 }]
+            values: [
+                { value: 50, angle: 163, distance: 41 }, { value: 50, angle: -63, distance: 47 }
+            ]
         },
         {
             code: "68",
@@ -2084,7 +2317,9 @@
                 { id: 0, angle: -136, distance: 29, size: RUSSET_TILE_STATION_SIZE },
                 { id: 1, angle: -44, distance: 29, size: RUSSET_TILE_STATION_SIZE }
             ],
-            values: [{ value: 50, angle: 170, distance: 42 }, { value: 50, angle: 25, distance: 42 }]
+            values: [
+                { value: 50, angle: 170, distance: 42 }, { value: 50, angle: 25, distance: 42 }
+            ]
         }
     ];
 
@@ -2100,7 +2335,7 @@
 
     /**
      * Gets a tile, of the given type, turned by the given rotation, in sixths of a turn clockwise,
-     * as a board hex's settings, to draw it as one (see createHexDrawing).  Its values stay upright.
+     * as a board hex's settings, to draw it as one (see createHexDrawing). Its values stay upright.
      */
     const getTileHex = (tileType, rotation) => {
 
@@ -2109,10 +2344,13 @@
         return {
             colour: tileType.colour,
             hasOutline: false,
-            joins: (tileType.joins ?? []).map(join => Object.assign({}, join, {
-                start: rotateSide(join.start, turns),
-                end: rotateSide(join.end, turns)
-            })),
+            joins: (tileType.joins ?? []).map(join => Object.assign(
+                {},
+                join,
+                {
+                    start: rotateSide(join.start, turns),
+                    end: rotateSide(join.end, turns)
+                })),
             hasDoubleStation: tileType.hasDoubleStation,
             // A station away from the centre is placed by its angle and distance, as a value is, in
             // the app's units (see getStationCentre).
@@ -2123,21 +2361,26 @@
                 const angle = (station.angle + 60 * turns) * Math.PI / 180;
                 const { angle: _angle, distance: _distance, ...rest } = station;
 
-                return Object.assign(rest, {
-                    x: station.distance * Math.cos(angle) / WIDTH_SCALE,
-                    y: station.distance * Math.sin(angle) / APP_TO_REGULAR_Y
-                });
+                return Object.assign(
+                    rest,
+                    {
+                        x: station.distance * Math.cos(angle) / WIDTH_SCALE,
+                        y: station.distance * Math.sin(angle) / APP_TO_REGULAR_Y
+                    });
             }),
             // Labels, such as a city's name, are placed as the code is (see getTileCodeLabel).
             tileLabels: (tileType.labels ?? []).map(label => {
 
                 const angle = (label.angle + 60 * turns) * Math.PI / 180;
 
-                return Object.assign({}, label, {
-                    x: label.distance * Math.cos(angle) * WIDTH_SCALE,
-                    y: label.distance * Math.sin(angle),
-                    rotation: (label.rotation ?? 0) + 60 * turns
-                });
+                return Object.assign(
+                    {},
+                    label,
+                    {
+                        x: label.distance * Math.cos(angle) * WIDTH_SCALE,
+                        y: label.distance * Math.sin(angle),
+                        rotation: (label.rotation ?? 0) + 60 * turns
+                    });
             }),
             // Value circles are placed in the app's units (see drawValueCircles).
             valueCircles: (tileType.values ?? []).map(value => {
@@ -2177,25 +2420,30 @@
         const tray = document.createElement("div");
         tray.classList.add("board-game-1825-tile-tray");
 
-        const tabIdPrefix = Ren.TextUtils.cleanForCssClassName(visualisation.visualisationId ?? "board-game-1825-tiles");
+        const tabIdPrefix = Ren.TextUtils.cleanForCssClassName(
+            visualisation.visualisationId ?? "board-game-1825-tiles");
 
-        const { element: tabbedModule } = Ren.CreateTabbedModule(null, {
-            tabs: [...TILE_TRAY_TABS, TILE_TRAY_SPI_TAB].map(name => ({
-                tabId: tabIdPrefix + "-" + name.toLowerCase(),
-                tabAttributes: name === TILE_TRAY_SPI_TAB
-                    ? [{ name: "class", value: "board-game-1825-tile-tray__tab--spi" }]
-                    : [],
-                headerHtml: "<h2>" + name + "</h2>",
-                contentHtml: "",
-                tabContentGuid: Ren.RandomUtils.generateRandomClassName("tab-content")
-            }))
-        });
+        const { element: tabbedModule } = Ren.CreateTabbedModule(
+            null,
+            {
+                tabs: [...TILE_TRAY_TABS, TILE_TRAY_SPI_TAB].map(name => ({
+                    tabId: tabIdPrefix + "-" + name.toLowerCase(),
+                    tabAttributes: name === TILE_TRAY_SPI_TAB
+                        ? [{ name: "class", value: "board-game-1825-tile-tray__tab--spi" }]
+                        : [],
+                    headerHtml: "<h2>" + name + "</h2>",
+                    contentHtml: "",
+                    tabContentGuid: Ren.RandomUtils.generateRandomClassName("tab-content")
+                }))
+            });
 
         tabbedModule.classList.add("board-game-1825-tile-tray__tabs");
         tray.appendChild(tabbedModule);
 
-        const contents = tabbedModule.querySelectorAll(":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-content");
-        const headers = tabbedModule.querySelectorAll(":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-header");
+        const contents = tabbedModule.querySelectorAll(
+            ":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-content");
+        const headers = tabbedModule.querySelectorAll(
+            ":scope > .ren-tabbed-module__tab > .ren-tabbed-module__tab-header");
 
         [...TILE_TRAY_TABS, TILE_TRAY_SPI_TAB].forEach((name, index) => {
 
@@ -2203,13 +2451,25 @@
 
             // Each tab's header in its tiles' colour, or the share price index's.
             headers[index]?.classList.add("board-game-1825-tile-tray__tab-header");
-            headers[index]?.style.setProperty("--tile-tray-tab-colour", isSpi ? SPI_COLOUR : HEX_COLOURS[name]);
+            headers[index]?.style.setProperty(
+                "--tile-tray-tab-colour",
+                isSpi ? SPI_COLOUR : HEX_COLOURS[name]);
 
-            // Only the tabs for tiles have the class that lets tiles be dropped in them (see getTrayTabAt).
+            // Only the tabs for tiles have the class that lets tiles be dropped in them (see
+            // getTrayTabAt).
             contents[index].classList.add("board-game-1825-tile-tray__tab-content");
-            if (!isSpi) contents[index].classList.add("board-game-1825-tile-tray__tiles", "board-game-1825-tile-tray__tiles--" + name.toLowerCase());
 
-            Ren.VisualisationContainers.registerChildrenElement(visualisation, contents[index], name);
+            if (!isSpi) {
+
+                contents[index].classList.add(
+                    "board-game-1825-tile-tray__tiles",
+                    "board-game-1825-tile-tray__tiles--" + name.toLowerCase());
+            }
+
+            Ren.VisualisationContainers.registerChildrenElement(
+                visualisation,
+                contents[index],
+                name);
         });
 
         tray.addEventListener("mousedown", event => dragTrayWindow(tray, event));
@@ -2248,23 +2508,27 @@
     const dragPopupWindow = (element, event) => {
 
         const dragHandle = element.closest(".ren-report-popup-window")
-            ?.querySelector(":scope > .ren-report-popup-window__title-bar .ren-report-popup-window__title-bar-drag-handle");
+            ?.querySelector(
+                ":scope > .ren-report-popup-window__title-bar " +
+                ".ren-report-popup-window__title-bar-drag-handle");
 
         if (!dragHandle) return;
 
         event.preventDefault();
 
-        dragHandle.dispatchEvent(new MouseEvent("mousedown", {
-            bubbles: true,
-            cancelable: true,
-            view: window,
-            button: 0,
-            buttons: 1,
-            clientX: event.clientX,
-            clientY: event.clientY,
-            screenX: event.screenX,
-            screenY: event.screenY
-        }));
+        dragHandle.dispatchEvent(new MouseEvent(
+            "mousedown",
+            {
+                bubbles: true,
+                cancelable: true,
+                view: window,
+                button: 0,
+                buttons: 1,
+                clientX: event.clientX,
+                clientY: event.clientY,
+                screenX: event.screenX,
+                screenY: event.screenY
+            }));
     };
 
     /**
@@ -2311,7 +2575,9 @@
      * Draws the tile, turned by its rotation, in the given element, or else its own element's
      * drawing.  A tile of no known type is a plain grey hex.
      */
-    const drawTile = (visualisation, drawing = visualisation.element.querySelector(".board-game-1825-tile__drawing")) => {
+    const drawTile = (
+        visualisation,
+        drawing = visualisation.element.querySelector(".board-game-1825-tile__drawing")) => {
 
         const tileType = getTileType(visualisation.tileCode);
 
@@ -2329,24 +2595,28 @@
     const getBoardPointAt = (clientX, clientY) => {
 
         // The board only where it's uppermost, not under the tile tray's window, say.
-        const boardElement = document.elementFromPoint(clientX, clientY)?.closest(".board-game-1825");
+        const boardElement = document.elementFromPoint(clientX, clientY)
+            ?.closest(".board-game-1825");
 
         if (!boardElement || !boardsByElement.has(boardElement)) return null;
 
         const board = boardsByElement.get(boardElement);
-        const hexesRect = boardElement.querySelector(".board-game-1825__hexes").getBoundingClientRect();
+        const hexesRect = boardElement.querySelector(".board-game-1825__hexes")
+            .getBoundingClientRect();
         const edges = getBoardEdges(board);
 
         // The point, in the board's units.
-        const x = edges.left + (clientX - hexesRect.left) / hexesRect.width * (edges.right - edges.left);
-        const y = edges.top + (clientY - hexesRect.top) / hexesRect.height * (edges.bottom - edges.top);
+        const x = edges.left +
+            (clientX - hexesRect.left) / hexesRect.width * (edges.right - edges.left);
+        const y = edges.top +
+            (clientY - hexesRect.top) / hexesRect.height * (edges.bottom - edges.top);
 
         return { board, x, y };
     };
 
     /**
-     * Gets the board's hex, other than a cell of sea, that the given point, in the board's units, is
-     * over, or null for none.
+     * Gets the board's hex, other than a cell of sea, that the given point, in the board's units,
+     * is over, or null for none.
      */
     const getHexAtBoardPoint = (board, x, y) => {
 
@@ -2388,7 +2658,8 @@
      */
     const getTrayTabAt = (clientX, clientY) => {
 
-        const tiles = document.elementFromPoint(clientX, clientY)?.closest(".board-game-1825-tile-tray__tiles");
+        const tiles = document.elementFromPoint(clientX, clientY)
+            ?.closest(".board-game-1825-tile-tray__tiles");
 
         if (!tiles) return null;
 
@@ -2405,7 +2676,11 @@
      */
     const movePiece = (visualisation, container, slot, place, applyPosition) => {
 
-        for (const key of ["column", "row", "trayX", "trayY", "boardX", "boardY", "spiX", "spiY", "playerNumber", "containerSlot"]) {
+        for (const key of [
+            "column", "row", "trayX", "trayY", "boardX", "boardY", "spiX", "spiY", "playerNumber",
+            "containerSlot"
+        ]) {
+
             delete visualisation[key];
         }
 
@@ -2419,7 +2694,7 @@
             .filter(child => child !== visualisation && Number.isFinite(child.containerOrder))
             .map(child => child.containerOrder);
 
-        visualisation.containerOrder = Math.max(0, ...orders) + 1;
+        visualisation.containerOrder = Math.max(0, Ren.ArrayUtils.maxValue(orders)) + 1;
 
         Ren.VisualisationContainers.placeChild(visualisation);
         applyPosition(visualisation);
@@ -2459,7 +2734,8 @@
             const tilesRect = trayTab.tiles.getBoundingClientRect();
 
             // The tab it was dropped in, even if that isn't its colour's.
-            const slot = trayTab.tiles.getAttribute(Ren.VisualisationContainers.SLOT_ATTRIBUTE_NAME);
+            const slot =
+                trayTab.tiles.getAttribute(Ren.VisualisationContainers.SLOT_ATTRIBUTE_NAME);
 
             const place = {
                 trayX: Math.round(left - tilesRect.left + trayTab.tiles.scrollLeft),
@@ -2475,9 +2751,9 @@
 
     /**
      * Drags the piece, a tile or a token, from a press of the main mouse button (or a touch or pen)
-     * on it: once the pointer has moved a little, a copy of it, whose drawing createDrawing creates,
-     * follows the pointer, over everything, while the piece itself is hidden, and on release it's
-     * dropped where the copy is, by drop (see dropTile and dropToken).
+     * on it: once the pointer has moved a little, a copy of it, whose drawing createDrawing
+     * creates, follows the pointer, over everything, while the piece itself is hidden, and on
+     * release it's dropped where the copy is, by drop (see dropTile and dropToken).
      */
     const dragPiece = (visualisation, downEvent, createDrawing, drop) => {
 
@@ -2521,7 +2797,9 @@
             copy.style.left = left + "px";
             copy.style.top = top + "px";
 
-            if (isToken(visualisation)) highlightPlayerPanelAt(left + startRect.width / 2, top + startRect.height / 2);
+            if (isToken(visualisation)) {
+                highlightPlayerPanelAt(left + startRect.width / 2, top + startRect.height / 2);
+            }
         };
 
         const onEnd = endEvent => {
@@ -2536,7 +2814,9 @@
             element.classList.remove("board-game-1825-dragged");
             highlightPlayerPanelAt();
 
-            if (endEvent.type === "pointerup") drop(visualisation, left, top, startRect.width, startRect.height);
+            if (endEvent.type === "pointerup") {
+                drop(visualisation, left, top, startRect.width, startRect.height);
+            }
         };
 
         element.addEventListener("pointermove", onPointerMove);
@@ -2565,7 +2845,9 @@
 
         visualisation.rotation = ((visualisation.rotation ?? 0) + 1) % 6;
 
-        Ren.VisualisationSettingsSynchroniser.commitChange(visualisation, () => drawTile(visualisation));
+        Ren.VisualisationSettingsSynchroniser.commitChange(
+            visualisation,
+            () => drawTile(visualisation));
 
         restartRoutePlan();
     };
@@ -2585,14 +2867,22 @@
 
         const element = visualisation.element;
 
-        element.classList.add("board-game-1825-tile", Ren.ContextMenuRegistry.SUPPRESSED_CLASS_NAME);
+        element.classList.add(
+            "board-game-1825-tile",
+            Ren.ContextMenuRegistry.SUPPRESSED_CLASS_NAME);
 
         if (!tileElementsSetUp.has(element)) {
 
             tileElementsSetUp.add(element);
 
-            element.addEventListener("pointerdown", downEvent =>
-                dragPiece(visualisation, downEvent, () => createTileCopyDrawing(visualisation), dropTile));
+            element.addEventListener(
+                "pointerdown",
+                downEvent =>
+                    dragPiece(
+                        visualisation,
+                        downEvent,
+                        () => createTileCopyDrawing(visualisation),
+                        dropTile));
 
             element.addEventListener("contextmenu", event => {
 
@@ -2612,9 +2902,9 @@
         };
     };
 
-    // A private company's card, in the units it's drawn in, in the shape of the real cards, which are
-    // 63mm by 41mm: where its top is, the column its price is in, up to a double line, and the middle
-    // of the rest, which its name is centred on.
+    // A private company's card, in the units it's drawn in, in the shape of the real cards, which
+    // are 63mm by 41mm: where its top is, the column its price is in, up to a double line, and the
+    // middle of the rest, which its name is centred on.
     const PRIVATE_COMPANY_WIDTH = 300;
     const PRIVATE_COMPANY_HEIGHT = PRIVATE_COMPANY_WIDTH * 41 / 63;
     const PRIVATE_COMPANY_TOP = 3;
@@ -2623,8 +2913,8 @@
     const PRIVATE_COMPANY_NAME_X = 186;
 
     // Unlike the real cards, the revenue is large, so it can be read when a player holds the card,
-    // and the picture, drawn the size it is on them, is smaller, about the point at the middle of its
-    // top, to make room for it underneath.
+    // and the picture, drawn the size it is on them, is smaller, about the point at the middle of
+    // its top, to make room for it underneath.
     const PRIVATE_COMPANY_PICTURE_TOP = 100;
     const PRIVATE_COMPANY_PICTURE_SCALE = 0.78;
     const PRIVATE_COMPANY_REVENUE_LABEL_X = 108;
@@ -2632,7 +2922,8 @@
     const PRIVATE_COMPANY_REVENUE_BASELINE = 192;
 
     const PRIVATE_COMPANY_INK = "#15151c";
-    const PRIVATE_COMPANY_FONT = "Clarendon, 'Clarendon BT', 'Bookman Old Style', Rockwell, Georgia, serif";
+    const PRIVATE_COMPANY_FONT =
+        "Clarendon, 'Clarendon BT', 'Bookman Old Style', Rockwell, Georgia, serif";
     const PRIVATE_COMPANY_SMALL_FONT = "Verdana, Arial, sans-serif";
     const PRIVATE_COMPANY_REVENUE_FONT = "Optima, Candara, 'Gill Sans MT', sans-serif";
 
@@ -2773,8 +3064,8 @@
         }
     ];
 
-    // The cards, such as the private companies' and share certificates, by their elements: each one's
-    // visualisation, and its shape, as its width over its height, for its resized window.
+    // The cards, such as the private companies' and share certificates, by their elements: each
+    // one's visualisation, and its shape, as its width over its height, for its resized window.
     const cardsByElement = new WeakMap();
 
     // The narrowest, in pixels, a card's window can be resized to.
@@ -2788,7 +3079,8 @@
      */
     const keepCardShape = (popupWindow, resizeType) => {
 
-        const { visualisation, ratio } = cardsByElement.get(popupWindow.querySelector(".board-game-1825-card")) ?? {};
+        const { visualisation, ratio } =
+            cardsByElement.get(popupWindow.querySelector(".board-game-1825-card")) ?? {};
         const popup = visualisation?.popup;
 
         if (!popup) return;
@@ -2817,7 +3109,8 @@
     /**
      * Creates a blank card, and the SVG it's drawn in, of the given width and height, in the card's
      * units, from its top, if that isn't 0.  It's shown in a popup window (isPopup), which it fills
-     * the width of, is dragged by, and keeps in its shape.  The label describes it to screen readers.
+     * the width of, is dragged by, and keeps in its shape.  The label describes it to screen
+     * readers.
      */
     const createCard = (visualisation, { width, height, top = 0, cssClass, label }) => {
 
@@ -2828,12 +3121,14 @@
         card.classList.add("board-game-1825-card", cssClass);
         cardsByElement.set(card, { visualisation, ratio: width / height });
 
-        const svg = createSvgElement("svg", {
-            viewBox: "0 " + top + " " + width + " " + height,
-            class: "board-game-1825-card__drawing",
-            role: "img",
-            "aria-label": label
-        });
+        const svg = createSvgElement(
+            "svg",
+            {
+                viewBox: "0 " + top + " " + width + " " + height,
+                class: "board-game-1825-card__drawing",
+                role: "img",
+                "aria-label": label
+            });
 
         card.appendChild(svg);
 
@@ -2855,32 +3150,41 @@
      */
     const createPrivateCompany = (_tabularData, visualisation) => {
 
-        const company = PRIVATE_COMPANIES.find(candidate => candidate.code === visualisation.companyCode);
+        const company = PRIVATE_COMPANIES.find(
+            candidate => candidate.code === visualisation.companyCode);
 
-        const { card, svg } = createCard(visualisation, {
-            width: PRIVATE_COMPANY_WIDTH,
-            height: PRIVATE_COMPANY_HEIGHT,
-            top: PRIVATE_COMPANY_TOP,
-            cssClass: "board-game-1825-private-company",
-            label: company
-                ? company.name + ", price \u00a3" + company.price + ", revenue \u00a3" + company.revenue
-                : "Private company"
-        });
+        const { card, svg } = createCard(
+            visualisation,
+            {
+                width: PRIVATE_COMPANY_WIDTH,
+                height: PRIVATE_COMPANY_HEIGHT,
+                top: PRIVATE_COMPANY_TOP,
+                cssClass: "board-game-1825-private-company",
+                label: company
+                    ? company.name + ", price \u00a3" + company.price + ", revenue \u00a3" +
+                        company.revenue
+                    : "Private company"
+            });
 
         if (!company) return { element: card };
 
         const addLabel = (text, x, y, attributes) => {
 
-            const label = createSvgElement("text", Object.assign({
-                x,
-                y,
-                fill: PRIVATE_COMPANY_INK,
-                "font-family": PRIVATE_COMPANY_FONT,
-                "font-weight": "bold",
-                "text-anchor": "middle"
-            }, attributes));
+            const label = createSvgElement(
+                "text",
+                Object.assign(
+                    {
+                        x,
+                        y,
+                        fill: PRIVATE_COMPANY_INK,
+                        "font-family": PRIVATE_COMPANY_FONT,
+                        "font-weight": "bold",
+                        "text-anchor": "middle"
+                    },
+                    attributes));
 
-            // Lining figures, as some serifs, such as Georgia, have numbers that drop below the line.
+            // Lining figures, as some serifs, such as Georgia, have numbers that drop below the
+            // line.
             label.style.fontVariantNumeric = "lining-nums";
             label.textContent = text;
             svg.appendChild(label);
@@ -2888,14 +3192,16 @@
 
         for (const x of PRIVATE_COMPANY_LINES_X) {
 
-            svg.appendChild(createSvgElement("line", {
-                x1: x,
-                y1: PRIVATE_COMPANY_TOP,
-                x2: x,
-                y2: PRIVATE_COMPANY_TOP + PRIVATE_COMPANY_HEIGHT,
-                stroke: PRIVATE_COMPANY_INK,
-                "stroke-width": 1.5
-            }));
+            svg.appendChild(createSvgElement(
+                "line",
+                {
+                    x1: x,
+                    y1: PRIVATE_COMPANY_TOP,
+                    x2: x,
+                    y2: PRIVATE_COMPANY_TOP + PRIVATE_COMPANY_HEIGHT,
+                    stroke: PRIVATE_COMPANY_INK,
+                    "stroke-width": 1.5
+                }));
         }
 
         addLabel("\u00a3", PRIVATE_COMPANY_PRICE_X, 156, { "font-size": 29 });
@@ -2904,38 +3210,54 @@
         for (const line of company.lines) {
 
             addLabel(line.text, PRIVATE_COMPANY_NAME_X, line.y, line.isSmall
-                ? { "font-family": PRIVATE_COMPANY_SMALL_FONT, "font-size": 10.5, "letter-spacing": 1.2 }
+                ? {
+                    "font-family": PRIVATE_COMPANY_SMALL_FONT,
+                    "font-size": 10.5,
+                    "letter-spacing": 1.2
+                }
                 // Stretched to its width on the card, whichever font it's in.
                 : { "font-size": 32, textLength: line.width, lengthAdjust: "spacingAndGlyphs" });
         }
 
-        const picture = createSvgElement("g", {
-            fill: "none",
-            stroke: PRIVATE_COMPANY_INK,
-            "stroke-width": 1.2,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round",
-            transform: "translate(" + PRIVATE_COMPANY_NAME_X + " " + PRIVATE_COMPANY_PICTURE_TOP + ") " +
-                "scale(" + PRIVATE_COMPANY_PICTURE_SCALE + ") " +
-                "translate(" + -PRIVATE_COMPANY_NAME_X + " " + -PRIVATE_COMPANY_PICTURE_TOP + ")"
-        });
+        const picture = createSvgElement(
+            "g",
+            {
+                fill: "none",
+                stroke: PRIVATE_COMPANY_INK,
+                "stroke-width": 1.2,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round",
+                transform: "translate(" + PRIVATE_COMPANY_NAME_X + " " +
+                    PRIVATE_COMPANY_PICTURE_TOP + ") " +
+                    "scale(" + PRIVATE_COMPANY_PICTURE_SCALE + ") " +
+                    "translate(" + -PRIVATE_COMPANY_NAME_X + " " + -PRIVATE_COMPANY_PICTURE_TOP +
+                        ")"
+            });
 
         picture.innerHTML = company.picture;
         svg.appendChild(picture);
 
-        addLabel("REVENUE", PRIVATE_COMPANY_REVENUE_LABEL_X, PRIVATE_COMPANY_REVENUE_BASELINE, {
-            "font-family": PRIVATE_COMPANY_REVENUE_FONT,
-            "font-size": 14.5,
-            "font-weight": "normal",
-            "text-anchor": "start",
-            textLength: 76,
-            lengthAdjust: "spacingAndGlyphs"
-        });
+        addLabel(
+            "REVENUE",
+            PRIVATE_COMPANY_REVENUE_LABEL_X,
+            PRIVATE_COMPANY_REVENUE_BASELINE,
+            {
+                "font-family": PRIVATE_COMPANY_REVENUE_FONT,
+                "font-size": 14.5,
+                "font-weight": "normal",
+                "text-anchor": "start",
+                textLength: 76,
+                lengthAdjust: "spacingAndGlyphs"
+            });
 
-        addLabel("\u00a3" + company.revenue, PRIVATE_COMPANY_REVENUE_X, PRIVATE_COMPANY_REVENUE_BASELINE, {
-            "font-size": 35,
-            "text-anchor": "start"
-        });
+        addLabel(
+            "\u00a3" + company.revenue,
+            PRIVATE_COMPANY_REVENUE_X,
+            PRIVATE_COMPANY_REVENUE_BASELINE,
+            {
+                "font-size": 35,
+                "text-anchor": "start"
+            });
 
         return {
             element: card
@@ -3056,35 +3378,44 @@
      */
     const createShareCertificate = (_tabularData, visualisation) => {
 
-        const company = SHARE_COMPANIES.find(candidate => candidate.code === visualisation.companyCode);
+        const company = SHARE_COMPANIES.find(
+            candidate => candidate.code === visualisation.companyCode);
         const isDirector = visualisation.isDirector === true;
         const price = company ? company.price * (isDirector ? 2 : 1) : 0;
 
-        const { card, svg } = createCard(visualisation, {
-            width: SHARE_CERTIFICATE_WIDTH,
-            height: SHARE_CERTIFICATE_HEIGHT,
-            cssClass: "board-game-1825-share-certificate",
-            label: company
-                ? company.code + (isDirector ? " director's certificate, 2 shares" : ", 1 share") + ", \u00a3" + price
-                : "Share certificate"
-        });
+        const { card, svg } = createCard(
+            visualisation,
+            {
+                width: SHARE_CERTIFICATE_WIDTH,
+                height: SHARE_CERTIFICATE_HEIGHT,
+                cssClass: "board-game-1825-share-certificate",
+                label: company
+                    ? company.code +
+                        (isDirector ? " director's certificate, 2 shares" : ", 1 share") +
+                        ", \u00a3" + price
+                    : "Share certificate"
+            });
 
         if (!company) return { element: card };
 
         // Text of medium weight, between Arial's normal and bold, has an outline to thicken it.
         const addLabel = (text, x, y, size, attributes) => {
 
-            const label = createSvgElement("text", Object.assign({
-                x,
-                y,
-                fill: company.colour,
-                stroke: company.colour,
-                "stroke-width": 0.4,
-                "font-family": SHARE_CERTIFICATE_FONT,
-                "font-size": size,
-                "text-anchor": "middle",
-                lengthAdjust: attributes?.textLength ? "spacingAndGlyphs" : undefined
-            }, attributes));
+            const label = createSvgElement(
+                "text",
+                Object.assign(
+                    {
+                        x,
+                        y,
+                        fill: company.colour,
+                        stroke: company.colour,
+                        "stroke-width": 0.4,
+                        "font-family": SHARE_CERTIFICATE_FONT,
+                        "font-size": size,
+                        "text-anchor": "middle",
+                        lengthAdjust: attributes?.textLength ? "spacingAndGlyphs" : undefined
+                    },
+                    attributes));
 
             label.textContent = text;
             svg.appendChild(label);
@@ -3092,13 +3423,15 @@
 
         for (const stripe of company.stripes) {
 
-            svg.appendChild(createSvgElement("rect", {
-                x: stripe.from,
-                y: 0,
-                width: stripe.to - stripe.from,
-                height: SHARE_CERTIFICATE_HEIGHT,
-                fill: stripe.colour ?? company.colour
-            }));
+            svg.appendChild(createSvgElement(
+                "rect",
+                {
+                    x: stripe.from,
+                    y: 0,
+                    width: stripe.to - stripe.from,
+                    height: SHARE_CERTIFICATE_HEIGHT,
+                    fill: stripe.colour ?? company.colour
+                }));
         }
 
         // The initials, each centred on an x of its own, evenly spaced.  The first and last are
@@ -3106,19 +3439,34 @@
         const letterWidth = 30;
         const firstX = company.centreX - (company.initialsWidth - letterWidth) / 2;
         const spacing = (company.initialsWidth - letterWidth) / (company.code.length - 1);
-        const initialsX = [...company.code].map((_letter, index) => firstX + spacing * index).join(" ");
+        const initialsX = [...company.code]
+            .map((_letter, index) => firstX + spacing * index)
+            .join(" ");
 
         addLabel(company.code, initialsX, company.initialsY, 42, { "stroke-width": 1.4 });
 
         for (const line of company.lines) {
-
             addLabel(line.text, company.centreX, line.y, 16.5, { textLength: line.width });
         }
 
         if (isDirector) {
 
-            addLabel("DIRECTOR", company.centreX, company.lines.length > 1 ? 141 : 126, 21, { textLength: 108 });
-            addLabel("2", company.numberX, SHARE_CERTIFICATE_BOTTOM_BASELINE - 1, 40, { fill: "#fff", stroke: "#fff", "stroke-width": 0.8 });
+            addLabel(
+                "DIRECTOR",
+                company.centreX,
+                company.lines.length > 1 ? 141 : 126,
+                21,
+                { textLength: 108 });
+            addLabel(
+                "2",
+                company.numberX,
+                SHARE_CERTIFICATE_BOTTOM_BASELINE - 1,
+                40,
+                {
+                    fill: "#fff",
+                    stroke: "#fff",
+                    "stroke-width": 0.8
+                });
         }
 
         addLabel(
@@ -3126,16 +3474,24 @@
             SHARE_CERTIFICATE_SHARES_X,
             SHARE_CERTIFICATE_BOTTOM_BASELINE,
             20,
-            { "text-anchor": "start", textLength: isDirector ? 85 : 95 }
+            {
+                "text-anchor": "start",
+                textLength: isDirector ? 85 : 95
+            }
         );
 
         const priceText = "\u00a3" + price;
 
-        addLabel(priceText, SHARE_CERTIFICATE_PRICE_RIGHT, SHARE_CERTIFICATE_BOTTOM_BASELINE, 38, {
-            "font-weight": "bold",
-            "text-anchor": "end",
-            textLength: priceText.length > 3 ? 104 : 81
-        });
+        addLabel(
+            priceText,
+            SHARE_CERTIFICATE_PRICE_RIGHT,
+            SHARE_CERTIFICATE_BOTTOM_BASELINE,
+            38,
+            {
+                "font-weight": "bold",
+                "text-anchor": "end",
+                textLength: priceText.length > 3 ? 104 : 81
+            });
 
         return {
             element: card
@@ -3290,20 +3646,24 @@
     /**
      * Creates a train card, for the train with its trainNumber, shown in a popup window of its own
      * (see createCard): the number, which is how many stations the train can run to, its price, and
-     * the locomotive's picture over its designer's name and year.  A card of no known train is blank.
+     * the locomotive's picture over its designer's name and year.  A card of no known train is
+     * blank.
      */
     const createTrainCard = (_tabularData, visualisation) => {
 
-        const train = TRAINS.find(candidate => candidate.number === Number(visualisation.trainNumber));
+        const train = TRAINS.find(
+            candidate => candidate.number === Number(visualisation.trainNumber));
 
-        const { card, svg } = createCard(visualisation, {
-            width: TRAIN_CARD_WIDTH,
-            height: TRAIN_CARD_HEIGHT,
-            cssClass: "board-game-1825-train-card",
-            label: train
-                ? train.number + " train, \u00a3" + train.price + ", " + train.caption
-                : "Train card"
-        });
+        const { card, svg } = createCard(
+            visualisation,
+            {
+                width: TRAIN_CARD_WIDTH,
+                height: TRAIN_CARD_HEIGHT,
+                cssClass: "board-game-1825-train-card",
+                label: train
+                    ? train.number + " train, \u00a3" + train.price + ", " + train.caption
+                    : "Train card"
+            });
 
         if (!train) return { element: card };
 
@@ -3311,17 +3671,19 @@
         // outline of the given width to thicken it.
         const addLabel = (text, place, size, outlineWidth, fontFamily) => {
 
-            const label = createSvgElement("text", {
-                x: place.x,
-                y: place.y,
-                fill: TRAIN_CARD_INK,
-                stroke: TRAIN_CARD_INK,
-                "stroke-width": outlineWidth,
-                "font-family": fontFamily,
-                "font-size": size,
-                textLength: place.width,
-                lengthAdjust: "spacingAndGlyphs"
-            });
+            const label = createSvgElement(
+                "text",
+                {
+                    x: place.x,
+                    y: place.y,
+                    fill: TRAIN_CARD_INK,
+                    stroke: TRAIN_CARD_INK,
+                    "stroke-width": outlineWidth,
+                    "font-family": fontFamily,
+                    "font-size": size,
+                    textLength: place.width,
+                    lengthAdjust: "spacingAndGlyphs"
+                });
 
             label.textContent = text;
             svg.appendChild(label);
@@ -3331,18 +3693,22 @@
         addLabel("\u00a3" + train.price, train.pricePlace, 114, 2, TRAIN_CARD_FONT);
         addLabel(train.caption, train.captionPlace, 43, 0, TRAIN_CARD_CAPTION_FONT);
 
-        const picture = createSvgElement("g", {
-            fill: TRAIN_CARD_INK,
-            transform: "translate(0 " + train.railsY + ")"
-        });
+        const picture = createSvgElement(
+            "g",
+            {
+                fill: TRAIN_CARD_INK,
+                transform: "translate(0 " + train.railsY + ")"
+            });
 
         picture.innerHTML = train.picture;
         svg.appendChild(picture);
 
-        // It's not shown once it's out of the game, which depends on the phase, as a game that's opened
-        // may be in another.  Its popup window may not be there yet.
+        // It's not shown once it's out of the game, which depends on the phase, as a game that's
+        // opened may be in another.  Its popup window may not be there yet.
         const showWhetherInGame = () =>
-            getCardWindow(visualisation)?.classList.toggle("board-game-1825-out-of-game", isTrainOutOfGame(visualisation));
+            getCardWindow(visualisation)?.classList.toggle(
+                "board-game-1825-out-of-game",
+                isTrainOutOfGame(visualisation));
 
         Ren.Messages.Requests.gameStateChanged.handle(showWhetherInGame);
         setTimeout(showWhetherInGame);
@@ -3359,35 +3725,90 @@
     const SPI_BREADTH = 1020;
     const SPI_MARGIN = 25;
 
-    // The share price index's lettering, which was drawn by a plotter: the characters it uses of the
-    // Hershey Fonts' serif medium italic, each as its advance and the SVG path of its pen strokes, in
-    // units of which its capitals and figures are 662 high, with y upwards from the baseline.
+    // The share price index's lettering, which was drawn by a plotter: the characters it uses of
+    // the Hershey Fonts' serif medium italic, each as its advance and the SVG path of its pen
+    // strokes, in units of which its capitals and figures are 662 high, with y upwards from the
+    // baseline.
     //
-    // The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U. S.
+    // The Hershey Fonts were originally created by Dr.  A.  V.  Hershey while working at the U.  S.
     // National Bureau of Standards.  The format of the font data in the distribution these were
-    // converted from was originally created by James Hurt, Cognition, Inc., 900 Technology Park Drive,
-    // Billerica, MA 01821 (mit-eddie!ci-dandelion!hurt).
+    // converted from was originally created by James Hurt, Cognition, Inc., 900 Technology Park
+    // Drive, Billerica, MA 01821 (mit-eddie!ci-dandelion!hurt).
     const PLOTTER_CAP_HEIGHT = 662;
     const PLOTTER_GLYPHS = {
-        "0": { advance: 662, path: "M378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L220 0L284 0L378 31.5L441 94.5L504 189L536 284L567 410L567 504L536 598L504 630L441 662L378 662M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L220 0M284 0L346 31.5L410 94.5L472 189L504 284L536 410L536 504L504 598L441 662" },
-        "1": { advance: 662, path: "M378 536L220 0M441 662L252 0M441 662L346 567L252 504L189 472M410 567L284 504L189 472" },
-        "2": { advance: 662, path: "M220 536L252 504L220 472L189 504L189 536L220 598L252 630L346 662L441 662L536 630L567 567L567 504L536 441L472 378L378 315L252 252L158 189L94.5 126L31.5 0M441 662L504 630L536 567L536 504L504 441L441 378L252 252M63 63L94.5 94.5L158 94.5L315 31.5L410 31.5L472 63L504 126M158 94.5L315 0L410 0L472 31.5L504 126" },
-        "3": { advance: 662, path: "M220 536L252 504L220 472L189 504L189 536L220 598L252 630L346 662L441 662L536 630L567 567L567 504L536 441L441 378L346 346M441 662L504 630L536 567L536 504L504 441L441 378M284 346L346 346L441 315L472 284L504 220L504 126L472 63L441 31.5L346 0L220 0L126 31.5L94.5 63L63 126L63 158L94.5 189L126 158L94.5 126M346 346L410 315L441 284L472 220L472 126L441 63L410 31.5L346 0" },
+        "0": {
+            advance: 662,
+            path: "M378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L220 0L284 0L378 31.5L441 94.5L504 189L536 284L567 410L567 504L536 598L504 630L441 662L378 662M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L220 0M284 0L346 31.5L410 94.5L472 189L504 284L536 410L536 504L504 598L441 662"
+        },
+        "1": {
+            advance: 662,
+            path: "M378 536L220 0M441 662L252 0M441 662L346 567L252 504L189 472M410 567L284 504L189 472"
+        },
+        "2": {
+            advance: 662,
+            path: "M220 536L252 504L220 472L189 504L189 536L220 598L252 630L346 662L441 662L536 630L567 567L567 504L536 441L472 378L378 315L252 252L158 189L94.5 126L31.5 0M441 662L504 630L536 567L536 504L504 441L441 378L252 252M63 63L94.5 94.5L158 94.5L315 31.5L410 31.5L472 63L504 126M158 94.5L315 0L410 0L472 31.5L504 126"
+        },
+        "3": {
+            advance: 662,
+            path: "M220 536L252 504L220 472L189 504L189 536L220 598L252 630L346 662L441 662L536 630L567 567L567 504L536 441L441 378L346 346M441 662L504 630L536 567L536 504L504 441L441 378M284 346L346 346L441 315L472 284L504 220L504 126L472 63L441 31.5L346 0L220 0L126 31.5L94.5 63L63 126L63 158L94.5 189L126 158L94.5 126M346 346L410 315L441 284L472 220L472 126L441 63L410 31.5L346 0"
+        },
         "4": { advance: 662, path: "M504 630L315 0M536 662L346 0M536 662L63 189L567 189" },
-        "5": { advance: 662, path: "M284 662L126 346M284 662L598 662M284 630L441 630L598 662M126 346L158 378L252 410L346 410L441 378L472 346L504 284L504 189L472 94.5L410 31.5L315 0L220 0L126 31.5L94.5 63L63 126L63 158L94.5 189L126 158L94.5 126M346 410L410 378L441 346L472 284L472 189L441 94.5L378 31.5L315 0" },
-        "6": { advance: 662, path: "M536 567L504 536L536 504L567 536L567 567L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 126L126 63L158 31.5L220 0L315 0L410 31.5L472 94.5L504 158L504 252L472 315L441 346L378 378L284 378L220 346L158 284L126 220M378 662L315 630L252 567L189 472L158 378L126 252L126 94.5L158 31.5M315 0L378 31.5L441 94.5L472 158L472 284L441 346" },
-        "7": { advance: 662, path: "M189 662L126 472M598 662L567 567L504 472L346 284L284 189L252 126L220 0M504 472L315 284L252 189L220 126L189 0M158 567L252 662L315 662L472 567M189 598L252 630L315 630L472 567L536 567L567 598L598 662" },
-        "8": { advance: 662, path: "M346 662L252 630L220 598L189 536L189 441L220 378L284 346L378 346L504 378L536 410L567 472L567 567L536 630L441 662L346 662M346 662L284 630L252 598L220 536L220 441L252 378L284 346M378 346L472 378L504 410L536 472L536 567L504 630L441 662M284 346L158 315L94.5 252L63 189L63 94.5L94.5 31.5L189 0L315 0L441 31.5L472 63L504 126L504 220L472 284L441 315L378 346M284 346L189 315L126 252L94.5 189L94.5 94.5L126 31.5L189 0M315 0L410 31.5L441 63L472 126L472 252L441 315" },
-        "9": { advance: 662, path: "M536 441L504 378L441 315L378 284L284 284L220 315L189 346L158 410L158 504L189 567L252 630L346 662L441 662L504 630L536 598L567 536L567 410L536 284L504 189L441 94.5L378 31.5L284 0L189 0L126 31.5L94.5 94.5L94.5 126L126 158L158 126L126 94.5M220 315L189 378L189 504L220 567L284 630L346 662M504 630L536 567L536 410L504 284L472 189L410 94.5L346 31.5L284 0" },
-        "B": { advance: 756, path: "M284 662L94.5 0M315 662L126 0M189 662L536 662L630 630L662 567L662 504L630 410L598 378L504 346M536 662L598 630L630 567L630 504L598 410L567 378L504 346M220 346L504 346L567 315L598 252L598 189L567 94.5L504 31.5L378 0L0 0M504 346L536 315L567 252L567 189L536 94.5L472 31.5L378 0" },
-        "C": { advance: 662, path: "M567 598L598 598L630 662L598 472L598 536L567 598L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L252 0L346 0L410 31.5L472 94.5L504 158M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L189 31.5L252 0" },
-        "E": { advance: 724, path: "M284 662L94.5 0M315 662L126 0M441 472L378 220M189 662L662 662L630 472L630 662M220 346L410 346M0 0L472 0L536 158L441 0" },
-        "G": { advance: 693, path: "M567 598L598 598L630 662L598 472L598 536L567 598L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L252 0L315 0L410 31.5L472 94.5L536 220M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L189 31.5L252 0M315 0L378 31.5L441 94.5L504 220M410 220L630 220" },
-        "L": { advance: 630, path: "M284 662L94.5 0M315 662L126 0M189 662L410 662M0 0L472 0L536 189L441 0" },
-        "N": { advance: 788, path: "M284 662L94.5 0M284 662L504 94.5M284 567L504 0M693 662L504 0M189 662L284 662M598 662L788 662M0 0L189 0" },
-        "R": { advance: 756, path: "M284 662L94.5 0M315 662L126 0M189 662L536 662L630 630L662 567L662 504L630 410L598 378L504 346L220 346M536 662L598 630L630 567L630 504L598 410L567 378L504 346M378 346L441 315L472 284L504 31.5L536 0L598 0L630 63L630 94.5M472 284L536 63L567 31.5L598 31.5L630 63M0 0L220 0" },
-        "S": { advance: 724, path: "M598 598L630 598L662 662L630 472L630 536L598 598L567 630L472 662L346 662L252 630L189 567L189 504L220 441L252 410L472 284L536 220M189 504L252 441L472 315L504 284L536 220L536 126L504 63L472 31.5L378 0L252 0L158 31.5L126 63L94.5 126L94.5 189L63 0L94.5 63L126 63" },
-        "W": { advance: 819, path: "M252 662L189 0M284 662L220 63M504 662L189 0M504 662L441 0M536 662L472 63M756 662L441 0M158 662L378 662M662 662L850 662" }
+        "5": {
+            advance: 662,
+            path: "M284 662L126 346M284 662L598 662M284 630L441 630L598 662M126 346L158 378L252 410L346 410L441 378L472 346L504 284L504 189L472 94.5L410 31.5L315 0L220 0L126 31.5L94.5 63L63 126L63 158L94.5 189L126 158L94.5 126M346 410L410 378L441 346L472 284L472 189L441 94.5L378 31.5L315 0"
+        },
+        "6": {
+            advance: 662,
+            path: "M536 567L504 536L536 504L567 536L567 567L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 126L126 63L158 31.5L220 0L315 0L410 31.5L472 94.5L504 158L504 252L472 315L441 346L378 378L284 378L220 346L158 284L126 220M378 662L315 630L252 567L189 472L158 378L126 252L126 94.5L158 31.5M315 0L378 31.5L441 94.5L472 158L472 284L441 346"
+        },
+        "7": {
+            advance: 662,
+            path: "M189 662L126 472M598 662L567 567L504 472L346 284L284 189L252 126L220 0M504 472L315 284L252 189L220 126L189 0M158 567L252 662L315 662L472 567M189 598L252 630L315 630L472 567L536 567L567 598L598 662"
+        },
+        "8": {
+            advance: 662,
+            path: "M346 662L252 630L220 598L189 536L189 441L220 378L284 346L378 346L504 378L536 410L567 472L567 567L536 630L441 662L346 662M346 662L284 630L252 598L220 536L220 441L252 378L284 346M378 346L472 378L504 410L536 472L536 567L504 630L441 662M284 346L158 315L94.5 252L63 189L63 94.5L94.5 31.5L189 0L315 0L441 31.5L472 63L504 126L504 220L472 284L441 315L378 346M284 346L189 315L126 252L94.5 189L94.5 94.5L126 31.5L189 0M315 0L410 31.5L441 63L472 126L472 252L441 315"
+        },
+        "9": {
+            advance: 662,
+            path: "M536 441L504 378L441 315L378 284L284 284L220 315L189 346L158 410L158 504L189 567L252 630L346 662L441 662L504 630L536 598L567 536L567 410L536 284L504 189L441 94.5L378 31.5L284 0L189 0L126 31.5L94.5 94.5L94.5 126L126 158L158 126L126 94.5M220 315L189 378L189 504L220 567L284 630L346 662M504 630L536 567L536 410L504 284L472 189L410 94.5L346 31.5L284 0"
+        },
+        "B": {
+            advance: 756,
+            path: "M284 662L94.5 0M315 662L126 0M189 662L536 662L630 630L662 567L662 504L630 410L598 378L504 346M536 662L598 630L630 567L630 504L598 410L567 378L504 346M220 346L504 346L567 315L598 252L598 189L567 94.5L504 31.5L378 0L0 0M504 346L536 315L567 252L567 189L536 94.5L472 31.5L378 0"
+        },
+        "C": {
+            advance: 662,
+            path: "M567 598L598 598L630 662L598 472L598 536L567 598L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L252 0L346 0L410 31.5L472 94.5L504 158M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L189 31.5L252 0"
+        },
+        "E": {
+            advance: 724,
+            path: "M284 662L94.5 0M315 662L126 0M441 472L378 220M189 662L662 662L630 472L630 662M220 346L410 346M0 0L472 0L536 158L441 0"
+        },
+        "G": {
+            advance: 693,
+            path: "M567 598L598 598L630 662L598 472L598 536L567 598L536 630L472 662L378 662L284 630L220 567L158 472L126 378L94.5 252L94.5 158L126 63L158 31.5L252 0L315 0L410 31.5L472 94.5L536 220M378 662L315 630L252 567L189 472L158 378L126 252L126 158L158 63L189 31.5L252 0M315 0L378 31.5L441 94.5L504 220M410 220L630 220"
+        },
+        "L": {
+            advance: 630,
+            path: "M284 662L94.5 0M315 662L126 0M189 662L410 662M0 0L472 0L536 189L441 0"
+        },
+        "N": {
+            advance: 788,
+            path: "M284 662L94.5 0M284 662L504 94.5M284 567L504 0M693 662L504 0M189 662L284 662M598 662L788 662M0 0L189 0"
+        },
+        "R": {
+            advance: 756,
+            path: "M284 662L94.5 0M315 662L126 0M189 662L536 662L630 630L662 567L662 504L630 410L598 378L504 346L220 346M536 662L598 630L630 567L630 504L598 410L567 378L504 346M378 346L441 315L472 284L504 31.5L536 0L598 0L630 63L630 94.5M472 284L536 63L567 31.5L598 31.5L630 63M0 0L220 0"
+        },
+        "S": {
+            advance: 724,
+            path: "M598 598L630 598L662 662L630 472L630 536L598 598L567 630L472 662L346 662L252 630L189 567L189 504L220 441L252 410L472 284L536 220M189 504L252 441L472 315L504 284L536 220L536 126L504 63L472 31.5L378 0L252 0L158 31.5L126 63L94.5 126L94.5 189L63 0L94.5 63L126 63"
+        },
+        "W": {
+            advance: 819,
+            path: "M252 662L189 0M284 662L220 63M504 662L189 0M504 662L441 0M536 662L472 63M756 662L441 0M158 662L378 662M662 662L850 662"
+        }
     };
 
     // The width of the plotter's pen, and the heights of the prices and the companies' initials.
@@ -3395,8 +3816,8 @@
     const SPI_PRICE_HEIGHT = 59;
     const SPI_INITIALS_HEIGHT = 34;
 
-    // Its prices, in pounds, row by row, each row going on from the end of the one before.  The first
-    // square holds two, 0 and 5, either side of a diagonal line.
+    // Its prices, in pounds, row by row, each row going on from the end of the one before.  The
+    // first square holds two, 0 and 5, either side of a diagonal line.
     const SPI_PRICES = [
         [[0, 5], 10, 16, 24, 34, 42, 49, 55, 61],
         [67, 71, 76, 82, 90, 100, 112, 126, 142],
@@ -3409,17 +3830,19 @@
     // Its prices in order along the band, which is one long one (the rulebook's section 6.3).
     const SPI_STEPS = SPI_PRICES.flat(2);
 
-    const isInSquare = (square, price) => square === price || (Array.isArray(square) && square.includes(price));
+    const isInSquare = (square, price) => square === price ||
+        (Array.isArray(square) && square.includes(price));
 
     /**
      * Gets where a token goes on the share price index at the price, in the given place among those
-     * there: under the price, two side by side, and any more on top of those, a little up and to the
-     * right of them.  In the first square, 0 is to the left and 5 to the right, so its places for 0 are
-     * the even ones, and for 5, the odd ones.
+     * there: under the price, two side by side, and any more on top of those, a little up and to
+     * the right of them.  In the first square, 0 is to the left and 5 to the right, so its places
+     * for 0 are the even ones, and for 5, the odd ones.
      */
     const getSpiPlace = (price, place) => {
 
-        const row = SPI_PRICES.findIndex(prices => prices.some(square => isInSquare(square, price)));
+        const row = SPI_PRICES.findIndex(prices =>
+            prices.some(square => isInSquare(square, price)));
         const column = SPI_PRICES[row].findIndex(square => isInSquare(square, price));
         const layer = Math.floor(place / 2);
 
@@ -3431,16 +3854,19 @@
     };
 
     /**
-     * Gets where the company's token goes on the share price index at par, the price its shares start
-     * at: under the price in its square, next to the tokens of any others that start at the same.
+     * Gets where the company's token goes on the share price index at par, the price its shares
+     * start at: under the price in its square, next to the tokens of any others that start at the
+     * same.
      */
-    const getParPlace = ({ code, price }) => getSpiPlace(price,
-        SHARE_COMPANIES.filter(company => company.price === price).findIndex(company => company.code === code));
+    const getParPlace = ({ code, price }) => getSpiPlace(
+        price,
+        SHARE_COMPANIES.filter(company => company.price === price)
+            .findIndex(company => company.code === code));
 
     /**
      * Gets the share price that the token is at on the share price index: that of the square its
-     * centre is in, or the nearest square, if it's been put in the margin.  In the first square, it's
-     * 0 in the left half, and 5 in the right.
+     * centre is in, or the nearest square, if it's been put in the margin.  In the first square,
+     * it's 0 in the left half, and 5 in the right.
      */
     const getSpiPrice = ({ spiX, spiY }) => {
 
@@ -3448,19 +3874,22 @@
         const x = spiY - SPI_MARGIN;
         const y = SPI_BREADTH - spiX - SPI_MARGIN;
 
-        const column = Math.min(Math.max(Math.floor(x / SPI_COLUMN_WIDTH), 0), SPI_PRICES[0].length - 1);
+        const column =
+            Math.min(Math.max(Math.floor(x / SPI_COLUMN_WIDTH), 0), SPI_PRICES[0].length - 1);
         const row = Math.min(Math.max(Math.floor(y / SPI_ROW_HEIGHT), 0), SPI_PRICES.length - 1);
         const square = SPI_PRICES[row][column];
 
-        return Array.isArray(square) ? square[x - column * SPI_COLUMN_WIDTH < SPI_COLUMN_WIDTH / 2 ? 0 : 1] : square;
+        return Array.isArray(square)
+            ? square[x - column * SPI_COLUMN_WIDTH < SPI_COLUMN_WIDTH / 2 ? 0 : 1]
+            : square;
     };
 
     /**
      * Gets the price that a company's shares go to from the given one, after it's earned the given
-     * amount and paid it as a dividend or not (the rulebook's section 6.3).  Without one, they go down
-     * a step.  With one, they go up a step if it's more than half the price, and a step more for each
-     * time it's the price over once, up to four steps; otherwise they stay where they are.  They go no
-     * further than either end of the index.
+     * amount and paid it as a dividend or not (the rulebook's section 6.3).  Without one, they go
+     * down a step.  With one, they go up a step if it's more than half the price, and a step more
+     * for each time it's the price over once, up to four steps; otherwise they stay where they are.
+     * They go no further than either end of the index.
      */
     const getNextSharePrice = (price, earnings, isPaid) => {
 
@@ -3492,43 +3921,56 @@
         space.classList.add("board-game-1825-share-price-index__space");
         element.appendChild(space);
 
-        const svg = createSvgElement("svg", {
-            viewBox: "0 0 " + SPI_BREADTH + " " + SPI_LENGTH,
-            class: "board-game-1825-share-price-index__drawing",
-            role: "img",
-            "aria-label": "Share price index"
-        });
+        const svg = createSvgElement(
+            "svg",
+            {
+                viewBox: "0 0 " + SPI_BREADTH + " " + SPI_LENGTH,
+                class: "board-game-1825-share-price-index__drawing",
+                role: "img",
+                "aria-label": "Share price index"
+            });
 
         space.appendChild(svg);
         Ren.VisualisationContainers.registerChildrenElement(visualisation, space);
 
-        const index = createSvgElement("g", { transform: "translate(" + SPI_BREADTH + " 0) rotate(90)" });
+        const index =
+            createSvgElement("g", { transform: "translate(" + SPI_BREADTH + " 0) rotate(90)" });
         svg.appendChild(index);
 
-        index.appendChild(createSvgElement("rect", { width: SPI_LENGTH, height: SPI_BREADTH, fill: SPI_COLOUR }));
+        index.appendChild(
+            createSvgElement("rect", { width: SPI_LENGTH, height: SPI_BREADTH, fill: SPI_COLOUR }));
 
         const columnWidth = SPI_COLUMN_WIDTH;
         const rowHeight = SPI_ROW_HEIGHT;
         const right = SPI_LENGTH - SPI_MARGIN;
         const bottom = SPI_BREADTH - SPI_MARGIN;
 
-        const addLine = (x1, y1, x2, y2) => index.appendChild(createSvgElement("line", {
-            x1, y1, x2, y2, stroke: "#fff", "stroke-width": 8
-        }));
+        const addLine = (x1, y1, x2, y2) => index.appendChild(createSvgElement(
+            "line",
+            {
+                x1,
+                y1,
+                x2,
+                y2,
+                stroke: "#fff",
+                "stroke-width": 8
+            }));
 
         // Text in the plotter's lettering, of the given height, from the left end of its baseline.
         const addLabel = (text, x, y, height) => {
 
             const scale = height / PLOTTER_CAP_HEIGHT;
 
-            const label = createSvgElement("g", {
-                transform: "translate(" + x + " " + y + ") scale(" + scale + " " + -scale + ")",
-                fill: "none",
-                stroke: "#fff",
-                "stroke-width": SPI_PEN_WIDTH / scale,
-                "stroke-linecap": "round",
-                "stroke-linejoin": "round"
-            });
+            const label = createSvgElement(
+                "g",
+                {
+                    transform: "translate(" + x + " " + y + ") scale(" + scale + " " + -scale + ")",
+                    fill: "none",
+                    stroke: "#fff",
+                    "stroke-width": SPI_PEN_WIDTH / scale,
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round"
+                });
 
             let glyphX = 0;
 
@@ -3538,7 +3980,12 @@
 
                 if (!glyph) continue;
 
-                label.appendChild(createSvgElement("path", { d: glyph.path, transform: "translate(" + glyphX + " 0)" }));
+                label.appendChild(createSvgElement(
+                    "path",
+                    {
+                        d: glyph.path,
+                        transform: "translate(" + glyphX + " 0)"
+                    }));
                 glyphX += glyph.advance;
             }
 
@@ -3547,23 +3994,28 @@
 
         for (let column = 1; column < SPI_PRICES[0].length; column++) {
 
-            addLine(SPI_MARGIN + column * columnWidth, SPI_MARGIN, SPI_MARGIN + column * columnWidth, bottom);
+            addLine(
+                SPI_MARGIN + column * columnWidth,
+                SPI_MARGIN,
+                SPI_MARGIN + column * columnWidth,
+                bottom);
         }
 
         for (let row = 1; row < SPI_PRICES.length; row++) {
-
             addLine(SPI_MARGIN, SPI_MARGIN + row * rowHeight, right, SPI_MARGIN + row * rowHeight);
         }
 
-        index.appendChild(createSvgElement("rect", {
-            x: SPI_MARGIN,
-            y: SPI_MARGIN,
-            width: right - SPI_MARGIN,
-            height: bottom - SPI_MARGIN,
-            fill: "none",
-            stroke: "#fff",
-            "stroke-width": 13
-        }));
+        index.appendChild(createSvgElement(
+            "rect",
+            {
+                x: SPI_MARGIN,
+                y: SPI_MARGIN,
+                width: right - SPI_MARGIN,
+                height: bottom - SPI_MARGIN,
+                fill: "none",
+                stroke: "#fff",
+                "stroke-width": 13
+            }));
 
         SPI_PRICES.forEach((prices, row) => prices.forEach((price, column) => {
 
@@ -3581,7 +4033,8 @@
             addLabel(String(price), x + 33, y + 190, SPI_PRICE_HEIGHT);
 
             SHARE_COMPANIES.filter(company => company.price === price)
-                .forEach((company, line) => addLabel(company.code, x + 30, y + 53 + 50 * line, SPI_INITIALS_HEIGHT));
+                .forEach((company, line) =>
+                    addLabel(company.code, x + 30, y + 53 + 50 * line, SPI_INITIALS_HEIGHT));
         }));
 
         return {
@@ -3616,8 +4069,9 @@
     // The money the bank starts with, in pounds, before the players are given theirs from it.
     const STARTING_BANK_BALANCE = 5000;
 
-    // All the company credits there are, in pounds, which the bank has until companies are given some.
-    // It's what came with Unit 1, by fwtwr.com's inventory of it, as the rulebook doesn't say.
+    // All the company credits there are, in pounds, which the bank has until companies are given
+    // some.  It's what came with Unit 1, by fwtwr.com's inventory of it, as the rulebook doesn't
+    // say.
     const TOTAL_COMPANY_CREDITS = 2600;
 
     // The bank, as the payer or payee of a transfer.  A player is their number, and a company its
@@ -3630,11 +4084,12 @@
 
     const isPlayerNumber = (payerOrPayee) => Number.isFinite(payerOrPayee);
 
-    const isCompanyCode = (payerOrPayee) => SHARE_COMPANIES.some(company => company.code === payerOrPayee);
+    const isCompanyCode = (payerOrPayee) =>
+        SHARE_COMPANIES.some(company => company.code === payerOrPayee);
 
-    // The transfers of money whose payer isn't yet shown without it, and whose payee isn't yet shown
-    // with it.  The money itself has moved already, so that the game can go on, and be saved, while
-    // it's shown moving.
+    // The transfers of money whose payer isn't yet shown without it, and whose payee isn't yet
+    // shown with it.  The money itself has moved already, so that the game can go on, and be saved,
+    // while it's shown moving.
     const transfersNotShown = new Set();
     const transfersNotReceived = new Set();
 
@@ -3649,8 +4104,8 @@
     });
 
     /**
-     * Gets the money to show the payer or payee with, who has the given amount: what they had before
-     * any transfers that are still to be shown.
+     * Gets the money to show the payer or payee with, who has the given amount: what they had
+     * before any transfers that are still to be shown.
      */
     const getMoneyToShow = (payerOrPayee, money) => {
 
@@ -3689,7 +4144,9 @@
         money.classList.add("board-game-1825-bank__money");
 
         const credits = document.createElement("div");
-        credits.classList.add("board-game-1825-bank__money", "board-game-1825-bank__money--credits");
+        credits.classList.add(
+            "board-game-1825-bank__money",
+            "board-game-1825-bank__money--credits");
         credits.title = "The bank's company credits";
 
         bank.append(money, credits);
@@ -3700,7 +4157,8 @@
             const creditsHeld = companies.reduce((total, company) => total + company.credits, 0);
 
             money.textContent = "Bank " + formatPounds(getMoneyToShow(BANK, visualisation.balance));
-            credits.textContent = "Credits " + formatPounds(getMoneyToShow(CREDITS_SUPPLY, TOTAL_COMPANY_CREDITS - creditsHeld));
+            credits.textContent = "Credits " +
+                formatPounds(getMoneyToShow(CREDITS_SUPPLY, TOTAL_COMPANY_CREDITS - creditsHeld));
         };
 
         showBalance();
@@ -3736,15 +4194,16 @@
         };
     };
 
-    // The times, in milliseconds, that a payment takes to appear, waits there, and takes to go to the payee,
-    // and waits there before it disappears.
+    // The times, in milliseconds, that a payment takes to appear, waits there, and takes to go to
+    // the payee, and waits there before it disappears.
     const PAYMENT_APPEAR_TIME = 250;
     const PAYMENT_PAUSE = 450;
     const PAYMENT_MOVE_TIME = 400;
     const PAYMENT_END_PAUSE = 500;
 
     /**
-     * Gets the element showing the money that the payer or payee of a transfer has, or null for none.
+     * Gets the element showing the money that the payer or payee of a transfer has, or null for
+     * none.
      */
     const getMoneyElement = (payerOrPayee) =>
         payerOrPayee === BANK ? bankElement
@@ -3753,16 +4212,16 @@
             : getPlayerMoneyElement(payerOrPayee);
 
     /**
-     * Creates the payment animation, which is hidden until money is transferred (see transferMoney).
-     * Then it appears over the payer's money, or the card that's the reason for the payment, as the
-     * amount, goes to the payee's, and is hidden again, and the payee is told they've received it.
-     * Payments made together are shown one after another.  One between a company and the bank's
-     * company credits is shown as those, rather than as money.
+     * Creates the payment animation, which is hidden until money is transferred (see
+     * transferMoney). Then it appears over the payer's money, or the card that's the reason for the
+     * payment, as the amount, goes to the payee's, and is hidden again, and the payee is told
+     * they've received it.  Payments made together are shown one after another.  One between a
+     * company and the bank's company credits is shown as those, rather than as money.
      */
     const createPaymentAnimation = () => {
 
-        // A popover, as that's shown over everything, including Ren's popup windows, wherever it is in
-        // the page.
+        // A popover, as that's shown over everything, including Ren's popup windows, wherever it is
+        // in the page.
         const element = document.createElement("div");
         element.classList.add("board-game-1825-payment");
         element.popover = "manual";
@@ -3779,7 +4238,8 @@
                 const rect = target.getBoundingClientRect();
 
                 return {
-                    transform: "translate(" + (rect.left + rect.width / 2) + "px, " + (rect.top + rect.height / 2) + "px) " +
+                    transform: "translate(" + (rect.left + rect.width / 2) + "px, " +
+                        (rect.top + rect.height / 2) + "px) " +
                         "translate(-50%, -50%) scale(" + scale + ")",
                     opacity
                 };
@@ -3792,7 +4252,10 @@
                 element.classList.toggle("board-game-1825-payment--credits", isCredits);
                 element.showPopover();
 
-                const appearance = animateMove(element, [getFrame(source, 0.5, 0), getFrame(source, 1, 1)], PAYMENT_APPEAR_TIME);
+                const appearance = animateMove(
+                    element,
+                    [getFrame(source, 0.5, 0), getFrame(source, 1, 1)],
+                    PAYMENT_APPEAR_TIME);
                 await appearance.finished;
 
                 Ren.Messages.Requests.moneyShown.notify(transfer);
@@ -3808,7 +4271,10 @@
                     return;
                 }
 
-                const move = animateMove(element, [getFrame(source, 1, 1), getFrame(destination, 1, 1)], PAYMENT_MOVE_TIME);
+                const move = animateMove(
+                    element,
+                    [getFrame(source, 1, 1), getFrame(destination, 1, 1)],
+                    PAYMENT_MOVE_TIME);
                 await move.finished;
                 await wait(PAYMENT_END_PAUSE);
 
@@ -3825,7 +4291,10 @@
         let lastPayment = Promise.resolve();
 
         Ren.Messages.Requests.moneySent.handle(transfer => {
-            lastPayment = lastPayment.catch(() => {}).then(() => transfer.startAfter).catch(() => {}).then(() => showPayment(transfer));
+            lastPayment = lastPayment.catch(() => {})
+                .then(() => transfer.startAfter)
+                .catch(() => {})
+                .then(() => showPayment(transfer));
         });
 
         return {
@@ -3852,19 +4321,17 @@
     });
 
     // The parts of a turn, by the stage they're in.  A share dealing turn has only the one, as
-    // players sell and buy in it in any order.  Railway operation starts with the private companies'
-    // revenue, and then forming any companies that can be, and then each company's turn has the other
-    // parts, in this order (the rulebook's section 4), which has trains bought last, so that they
-    // can't run until the company's next turn.
+    // players sell and buy in it in any order. Railway operation starts with the private companies'
+    // revenue, and then forming any companies that can be, and then each company's turn has the
+    // other parts, in this order (the rulebook's section 4), which has trains bought last, so that
+    // they can't run until the company's next turn.
     const TURN_PARTS = Object.freeze({
 
         // Private companies.
         ShuffleAndDeal: "ShuffleAndDeal",
         BuyPrivateCompany: "BuyPrivateCompany",
-
         // Share dealing.
         DealShares: "DealShares",
-
         // Railway operation.
         PayPrivateCompanies: "PayPrivateCompanies",
         FormCompanies: "FormCompanies",
@@ -3909,9 +4376,10 @@
 
     /**
      * Gets what's to be done in the part of the company's turn, as a prompt, and the buttons that
-     * finish it, each with its text and the part that's next, or null for the end of the turn.  Running
-     * trains isn't one of them, as it has its own (see createCompanyTurn).  The earnings are what its
-     * trains have earned this turn, or null if that isn't known, as in a game saved before it was.
+     * finish it, each with its text and the part that's next, or null for the end of the turn.
+     * Running trains isn't one of them, as it has its own (see createCompanyTurn). The earnings are
+     * what its trains have earned this turn, or null if that isn't known, as in a game saved before
+     * it was.
      */
     const getCompanyTurnPart = (turnPart, companyCode, earnings) => {
 
@@ -3935,9 +4403,16 @@
                 const price = getSharePrice(companyCode);
 
                 return {
-                    prompt: (earnings ? "It earned " + formatPounds(earnings) + ". " : "") + "Pay a dividend?" + (price === null ? "" :
-                        " If so, its shares " + describeSharePriceChange(price, getNextSharePrice(price, earnings ?? 0, true)) +
-                        "; if not, they " + describeSharePriceChange(price, getNextSharePrice(price, earnings ?? 0, false)) + "."),
+                    prompt: (earnings ? "It earned " + formatPounds(earnings) + ". " : "") +
+                        "Pay a dividend?" + (price === null ? "" :
+                            " If so, its shares " + describeSharePriceChange(
+                                price,
+                                getNextSharePrice(price, earnings ?? 0, true)) +
+                            "; if not, they " +
+                                describeSharePriceChange(
+                                    price,
+                                    getNextSharePrice(price, earnings ?? 0, false)) +
+                                "."),
                     buttons: [
                         { text: "Pay dividend", next: TURN_PARTS.PayDividend },
                         { text: "Keep earnings", next: TURN_PARTS.BuyTrains }
@@ -3954,10 +4429,14 @@
                 return {
                     prompt: total
                         ? formatPounds(earnings / SHARES_PER_COMPANY) + " a share: " + dividends
-                            .map(({ playerNumber, amount }) => getPlayerName(playerNumber) + " " + formatPounds(amount))
+                            .map(({ playerNumber, amount }) =>
+                                getPlayerName(playerNumber) + " " + formatPounds(amount))
                             .join(", ")
                         : "There's nothing to pay.",
-                    buttons: [{ text: total ? "Pay " + formatPounds(total) : "Done", next: TURN_PARTS.BuyTrains }]
+                    buttons: [{
+                        text: total ? "Pay " + formatPounds(total) : "Done",
+                        next: TURN_PARTS.BuyTrains
+                    }]
                 };
             }
 
@@ -3972,7 +4451,7 @@
      * Gets the cards that are for sale (the rulebook's sections 3.2 and 5.1): the cheapest private
      * company, until they've all been bought, and then each company's director's certificate, until
      * that's been bought, or one of its ordinary shares.  Companies' shares are sold in order of
-     * price, the dearest first.  Where companies have the same price, they're sold together, and the
+     * price, the dearest first. Where companies have the same price, they're sold together, and the
      * next are for sale too once all of any one of them's have been bought.
      */
     const getCardsForSale = () => {
@@ -3987,16 +4466,21 @@
         if (privateCompanies.length) return [privateCompanies[0]];
 
         const cards = [];
-        const prices = [...new Set(SHARE_COMPANIES.map(company => company.price))].sort((first, second) => second - first);
+        const prices = Array.from(new Set(SHARE_COMPANIES.map(company => company.price)))
+            .sort((first, second) => second - first);
 
         for (const price of prices) {
 
             const unsoldByCompany = SHARE_COMPANIES
                 .filter(company => company.price === price)
-                .map(company => unsold.filter(piece => isShare(piece) && piece.companyCode === company.code));
+                .map(company =>
+                    unsold.filter(piece => isShare(piece) && piece.companyCode === company.code));
 
             for (const shares of unsoldByCompany) {
-                if (shares.length) cards.push(shares.find(share => share.isDirector === true) ?? shares[0]);
+
+                if (shares.length) {
+                    cards.push(shares.find(share => share.isDirector === true) ?? shares[0]);
+                }
             }
 
             if (unsoldByCompany.every(shares => shares.length)) break;
@@ -4006,11 +4490,12 @@
     };
 
     /**
-     * Gets what a private company or share certificate is called where it's for sale, which is short,
-     * to fit in the hint.
+     * Gets what a private company or share certificate is called where it's for sale, which is
+     * short, to fit in the hint.
      */
     const getCardName = (card) => isPrivateCompany(card)
-        ? PRIVATE_COMPANIES.find(company => company.code === card.companyCode).name.replace(/ Railway$/, "")
+        ? PRIVATE_COMPANIES.find(company => company.code === card.companyCode)
+            .name.replace(/ Railway$/, "")
         : card.companyCode + (card.isDirector === true ? " director's" : "");
 
     /**
@@ -4032,26 +4517,30 @@
 
         // With its price if there's only one, as there isn't room for more.
         return "Buy " + cards.map(getCardName).join(" or ") +
-            (cards.length === 1 ? " (" + formatPounds(getCardPrice(cards[0])) + ")" : "") + ", or pass.";
+            (cards.length === 1 ? " (" + formatPounds(getCardPrice(cards[0])) + ")" : "") +
+                ", or pass.";
     };
 
     /**
-     * Gets the hint for the state the game is in: what can be done now, or an empty string for a part
-     * of a turn that can't be played yet.
+     * Gets the hint for the state the game is in: what can be done now, or an empty string for a
+     * part of a turn that can't be played yet.
      */
     const getHint = ({ turnPart, roundNumber, companyCode, playerNumber }) => {
 
         switch (turnPart) {
 
             case TURN_PARTS.ShuffleAndDeal: return "Start a game, or load a saved one.";
-            case TURN_PARTS.BuyPrivateCompany: return "Wait while the private companies are paid for.";
+            case TURN_PARTS.BuyPrivateCompany:
+                return "Wait while the private companies are paid for.";
             case TURN_PARTS.DealShares: return getShareDealingHint(roundNumber);
             case TURN_PARTS.PayPrivateCompanies: return "The private companies pay their owners.";
 
-            case TURN_PARTS.FormCompanies: return companyCode ? companyCode + " is being formed." : "";
+            case TURN_PARTS.FormCompanies:
+                return companyCode ? companyCode + " is being formed." : "";
 
             default: return COMPANY_TURN_PARTS.includes(turnPart) && companyCode && playerNumber
-                ? getPlayerName(playerNumber) + " is in charge of " + companyCode + ", as its director."
+                ? getPlayerName(playerNumber) + " is in charge of " + companyCode +
+                    ", as its director."
                 : "";
         }
     };
@@ -4071,41 +4560,35 @@
 
     const createNewGameState = () => ({
         stage: GAME_STAGES.PrivateCompanies,
-
         // How many rounds of share dealing there have been, with the one it's in.  A game saved
         // before these were counted doesn't have it.
         shareDealingRoundCount: null,
         phase: GAME_PHASES.One,
-
         // Which round of share dealing or railway operation it is: share dealing's are counted from
         // the start of the game, and railway operation's since the last share dealing.
         roundNumber: null,
-
-        // How many operating rounds there are between this share dealing round and the next, which is
-        // set by the phase as they start (see OPERATING_ROUND_COUNTS).  A game saved before it was
-        // has only one.
+        // How many operating rounds there are between this share dealing round and the next, which
+        // is set by the phase as they start (see OPERATING_ROUND_COUNTS).  A game saved before it
+        // was has only one.
         operatingRoundCount: null,
-
         // Whose turn it is, and which part of it.  In railway operation, it's a company's turn,
         // which the player takes as its director or receiver.
         playerNumber: null,
         companyCode: null,
         turnPart: TURN_PARTS.ShuffleAndDeal,
-
         // What the operating company's trains have earned this turn, once they've been run.
         companyEarnings: null,
-
-        // The player who goes first in the next share dealing round: the one with the cheapest private
-        // company, and then, after each round, the one at the left of the last to buy.
+        // The player who goes first in the next share dealing round: the one with the cheapest
+        // private company, and then, after each round, the one at the left of the last to buy.
         priorityDealPlayerNumber: null
     });
 
     const getPlayerName = (playerNumber) =>
         playersVisualisation?.players[playerNumber - 1]?.name ?? "Player " + playerNumber;
 
-    // The times, in milliseconds, that the cards take to gather in a pack, and to turn half over, and
-    // each time they're shuffled, and how many times that is.  Then the times each card takes to be
-    // dealt, and between one being dealt and the next.
+    // The times, in milliseconds, that the cards take to gather in a pack, and to turn half over,
+    // and each time they're shuffled, and how many times that is. Then the times each card takes to
+    // be dealt, and between one being dealt and the next.
     const GATHER_TIME = 800;
     const HALF_TURN_TIME = 180;
     const SHUFFLE_TIME = 520;
@@ -4114,8 +4597,8 @@
     const DEAL_INTERVAL = 150;
 
     // Once they're dealt, the time until the players are put in order, and the times their panels
-    // take to rise, wait there, and go to their new places, in milliseconds, and how much later each
-    // player's goes there than the one before.
+    // take to rise, wait there, and go to their new places, in milliseconds, and how much later
+    // each player's goes there than the one before.
     const REORDER_DELAY = 1000;
     const REORDER_RISE_TIME = 400;
     const REORDER_PAUSE = 500;
@@ -4128,16 +4611,19 @@
     const wait = (time) => new Promise(resolve => window.setTimeout(resolve, time));
 
     /**
-     * Animates the element between the keyframes, after the delay, if any, staying at the last until the animation is
-     * cancelled.  It does so even if the browser asks for reduced motion, as it does wherever Windows has
-     * its animations off, such as over Remote Desktop, as these show what's happening in the game.
+     * Animates the element between the keyframes, after the delay, if any, staying at the last
+     * until the animation is cancelled.  It does so even if the browser asks for reduced motion, as
+     * it does wherever Windows has its animations off, such as over Remote Desktop, as these show
+     * what's happening in the game.
      */
-    const animateMove = (element, keyframes, duration, delay = 0) => element.animate(keyframes, {
-        duration,
-        delay,
-        easing: "ease-in-out",
-        fill: "both"
-    });
+    const animateMove = (element, keyframes, duration, delay = 0) => element.animate(
+        keyframes,
+        {
+            duration,
+            delay,
+            easing: "ease-in-out",
+            fill: "both"
+        });
 
     // The animation each card's popup window was last moved by, which holds it where it went.
     const movesByWindow = new WeakMap();
@@ -4202,7 +4688,9 @@
         const getDefaultName = index => "Player " + (index + 1);
 
         // Players who hold something, such as in a game saved with the page, can't be left out.
-        const fewestPlayers = Math.max(MIN_PLAYERS, ...getHeldPieces().map(piece => piece.playerNumber || 0));
+        const highestHolder = Ren.ArrayUtils.maxValue(
+            getHeldPieces().map(piece => piece.playerNumber || 0));
+        const fewestPlayers = Math.max(MIN_PLAYERS, highestHolder);
 
         const dialog = document.createElement("dialog");
         dialog.classList.add("board-game-1825-new-game");
@@ -4292,7 +4780,9 @@
 
         const startButton = document.createElement("button");
         startButton.value = "start";
-        startButton.classList.add("board-game-1825-new-game__button", "board-game-1825-new-game__button--start");
+        startButton.classList.add(
+            "board-game-1825-new-game__button",
+            "board-game-1825-new-game__button--start");
         startButton.textContent = "Shuffle and deal";
 
         buttons.append(startButton, cancelButton);
@@ -4320,7 +4810,8 @@
      */
     const setPlayers = (names) => {
 
-        playersVisualisation.players = names.map((name, index) => ({ ...playersVisualisation.players[index], name }));
+        playersVisualisation.players =
+            names.map((name, index) => ({ ...playersVisualisation.players[index], name }));
 
         showPlayers();
         refreshGameState?.();
@@ -4333,7 +4824,7 @@
      */
     const getShuffled = (items) => {
 
-        const shuffled = [...items];
+        const shuffled = items.slice();
 
         for (let index = shuffled.length - 1; index > 0; index--) {
 
@@ -4355,8 +4846,10 @@
         return [
             ...PRIVATE_COMPANIES
                 .toSorted((first, second) => first.price - second.price)
-                .map(company => visualisations.find(piece => isPrivateCompany(piece) && piece.companyCode === company.code)),
-            visualisations.find(piece => isShare(piece) && piece.isDirector === true && piece.companyCode === "LNWR")
+                .map(company => visualisations.find(piece => isPrivateCompany(piece) &&
+                    piece.companyCode === company.code)),
+            visualisations.find(piece => isShare(piece) && piece.isDirector === true &&
+                piece.companyCode === "LNWR")
         ].filter(Boolean).slice(0, playerCount);
     };
 
@@ -4370,32 +4863,41 @@
     };
 
     /**
-     * Gathers the cards from where they are into a pack in the centre of the browser's window, turns
-     * them face down, and shuffles them, over the page, which is dimmed.  They're left there, held by
-     * their animations, to be dealt.  Returns them in the order they're to be dealt, from the top.
+     * Gathers the cards from where they are into a pack in the centre of the browser's window,
+     * turns them face down, and shuffles them, over the page, which is dimmed.  They're left there,
+     * held by their animations, to be dealt.  Returns them in the order they're to be dealt, from
+     * the top.
      */
     const shuffleCards = async (cards) => {
 
-        // Any that are held, as in a game saved with the page, are taken back, so they aren't laid out
-        // again as others are dealt.  The rest are the size they go back to when they're no longer
-        // held (see dropCard).
+        // Any that are held, as in a game saved with the page, are taken back, so they aren't laid
+        // out again as others are dealt.  The rest are the size they go back to when they're no
+        // longer held (see dropCard).
         cards.forEach(card => {
 
-            if (isHeld(card)) delete card.playerNumber;
-            else card.bankWidth = getCardWindow(card).clientWidth;
+            if (isHeld(card)) {
+                delete card.playerNumber;
+            }
+            else {
+                card.bankWidth = getCardWindow(card).clientWidth;
+            }
         });
 
         arrangePlayersAtOnce();
 
-        const rects = new Map(cards.map(card => [card, getCardWindow(card).getBoundingClientRect()]));
-        const packWidth = Math.max(...[...rects.values()].map(rect => rect.width));
+        const rects =
+            new Map(cards.map(card => [card, getCardWindow(card).getBoundingClientRect()]));
+        const packWidth = Ren.ArrayUtils.maxValue(
+            Array.from(rects.values(), rect => rect.width));
 
-        // A card's keyframe in the pack, at its index from the bottom, or to a side of it (-1 or 1).  It's
-        // turned and scaled about its centre, as Ren sets its popup windows to be about their top left.
+        // A card's keyframe in the pack, at its index from the bottom, or to a side of it (-1 or
+        // 1).  It's turned and scaled about its centre, as Ren sets its popup windows to be about
+        // their top left.
         const getPackFrame = (card, index, { side = 0, shownWidth = 1 } = {}) => {
 
             const rect = rects.get(card);
-            const x = window.innerWidth / 2 - (rect.left + rect.width / 2) + index + side * packWidth * 0.62;
+            const x = window.innerWidth / 2 - (rect.left + rect.width / 2) + index +
+                side * packWidth * 0.62;
             const y = window.innerHeight / 2 - (rect.top + rect.height / 2) - index * 1.5;
             const scale = packWidth / rect.width;
 
@@ -4415,13 +4917,22 @@
         try {
             animateMove(shuffle, [{ opacity: 0 }, { opacity: 1 }], GATHER_TIME);
 
-            await Promise.all(cards.map((card, index) => moveWindow(getCardWindow(card), [
-                { transform: "translate(0px, 0px) rotate(0deg) scale(1, 1)", transformOrigin: "50% 50%", zIndex: MOVING_Z_INDEX + index },
-                getPackFrame(card, index)
-            ], GATHER_TIME)));
+            await Promise.all(cards.map((card, index) => moveWindow(
+                getCardWindow(card),
+                [
+                    {
+                        transform: "translate(0px, 0px) rotate(0deg) scale(1, 1)",
+                        transformOrigin: "50% 50%",
+                        zIndex: MOVING_Z_INDEX + index
+                    },
+                    getPackFrame(card, index)
+                ],
+                GATHER_TIME)));
 
             await Promise.all(cards.map((card, index) =>
-                turnFaceDown(getCardWindow(card), shownWidth => getPackFrame(card, index, { shownWidth }))));
+                turnFaceDown(
+                    getCardWindow(card),
+                    shownWidth => getPackFrame(card, index, { shownWidth }))));
 
             // Each time, alternate cards go to each side, and back into the pack in another order.
             let pack = cards;
@@ -4435,12 +4946,15 @@
                     const side = index % 2 ? 1 : -1;
                     const newIndex = newPack.indexOf(card);
 
-                    return moveWindow(getCardWindow(card), [
-                        getPackFrame(card, index),
-                        { ...getPackFrame(card, index, { side }), offset: 0.42 },
-                        { ...getPackFrame(card, newIndex, { side }), offset: 0.55 },
-                        getPackFrame(card, newIndex)
-                    ], SHUFFLE_TIME);
+                    return moveWindow(
+                        getCardWindow(card),
+                        [
+                            getPackFrame(card, index),
+                            { ...getPackFrame(card, index, { side }), offset: 0.42 },
+                            { ...getPackFrame(card, newIndex, { side }), offset: 0.55 },
+                            getPackFrame(card, newIndex)
+                        ],
+                        SHUFFLE_TIME);
                 }));
 
                 pack = newPack;
@@ -4454,8 +4968,8 @@
     };
 
     /**
-     * Deals the card to the player, shown going face down from the pack to its place in their panel,
-     * where its face is shown at once.
+     * Deals the card to the player, shown going face down from the pack to its place in their
+     * panel, where its face is shown at once.
      */
     const dealCard = async (card, playerNumber) => {
 
@@ -4474,15 +4988,19 @@
         // Over the rest of the pack.
         const zIndex = MOVING_Z_INDEX + MAX_PLAYERS;
 
-        await moveWindow(popupWindow, [
-            {
-                transform: "translate(" + (startRect.left - rect.left) + "px, " + (startRect.top - rect.top) + "px) " +
-                    "scale(" + startRect.width / rect.width + ")",
-                transformOrigin: "0 0",
-                zIndex
-            },
-            { transform: "translate(0px, 0px) scale(1)", transformOrigin: "0 0", zIndex }
-        ], DEAL_TIME);
+        await moveWindow(
+            popupWindow,
+            [
+                {
+                    transform: "translate(" + (startRect.left - rect.left) + "px, " +
+                        (startRect.top - rect.top) + "px) " +
+                        "scale(" + startRect.width / rect.width + ")",
+                    transformOrigin: "0 0",
+                    zIndex
+                },
+                { transform: "translate(0px, 0px) scale(1)", transformOrigin: "0 0", zIndex }
+            ],
+            DEAL_TIME);
 
         setFaceDown(popupWindow, false);
         releaseWindow(popupWindow);
@@ -4490,14 +5008,15 @@
 
     /**
      * Puts the players in the given order, of their numbers, with what they hold.  Their panels are
-     * shown rising until they're in line with the bottom of the board, and then, after a pause, going
-     * to their new places.  As the players' window would cut them off, copies of the panels are what
-     * move, with the cards over them, which are windows of their own.
+     * shown rising until they're in line with the bottom of the board, and then, after a pause,
+     * going to their new places.  As the players' window would cut them off, copies of the panels
+     * are what move, with the cards over them, which are windows of their own.
      */
     const reorderPlayers = async (order) => {
 
         const panelsElement = playersElement.querySelector(".board-game-1825-players__panels");
-        const getPanels = () => [...panelsElement.querySelectorAll(".board-game-1825-player")];
+        const getPanels = () =>
+            Array.from(panelsElement.querySelectorAll(".board-game-1825-player"));
         const pieces = getHeldPieces();
 
         const movers = getPanels().map((panel, index) => {
@@ -4519,16 +5038,17 @@
                     .filter(piece => !isToken(piece) && piece.playerNumber === index + 1)
                     .map(getCardWindow)
                     .filter(Boolean),
-
                 // Each panel is over the one before, and under its own cards.
                 zIndex: MOVING_Z_INDEX + index * 2
             };
         });
 
-        // Up to the bottom of the board, or, if that isn't above theirs, by their own height, but not
-        // off the top of the browser's window.
+        // Up to the bottom of the board, or, if that isn't above theirs, by their own height, but
+        // not off the top of the browser's window.
         const { top, bottom, height } = movers[0].rect;
-        const boardBottom = document.querySelector(".board-game-1825")?.getBoundingClientRect().bottom ?? bottom;
+        const boardBottom = document.querySelector(".board-game-1825")
+            ?.getBoundingClientRect().bottom ??
+            bottom;
         const boardRise = bottom - boardBottom;
         const rise = Math.max(0, Math.min(boardRise > 0 ? boardRise : height, top));
         const risen = "translate(0px, " + -rise + "px)";
@@ -4538,14 +5058,17 @@
             panelsElement.style.visibility = "hidden";
 
             const rises = movers.flatMap(({ copy, windows, zIndex }) =>
-                [copy, ...windows].map(element => {
+                [copy].concat(windows).map(element => {
 
                     const layer = element === copy ? zIndex : zIndex + 1;
 
-                    return animateMove(element, [
-                        { transform: "translate(0px, 0px)", zIndex: layer },
-                        { transform: risen, zIndex: layer }
-                    ], REORDER_RISE_TIME);
+                    return animateMove(
+                        element,
+                        [
+                            { transform: "translate(0px, 0px)", zIndex: layer },
+                            { transform: risen, zIndex: layer }
+                        ],
+                        REORDER_RISE_TIME);
                 }));
 
             await Promise.all(rises.map(animation => animation.finished));
@@ -4576,24 +5099,43 @@
 
             const newRects = getPanels().map(panel => panel.getBoundingClientRect());
 
-            const moves = movers.flatMap(({ copy, rect, newIndex, windows, zIndex }) => [
-                animateMove(copy, [
-                    { transform: risen, zIndex },
-                    { transform: "translate(" + (newRects[newIndex].left - rect.left) + "px, 0px)", zIndex }
-                ], REORDER_MOVE_TIME, newIndex * REORDER_MOVE_INTERVAL),
-                ...windows.map(popupWindow => {
+            const moves = movers.flatMap(({ copy, rect, newIndex, windows, zIndex }) => {
+
+                const copyMove = animateMove(
+                    copy,
+                    [
+                        { transform: risen, zIndex },
+                        {
+                            transform: "translate(" + (newRects[newIndex].left - rect.left) +
+                                "px, 0px)",
+                            zIndex
+                        }
+                    ],
+                    REORDER_MOVE_TIME,
+                    newIndex * REORDER_MOVE_INTERVAL);
+
+                const windowMoves = windows.map(popupWindow => {
 
                     const startRect = startRects.get(popupWindow);
                     const newRect = popupWindow.getBoundingClientRect();
                     const x = startRect.left - newRect.left;
                     const y = startRect.top - newRect.top;
 
-                    return animateMove(popupWindow, [
-                        { transform: "translate(" + x + "px, " + y + "px)", zIndex: zIndex + 1 },
-                        { transform: "translate(0px, 0px)", zIndex: zIndex + 1 }
-                    ], REORDER_MOVE_TIME, newIndex * REORDER_MOVE_INTERVAL);
-                })
-            ]);
+                    return animateMove(
+                        popupWindow,
+                        [
+                            {
+                                transform: "translate(" + x + "px, " + y + "px)",
+                                zIndex: zIndex + 1
+                            },
+                            { transform: "translate(0px, 0px)", zIndex: zIndex + 1 }
+                        ],
+                        REORDER_MOVE_TIME,
+                        newIndex * REORDER_MOVE_INTERVAL);
+                });
+
+                return [copyMove].concat(windowMoves);
+            });
 
             await Promise.all(moves.map(animation => animation.finished));
             moves.forEach(animation => animation.cancel());
@@ -4606,8 +5148,8 @@
 
     /**
      * Shuffles the private companies and deals them, one card to each player in turn, and then puts
-     * the players in order of their cards' values, cheapest first, as that's who goes first.  Returns
-     * the cards, in the order of the players who have them.
+     * the players in order of their cards' values, cheapest first, as that's who goes first.
+     * Returns the cards, in the order of the players who have them.
      */
     const dealPrivateCompanies = async () => {
 
@@ -4628,7 +5170,9 @@
 
             const order = cards.map(card => card.playerNumber);
 
-            if (order.some((playerNumber, index) => playerNumber !== index + 1)) await reorderPlayers(order);
+            if (order.some((playerNumber, index) => playerNumber !== index + 1)) {
+                await reorderPlayers(order);
+            }
         }
         finally {
             // However it ended, no card is left face down or away from its place.
@@ -4662,12 +5206,12 @@
     };
 
     /**
-     * Transfers money: it moves at once, and is then shown moving, after any other that's still being
-     * shown.  Waits until it's been shown being received, which the game needn't.  A transfer has the
-     * payer and the payee, each the BANK, a player's number, the CREDITS_SUPPLY or a company's
-     * initials, the amount, in pounds, and, if it isn't to be shown coming from the payer's money,
-     * the card it's shown coming from, such as a private company's.  If something else is to be shown
-     * first, it also has the promise of that (startAfter).
+     * Transfers money: it moves at once, and is then shown moving, after any other that's still
+     * being shown.  Waits until it's been shown being received, which the game needn't.  A transfer
+     * has the payer and the payee, each the BANK, a player's number, the CREDITS_SUPPLY or a
+     * company's initials, the amount, in pounds, and, if it isn't to be shown coming from the
+     * payer's money, the card it's shown coming from, such as a private company's.  If something
+     * else is to be shown first, it also has the promise of that (startAfter).
      */
     const transferMoney = (transfer) => new Promise(resolve => {
 
@@ -4687,16 +5231,17 @@
     });
 
     /**
-     * Has the bank pay each private company's revenue to the player who has it, if any, the cheapest
-     * company's first, shown coming from its card (the rulebook's section 4.1.1).  Waits until
-     * they've all been shown.
+     * Has the bank pay each private company's revenue to the player who has it, if any, the
+     * cheapest company's first, shown coming from its card (the rulebook's section 4.1.1).  Waits
+     * until they've all been shown.
      */
     const payPrivateCompanies = () => Promise.all(getHeldPieces()
         .filter(isPrivateCompany)
         .sort((first, second) => getCardPrice(first) - getCardPrice(second))
         .map(card => {
 
-            const { revenue } = PRIVATE_COMPANIES.find(company => company.code === card.companyCode);
+            const { revenue } =
+                PRIVATE_COMPANIES.find(company => company.code === card.companyCode);
 
             return transferMoney({ payer: BANK, payee: card.playerNumber, amount: revenue, card });
         }));
@@ -4709,16 +5254,20 @@
      * Gets how many shares the certificates are of: a director's is two.
      */
     const countShares = (certificates) =>
-        certificates.reduce((total, certificate) => total + (certificate.isDirector === true ? 2 : 1), 0);
+        certificates.reduce(
+            (total, certificate) => total + (certificate.isDirector === true ? 2 : 1),
+            0);
 
     /**
-     * Gets what each shareholder is due of the company's earnings, if they're paid as a dividend: a tenth
-     * for each share they have (the rulebook's section 1.6).  It starts with the director, and goes
-     * clockwise from there.  Shares that haven't been bought are paid nothing, so the bank keeps that.
+     * Gets what each shareholder is due of the company's earnings, if they're paid as a dividend: a
+     * tenth for each share they have (the rulebook's section 1.6). It starts with the director, and
+     * goes clockwise from there.  Shares that haven't been bought are paid nothing, so the bank
+     * keeps that.
      */
     const getDividends = (companyCode, earnings) => {
 
-        const shares = getHeldPieces().filter(piece => isShare(piece) && piece.companyCode === companyCode);
+        const shares = getHeldPieces()
+            .filter(piece => isShare(piece) && piece.companyCode === companyCode);
         const directorNumber = getDirectorNumber(companyCode, shares) ?? 1;
         const players = playersVisualisation?.players ?? [];
 
@@ -4726,14 +5275,15 @@
             .map((_player, index) => (directorNumber - 1 + index) % players.length + 1)
             .map(playerNumber => ({
                 playerNumber,
-                amount: countShares(shares.filter(share => share.playerNumber === playerNumber)) * earnings / SHARES_PER_COMPANY
+                amount: countShares(shares.filter(share => share.playerNumber === playerNumber)) *
+                    earnings / SHARES_PER_COMPANY
             }))
             .filter(({ amount }) => amount > 0);
     };
 
     /**
-     * Has the bank pay the company's earnings to its shareholders, as a dividend.  It's paid at once, and
-     * then shown, one shareholder after another, which the game needn't wait for.
+     * Has the bank pay the company's earnings to its shareholders, as a dividend.  It's paid at
+     * once, and then shown, one shareholder after another, which the game needn't wait for.
      */
     const payDividend = (companyCode, earnings) => {
 
@@ -4746,7 +5296,8 @@
      * Gets the company's token on the share price index, or undefined if it's not there.
      */
     const getIndexToken = (companyCode) => Ren.VisualisationCollection.getVisualisations()
-        .find(piece => isToken(piece) && piece.companyCode === companyCode && Number.isFinite(piece.spiX) && Number.isFinite(piece.spiY));
+        .find(piece => isToken(piece) && piece.companyCode === companyCode &&
+            Number.isFinite(piece.spiX) && Number.isFinite(piece.spiY));
 
     /**
      * Gets the company's share price, from where its token is on the share price index, or null if
@@ -4762,9 +5313,9 @@
     /**
      * Moves the company's token on the share price index to where its earnings, paid as a dividend
      * or not, take it (see getNextSharePrice), into the first place in its square that no other
-     * token's in.  It moves at once, so a game saved meanwhile is right, and is then shown moving, with
-     * the index's tab shown while it does.  Returns the promise of its having been shown, which the
-     * game needn't wait for.  The price staying the same isn't shown.
+     * token's in.  It moves at once, so a game saved meanwhile is right, and is then shown moving,
+     * with the index's tab shown while it does. Returns the promise of its having been shown, which
+     * the game needn't wait for.  The price staying the same isn't shown.
      */
     const changeSharePrice = (companyCode, earnings, isPaid) => {
 
@@ -4779,16 +5330,23 @@
         if (nextPrice === price) return Promise.resolve();
 
         const others = Ren.VisualisationCollection.getVisualisations().filter(piece =>
-            piece !== token && isToken(piece) && Number.isFinite(piece.spiX) && Number.isFinite(piece.spiY));
+            piece !== token && isToken(piece) && Number.isFinite(piece.spiX) &&
+                Number.isFinite(piece.spiY));
 
         // In the first square, the places for 0 are the even ones, and for 5 the odd ones.
         const square = SPI_PRICES.flat().find(candidate => isInSquare(candidate, nextPrice));
         const step = Array.isArray(square) ? 2 : 1;
         let place = Array.isArray(square) ? square.indexOf(nextPrice) : 0;
 
-        while (others.some(other => Math.hypot(other.spiX - getSpiPlace(nextPrice, place).spiX,
-            other.spiY - getSpiPlace(nextPrice, place).spiY) < TOKEN_SPI_SIZE / 2)) {
+        const isTaken = () => {
 
+            const { spiX, spiY } = getSpiPlace(nextPrice, place);
+
+            return others.some(other =>
+                Math.hypot(other.spiX - spiX, other.spiY - spiY) < TOKEN_SPI_SIZE / 2);
+        };
+
+        while (isTaken()) {
             place += step;
         }
 
@@ -4820,14 +5378,19 @@
             ?.closest(".ren-tabbed-module__tab")
             ?.querySelector(":scope > .ren-tabbed-module__tab-header");
 
-        if (header && !header.parentElement.classList.contains("ren-tabbed-module__tab--selected")) header.click();
+        if (header &&
+            !header.parentElement.classList.contains("ren-tabbed-module__tab--selected")) {
+
+            header.click();
+        }
     };
 
     /**
      * Describes how the shares go from one price to the next, as "go up to £112", for example.
      */
     const describeSharePriceChange = (price, nextPrice) =>
-        (nextPrice > price ? "go up to " : nextPrice < price ? "go down to " : "stay at ") + formatPounds(nextPrice);
+        (nextPrice > price ? "go up to " : nextPrice < price ? "go down to " : "stay at ") +
+            formatPounds(nextPrice);
 
     // The times, in milliseconds, that a token takes to go to its place as a company is formed, and
     // waits there, and between each of those going to the director setting off.
@@ -4840,15 +5403,16 @@
     const SHARE_PRICE_PAUSE = 1200;
 
     const findVisualisation = (typeName) =>
-        Ren.VisualisationCollection.getVisualisations().find(visualisation => visualisation.visualisationTypeName === typeName);
+        Ren.VisualisationCollection.getVisualisations()
+            .find(visualisation => visualisation.visualisationTypeName === typeName);
 
     const getFormedCompany = (companyCode) =>
         playersVisualisation?.companies?.find(company => company.code === companyCode);
 
     /**
-     * Gets the companies that have been formed in the order they operate, which doesn't change during
-     * the game: by the price on their share certificates, the dearest first, and then, for those with
-     * the same, in the order they were formed (the rulebook's section 4.1.3).
+     * Gets the companies that have been formed in the order they operate, which doesn't change
+     * during the game: by the price on their share certificates, the dearest first, and then, for
+     * those with the same, in the order they were formed (the rulebook's section 4.1.3).
      */
     const getOperatingOrder = () => (playersVisualisation?.companies ?? [])
         .map(({ code }) => SHARE_COMPANIES.find(company => company.code === code))
@@ -4856,8 +5420,8 @@
         .sort((first, second) => second.price - first.price);
 
     /**
-     * Gets the companies that are to be formed, the dearest first: those that have a director, have had
-     * enough shares bought, and haven't been formed already (the rulebook's section 4.1.2).
+     * Gets the companies that are to be formed, the dearest first: those that have a director, have
+     * had enough shares bought, and haven't been formed already (the rulebook's section 4.1.2).
      */
     const getCompaniesToForm = () => {
 
@@ -4870,34 +5434,40 @@
     };
 
     /**
-     * Gets where the company's token goes on the board for its initial base: the station marked with
-     * its initials, or that of a tile that's been laid there.
+     * Gets where the company's token goes on the board for its initial base: the station marked
+     * with its initials, or that of a tile that's been laid there.
      */
     const getInitialBasePlace = (board, companyCode) => {
 
         for (const hex of Ren.VisualisationContainers.getChildren(board)) {
 
-            const station = (hex.largeStations ?? []).find(candidate => candidate.startingBase === companyCode);
+            const station = (hex.largeStations ?? [])
+                .find(candidate => candidate.startingBase === companyCode);
 
             if (!station) continue;
 
             const hexCentre = getHexCentre(hex.column, hex.row);
             const centre = getStationCentre(station);
 
-            return getTokenPlaceOnBoard(board, hexCentre.x + centre.x, hexCentre.y + centre.y, Infinity);
+            return getTokenPlaceOnBoard(
+                board,
+                hexCentre.x + centre.x,
+                hexCentre.y + centre.y,
+                Infinity);
         }
 
         return null;
     };
 
     /**
-     * Shows the tile tray's tab that the visualisation is in.  Returns the header of the tab that was
-     * showing instead, or null if it was already.
+     * Shows the tile tray's tab that the visualisation is in.  Returns the header of the tab that
+     * was showing instead, or null if it was already.
      */
     const showTabOf = (visualisation) => {
 
         const tab = visualisation.element.closest(".ren-tabbed-module__tab");
-        const selected = tab?.parentElement.querySelector(":scope > .ren-tabbed-module__tab--selected");
+        const selected =
+            tab?.parentElement.querySelector(":scope > .ren-tabbed-module__tab--selected");
 
         if (!tab || tab === selected) return null;
 
@@ -4907,9 +5477,9 @@
     };
 
     /**
-     * Covers for the tokens while they're shown moving: each is hidden, with a copy of it left where it
-     * is, so it can be moved at once, and then shown going there by show, given the token, and how
-     * long to wait first.  Finish shows any tokens that haven't been.
+     * Covers for the tokens while they're shown moving: each is hidden, with a copy of it left
+     * where it is, so it can be moved at once, and then shown going there by show, given the token,
+     * and how long to wait first.  Finish shows any tokens that haven't been.
      */
     const coverTokens = (tokens) => {
 
@@ -4919,7 +5489,8 @@
 
             const rect = token.element.getBoundingClientRect();
 
-            // Not showing, such as if its window's minimised, so there's nowhere to show it going from.
+            // Not showing, such as if its window's minimised, so there's nowhere to show it going
+            // from.
             if (!rect.width) continue;
 
             const copy = document.createElement("div");
@@ -4957,27 +5528,31 @@
 
                 if (target.width) {
 
-                    await animateMove(copy, [
-                        { transform: "none" },
-                        {
-                            transform: "translate(" + (target.left - rect.left) + "px, " + (target.top - rect.top) + "px) " +
-                                "scale(" + target.width / rect.width + ")"
-                        }
-                    ], TOKEN_MOVE_TIME).finished;
+                    await animateMove(
+                        copy,
+                        [
+                            { transform: "none" },
+                            {
+                                transform: "translate(" + (target.left - rect.left) + "px, " +
+                                    (target.top - rect.top) + "px) " +
+                                    "scale(" + target.width / rect.width + ")"
+                            }
+                        ],
+                        TOKEN_MOVE_TIME).finished;
                 }
 
                 reveal(token);
             },
-            finish: () => [...copies.keys()].forEach(reveal)
+            finish: () => Array.from(copies.keys()).forEach(reveal)
         };
     };
 
     /**
-     * Forms the company (the rulebook's section 4.1.2): one of its tokens goes on the share price index
-     * at par, one on its initial base, and the rest to its director, and it's given company credits for
-     * the price of all ten of its shares, even if they haven't all been bought.  It's all done at
-     * once, so a game saved meanwhile is right, and then shown, one thing after another.  Waits
-     * until it's been shown.
+     * Forms the company (the rulebook's section 4.1.2): one of its tokens goes on the share price
+     * index at par, one on its initial base, and the rest to its director, and it's given company
+     * credits for the price of all ten of its shares, even if they haven't all been bought.  It's
+     * all done at once, so a game saved meanwhile is right, and then shown, one thing after
+     * another.  Waits until it's been shown.
      */
     const formCompany = async (company) => {
 
@@ -4994,13 +5569,14 @@
         const indexToken = tokens.find(token => Number.isFinite(token.spiX)) ??
             tokens.find(token => !Number.isFinite(token.boardX));
 
-        const baseToken = tokens.find(token => token.boardX === basePlace?.boardX && token.boardY === basePlace?.boardY) ??
+        const baseToken = tokens.find(token => token.boardX === basePlace?.boardX &&
+            token.boardY === basePlace?.boardY) ??
             tokens.find(token => token !== indexToken && !Number.isFinite(token.boardX));
 
         const otherTokens = tokens.filter(token =>
             token !== indexToken && token !== baseToken && !Number.isFinite(token.boardX));
 
-        const cover = coverTokens([indexToken, baseToken, ...otherTokens].filter(Boolean));
+        const cover = coverTokens([indexToken, baseToken].concat(otherTokens).filter(Boolean));
 
         const showTokens = async () => {
 
@@ -5011,7 +5587,8 @@
                 if (baseToken) await cover.show(baseToken);
                 await wait(TOKEN_PAUSE);
 
-                await Promise.all(otherTokens.map((token, order) => cover.show(token, order * TOKEN_INTERVAL)));
+                await Promise.all(
+                    otherTokens.map((token, order) => cover.show(token, order * TOKEN_INTERVAL)));
                 await wait(TOKEN_PAUSE);
             }
             finally {
@@ -5020,11 +5597,21 @@
         };
 
         try {
-            if (indexToken) movePiece(indexToken, index, null, getParPlace(company), applyTokenPosition);
-            if (baseToken && basePlace) movePiece(baseToken, board, null, basePlace, applyTokenPosition);
+            if (indexToken) {
+                movePiece(indexToken, index, null, getParPlace(company), applyTokenPosition);
+            }
+
+            if (baseToken && basePlace) {
+                movePiece(baseToken, board, null, basePlace, applyTokenPosition);
+            }
 
             otherTokens.forEach(token =>
-                movePiece(token, playersVisualisation, null, { playerNumber: directorNumber }, applyTokenPosition));
+                movePiece(
+                    token,
+                    playersVisualisation,
+                    null,
+                    { playerNumber: directorNumber },
+                    applyTokenPosition));
 
             (playersVisualisation.companies ??= []).push({ code, credits: 0 });
 
@@ -5046,8 +5633,9 @@
     };
 
     /**
-     * Waits until everything that's needed to form companies is on the page, as it may not be yet when a
-     * saved game has just been opened.  Returns a value indicating whether it is, within a few seconds.
+     * Waits until everything that's needed to form companies is on the page, as it may not be yet
+     * when a saved game has just been opened.  Returns a value indicating whether it is, within a
+     * few seconds.
      */
     const waitForPieces = async () => {
 
@@ -5059,9 +5647,11 @@
 
             const isReady = playersElement?.offsetWidth > 0 && bankElement?.isConnected &&
                 index?.element?.isConnected && board?.element?.isConnected &&
-                tokens.length > 0 && tokens.every(token => token.element?.querySelector(".board-game-1825-token__drawing")) &&
+                tokens.length > 0 && tokens.every(token =>
+                    token.element?.querySelector(".board-game-1825-token__drawing")) &&
                 getHeldPieces().every(piece => isToken(piece) ||
-                    (piece.popup?.setLeftPos && getCardWindow(piece)?.querySelector(".board-game-1825-card")));
+                    (piece.popup?.setLeftPos &&
+                        getCardWindow(piece)?.querySelector(".board-game-1825-card")));
 
             if (isReady) return true;
 
@@ -5075,8 +5665,8 @@
     // player's name.
     let refreshGameState = null;
 
-    // Gets a value indicating whether the game is being started, when it can't be saved, as cards and
-    // payments are on their way.
+    // Gets a value indicating whether the game is being started, when it can't be saved, as cards
+    // and payments are on their way.
     let isStartingGame = false;
 
     // The game's state, which is the game state's, as it was last created.
@@ -5084,13 +5674,13 @@
 
     /**
      * Creates the game state, shown in a small popup window (isPopup), which is dragged by it: the
-     * stage the game is at, whose turn it is, which part of it, and a hint of what can be done, with a
-     * button that starts the game, while that's to be done, by asking who's playing, shuffling and
-     * dealing the private companies, and having the players pay for them, and one that loads a saved
-     * game, at any time but then.  Once the game has been started, another saves it.  Then, or while
-     * a saved game is open, another goes back to the initial setup, for a new one.  Its state is the
-     * visualisation's gameState, so is saved with the game.  What each player has isn't
-     * part of it.
+     * stage the game is at, whose turn it is, which part of it, and a hint of what can be done,
+     * with a button that starts the game, while that's to be done, by asking who's playing,
+     * shuffling and dealing the private companies, and having the players pay for them, and one
+     * that loads a saved game, at any time but then.  Once the game has been started, another saves
+     * it.  Then, or while a saved game is open, another goes back to the initial setup, for a new
+     * one.  Its state is the visualisation's gameState, so is saved with the game. What each player
+     * has isn't part of it.
      */
     const createGameState = (_tabularData, visualisation) => {
 
@@ -5117,17 +5707,23 @@
 
         const loadButton = document.createElement("button");
         loadButton.type = "button";
-        loadButton.classList.add("board-game-1825-game-state__button", "board-game-1825-game-state__button--load");
+        loadButton.classList.add(
+            "board-game-1825-game-state__button",
+            "board-game-1825-game-state__button--load");
         loadButton.textContent = "Load game";
 
         const saveButton = document.createElement("button");
         saveButton.type = "button";
-        saveButton.classList.add("board-game-1825-game-state__button", "board-game-1825-game-state__button--save");
+        saveButton.classList.add(
+            "board-game-1825-game-state__button",
+            "board-game-1825-game-state__button--save");
         saveButton.textContent = "Save game";
 
         const newButton = document.createElement("button");
         newButton.type = "button";
-        newButton.classList.add("board-game-1825-game-state__button", "board-game-1825-game-state__button--new");
+        newButton.classList.add(
+            "board-game-1825-game-state__button",
+            "board-game-1825-game-state__button--new");
         newButton.textContent = "New game";
 
         const buttons = document.createElement("div");
@@ -5144,13 +5740,25 @@
 
         const showState = () => {
 
-            const { stage, phase, roundNumber, operatingRoundCount, playerNumber, companyCode, turnPart } = state;
+            const {
+                stage,
+                phase,
+                roundNumber,
+                operatingRoundCount,
+                playerNumber,
+                companyCode,
+                turnPart
+            } = state;
 
-            const turn = [companyCode, playerNumber && getPlayerName(playerNumber)].filter(Boolean).join(", ");
+            const turn = [companyCode, playerNumber && getPlayerName(playerNumber)]
+                .filter(Boolean)
+                .join(", ");
 
             const rows = [
                 ["Stage", GAME_STAGE_NAMES[stage] + (roundNumber ? " " + roundNumber : "") +
-                    (stage === GAME_STAGES.RailwayOperation && operatingRoundCount > 1 ? " of " + operatingRoundCount : "")],
+                    (stage === GAME_STAGES.RailwayOperation && operatingRoundCount > 1
+                        ? " of " + operatingRoundCount
+                        : "")],
                 ["Phase", phase],
                 ["Turn", turn || "No one yet"],
                 ["Part", TURN_PART_NAMES[turnPart] ?? ""]
@@ -5164,24 +5772,28 @@
             // There's nothing to save until the game has been started.
             saveButton.hidden = !isPlaying();
 
-            // Takes the place of the Start game button once the game has been started.  A saved game
+            // Takes the place of the Start game button once the game has been started. A saved game
             // that hasn't been also has the initial setup to go back to.
             newButton.hidden = !isPlaying() && !getOpenGameName();
 
-            summary.replaceChildren(...rows.flatMap(([name, value]) => {
+            replaceChildren(
+                summary,
+                rows.flatMap(([name, value]) => {
 
-                const term = document.createElement("dt");
-                term.textContent = name;
+                    const term = document.createElement("dt");
+                    term.textContent = name;
 
-                const description = document.createElement("dd");
-                description.textContent = value;
+                    const description = document.createElement("dd");
+                    description.textContent = value;
 
-                return [term, description];
-            }));
+                    return [term, description];
+                }));
 
             // The players' panels show whose turn it is too.
             playersVisualisation?.players.forEach((_player, index) =>
-                Ren.Messages.Requests.updatePlayer.notify(index + 1, { isTheirTurn: index + 1 === playerNumber }));
+                Ren.Messages.Requests.updatePlayer.notify(
+                    index + 1,
+                    { isTheirTurn: index + 1 === playerNumber }));
 
             Ren.Messages.Requests.gameStateChanged.notify({ ...state });
         };
@@ -5196,7 +5808,8 @@
         });
 
         // The player on the left of the one whose turn it is, as play goes clockwise.
-        const getNextPlayerNumber = () => state.playerNumber % playersVisualisation.players.length + 1;
+        const getNextPlayerNumber = () => state.playerNumber % playersVisualisation.players.length +
+            1;
 
         const startNextTurn = () => {
 
@@ -5216,8 +5829,8 @@
             if (state.stage !== GAME_STAGES.ShareDealing || !playersVisualisation) return;
 
             // The Priority Deal goes to the player on the left of the last to buy (the rulebook's
-            // section 3.2), who's next now, as everyone has passed since, ending with that buyer.  If
-            // no one bought anything, it's whoever started the round.
+            // section 3.2), who's next now, as everyone has passed since, ending with that buyer.
+            // If no one bought anything, it's whoever started the round.
             Ren.Messages.Requests.setPriorityDeal.notify(getNextPlayerNumber());
 
             state.stage = GAME_STAGES.RailwayOperation;
@@ -5226,9 +5839,9 @@
         });
 
         /**
-         * Starts the operating round of the given number, with the private companies' revenue, which
-         * is no player's turn, and then any companies' forming, before the first company's turn (the
-         * rulebook's section 4).
+         * Starts the operating round of the given number, with the private companies' revenue,
+         * which is no player's turn, and then any companies' forming, before the first company's
+         * turn (the rulebook's section 4).
          */
         const startOperatingRound = (roundNumber) => {
 
@@ -5245,7 +5858,8 @@
         const startShareDealing = (playerNumber) => {
 
             // Before they were counted, there was only ever one.
-            const roundCount = state.shareDealingRoundCount ?? (state.stage === GAME_STAGES.PrivateCompanies ? 0 : 1);
+            const roundCount = state.shareDealingRoundCount ??
+                (state.stage === GAME_STAGES.PrivateCompanies ? 0 : 1);
 
             state.stage = GAME_STAGES.ShareDealing;
             state.shareDealingRoundCount = roundCount + 1;
@@ -5259,9 +5873,9 @@
 
         /**
          * Starts the turn of the company to operate after the one given, or of the first, for null,
-         * which its director takes.  After the last, the operating round is over, and the next starts,
-         * if there are more in this set of them, or else the next share dealing round, with the player
-         * who has the Priority Deal (the rulebook's section 6.1).
+         * which its director takes.  After the last, the operating round is over, and the next
+         * starts, if there are more in this set of them, or else the next share dealing round, with
+         * the player who has the Priority Deal (the rulebook's section 6.1).
          */
         const startNextCompanyTurn = (companyCode) => {
 
@@ -5272,8 +5886,12 @@
 
                 const roundNumber = state.roundNumber ?? 1;
 
-                if (roundNumber < (state.operatingRoundCount ?? 1)) startOperatingRound(roundNumber + 1);
-                else startShareDealing(state.priorityDealPlayerNumber ?? 1);
+                if (roundNumber < (state.operatingRoundCount ?? 1)) {
+                    startOperatingRound(roundNumber + 1);
+                }
+                else {
+                    startShareDealing(state.priorityDealPlayerNumber ?? 1);
+                }
 
                 return;
             }
@@ -5304,18 +5922,22 @@
                 return;
             }
 
-            // The earnings are paid out, or to the company, and its share price changes, as it goes on to
-            // buy trains (the rulebook's sections 4.5.9 and 4.5.10), with the turn going on at once, so
-            // that a game saved from now on has that done only once.  Without trains run, there were no
-            // earnings, so no dividend.
+            // The earnings are paid out, or to the company, and its share price changes, as it goes
+            // on to buy trains (the rulebook's sections 4.5.9 and 4.5.10), with the turn going on
+            // at once, so that a game saved from now on has that done only once.  Without trains
+            // run, there were no earnings, so no dividend.
             if (nextTurnPart === TURN_PARTS.BuyTrains) {
 
                 const { companyCode } = state;
                 const earnings = turnPart === TURN_PARTS.RunTrains ? 0 : state.companyEarnings ?? 0;
                 const isPaid = turnPart === TURN_PARTS.PayDividend;
 
-                if (isPaid) payDividend(companyCode, earnings);
-                else if (earnings) transferMoney({ payer: CREDITS_SUPPLY, payee: companyCode, amount: earnings });
+                if (isPaid) {
+                    payDividend(companyCode, earnings);
+                }
+                else if (earnings) {
+                    transferMoney({ payer: CREDITS_SUPPLY, payee: companyCode, amount: earnings });
+                }
 
                 changeSharePrice(companyCode, earnings, isPaid);
             }
@@ -5348,12 +5970,15 @@
                     state.playerNumber = getDirectorNumber(company.code);
                     showState();
 
-                    previousTabHeader ??= showTabOf(findVisualisation("BoardGame1825SharePriceIndex"));
+                    previousTabHeader ??=
+                        showTabOf(findVisualisation("BoardGame1825SharePriceIndex"));
                     await formCompany(company);
                 }
 
                 if (!getOperatingOrder().length) {
-                    Ren.PopupSuccessMessage("No company has had " + SHARES_TO_FORM + " shares bought, so it's share dealing again");
+
+                    Ren.PopupSuccessMessage("No company has had " + SHARES_TO_FORM +
+                        " shares bought, so it's share dealing again");
                 }
 
                 startNextCompanyTurn(null);
@@ -5367,9 +5992,11 @@
             }
         };
 
-        // A game saved while the private companies were paying, which they'd done, or while companies
-        // were being formed, goes on from there.
-        if ([TURN_PARTS.PayPrivateCompanies, TURN_PARTS.FormCompanies].includes(state.turnPart)) formCompanies();
+        // A game saved while the private companies were paying, which they'd done, or while
+        // companies were being formed, goes on from there.
+        if ([TURN_PARTS.PayPrivateCompanies, TURN_PARTS.FormCompanies].includes(state.turnPart)) {
+            formCompanies();
+        }
 
         dealButton.addEventListener("click", async () => {
 
@@ -5389,8 +6016,8 @@
                 setPlayers(names);
                 const cards = await dealPrivateCompanies();
 
-                // Each player pays for their card, the player with the cheapest first, as they're now
-                // in that order.
+                // Each player pays for their card, the player with the cheapest first, as they're
+                // now in that order.
                 state.playerNumber = 1;
                 state.turnPart = TURN_PARTS.BuyPrivateCompany;
                 showState();
@@ -5405,7 +6032,8 @@
                     state.playerNumber = index + 1;
                     showState();
 
-                    await transferMoney({ payer: index + 1, payee: BANK, amount: getCardPrice(card) });
+                    await transferMoney(
+                        { payer: index + 1, payee: BANK, amount: getCardPrice(card) });
                 }
 
                 // The first share dealing round starts with the player with the cheapest.
@@ -5424,7 +6052,9 @@
 
         element.addEventListener("mousedown", event => {
 
-            if (event.button === 0 && !event.target.closest("button")) dragPopupWindow(element, event);
+            if (event.button === 0 && !event.target.closest("button")) {
+                dragPopupWindow(element, event);
+            }
         });
 
         return {
@@ -5476,11 +6106,15 @@
 
         element.addEventListener("mousedown", event => {
 
-            if (event.button === 0 && !event.target.closest("button")) dragPopupWindow(element, event);
+            if (event.button === 0 && !event.target.closest("button")) {
+                dragPopupWindow(element, event);
+            }
         });
 
         Ren.Messages.Requests.gameStateChanged.handle(({ stage }) =>
-            element.classList.toggle("board-game-1825-pass--hidden", stage !== GAME_STAGES.ShareDealing));
+            element.classList.toggle(
+                "board-game-1825-pass--hidden",
+                stage !== GAME_STAGES.ShareDealing));
 
         // The game state, if it was created first, may already have said what it is.
         refreshGameState?.();
@@ -5491,8 +6125,8 @@
     };
 
     /**
-     * Gets a key for the given side of a hex, which is the same for the hex on the other side of it:
-     * its middle's place, counted in quarters of a hex across, and halves of a row down.
+     * Gets a key for the given side of a hex, which is the same for the hex on the other side of
+     * it: its middle's place, counted in quarters of a hex across, and halves of a row down.
      */
     const getSideKey = (hex, sideIndex) => {
 
@@ -5507,8 +6141,8 @@
     const ROUTE_STEPS = 12;
 
     /**
-     * Gets the railways on the board, as they're laid now: its stations, each with the track from it,
-     * and the sides of hexes that track runs to, each with the track to it, from either side.  A
+     * Gets the railways on the board, as they're laid now: its stations, each with the track from
+     * it, and the sides of hexes that track runs to, each with the track to it, from either side. A
      * length of track joins two ends, each a station or a side, within a hex.  A town on track from
      * side to side is a station too, with a length of track either way.  A double station is one
      * station, with room for two tokens.
@@ -5532,7 +6166,15 @@
 
             const addStation = (centre, details) => {
 
-                const station = { hexKey, value, capacity: 1, companyCodes: [], tracks: [], ...toBoard(centre), ...details };
+                const station = {
+                    hexKey,
+                    value,
+                    capacity: 1,
+                    companyCodes: [],
+                    tracks: [],
+                    ...toBoard(centre),
+                    ...details
+                };
 
                 stations.push(station);
                 return station;
@@ -5540,17 +6182,26 @@
 
             const addTrack = (join, startFraction, endFraction, ...ends) => {
 
-                const points = Array.from({ length: ROUTE_STEPS + 1 }, (_item, step) => toBoard(
-                    getJoinPoint(laidHex, join, startFraction + (endFraction - startFraction) * step / ROUTE_STEPS).point
-                ));
+                const points = Array.from({ length: ROUTE_STEPS + 1 }, (_item, step) => {
+
+                    const fraction = startFraction +
+                        (endFraction - startFraction) * step / ROUTE_STEPS;
+                    return toBoard(getJoinPoint(laidHex, join, fraction).point);
+                });
 
                 const track = { hexKey, ends, points };
 
                 for (const end of ends) {
 
-                    if (typeof end !== "string") end.tracks.push(track);
-                    else if (tracksBySide.has(end)) tracksBySide.get(end).push(track);
-                    else tracksBySide.set(end, [track]);
+                    if (typeof end !== "string") {
+                        end.tracks.push(track);
+                    }
+                    else if (tracksBySide.has(end)) {
+                        tracksBySide.get(end).push(track);
+                    }
+                    else {
+                        tracksBySide.set(end, [track]);
+                    }
                 }
             };
 
@@ -5559,7 +6210,16 @@
 
             if (laidHex.hasDoubleStation) {
 
-                const station = addStation({ x: 0, y: 0 }, { isLarge: true, capacity: largeStations.length, radius: 40 });
+                const station = addStation(
+                    {
+                        x: 0,
+                        y: 0
+                    },
+                    {
+                        isLarge: true,
+                        capacity: largeStations.length,
+                        radius: 40
+                    });
 
                 largeStations.forEach(({ id }) => stationsById.set(id, station));
             }
@@ -5569,10 +6229,14 @@
 
                     const isLarge = !station.isTown && !station.dot;
 
-                    stationsById.set(station.id, addStation(getStationCentre(station), {
-                        isLarge,
-                        radius: isLarge ? (station.size ?? 38) / 2 : TOWN_BAR_LENGTH / 2
-                    }));
+                    stationsById.set(
+                        station.id,
+                        addStation(
+                            getStationCentre(station),
+                            {
+                                isLarge,
+                                radius: isLarge ? (station.size ?? 38) / 2 : TOWN_BAR_LENGTH / 2
+                            }));
                 }
             }
 
@@ -5586,16 +6250,25 @@
 
                 if (!startSide || !endSide) {
 
-                    addTrack(join, 0, 1, startSide ?? endSide, stationsById.get(startSide ? join.endStation : join.startStation));
+                    addTrack(
+                        join,
+                        0,
+                        1,
+                        startSide ?? endSide,
+                        stationsById.get(startSide
+                            ? join.endStation
+                            : join.startStation));
                 }
                 else if (join.town) {
 
                     const townAt = join.townAt ?? 0.5;
 
-                    const town = addStation(getJoinPoint(laidHex, join, townAt).point, {
-                        isLarge: false,
-                        radius: TOWN_BAR_LENGTH / 2
-                    });
+                    const town = addStation(
+                        getJoinPoint(laidHex, join, townAt).point,
+                        {
+                            isLarge: false,
+                            radius: TOWN_BAR_LENGTH / 2
+                        });
 
                     addTrack(join, 0, townAt, startSide, town);
                     addTrack(join, townAt, 1, town, endSide);
@@ -5611,10 +6284,12 @@
         for (const token of Ren.VisualisationContainers.getChildren(board).filter(isToken)) {
 
             const hex = getHexAtBoardPoint(board, token.boardX, token.boardY);
-            const getDistance = station => Math.hypot(station.x - token.boardX, station.y - token.boardY);
+            const getDistance = station =>
+                Math.hypot(station.x - token.boardX, station.y - token.boardY);
 
             const [station] = stations
-                .filter(({ hexKey, isLarge }) => isLarge && hex && hexKey === hex.column + "," + hex.row)
+                .filter(({ hexKey, isLarge }) => isLarge && hex &&
+                    hexKey === hex.column + "," + hex.row)
                 .sort((first, second) => getDistance(first) - getDistance(second));
 
             station?.companyCodes.push(token.companyCode);
@@ -5624,11 +6299,11 @@
     };
 
     /**
-     * Gets the ways from a station to the next along each line from it, the shortest first, other than
-     * by the sides of hexes already used: each with the station, the sides it uses, and its points.
-     * Track that meets at a junction runs to the same side of a hex, so using each side only once
-     * keeps routes from sharing track or a junction, and from reversing at one (the rulebook's sections
-     * 4.5.3 and 4.5.7).
+     * Gets the ways from a station to the next along each line from it, the shortest first, other
+     * than by the sides of hexes already used: each with the station, the sides it uses, and its
+     * points.  Track that meets at a junction runs to the same side of a hex, so using each side
+     * only once keeps routes from sharing track or a junction, and from reversing at one (the
+     * rulebook's sections 4.5.3 and 4.5.7).
      */
     const getWaysFrom = ({ tracksBySide }, station, usedSides) => {
 
@@ -5637,7 +6312,8 @@
         const follow = (track, startIndex, sides, points) => {
 
             const end = track.ends[1 - startIndex];
-            const pointsToEnd = points.concat(startIndex === 0 ? track.points : [...track.points].reverse());
+            const pointsToEnd = points.concat(
+                startIndex === 0 ? track.points : track.points.toReversed());
 
             if (typeof end !== "string") {
 
@@ -5649,7 +6325,10 @@
 
             // On into the next hex, by any track there from the same side.
             for (const next of tracksBySide.get(end)) {
-                if (next.hexKey !== track.hexKey) follow(next, next.ends.indexOf(end), [...sides, end], pointsToEnd);
+
+                if (next.hexKey !== track.hexKey) {
+                    follow(next, next.ends.indexOf(end), sides.concat(end), pointsToEnd);
+                }
             }
         };
 
@@ -5659,30 +6338,45 @@
     };
 
     /**
-     * Gets a value indicating whether the run is of a whole route: one from a large station to another,
-     * by way of one of the company's bases, or from or to it (the rulebook's section 4.5.2).
+     * Gets a value indicating whether the run is of a whole route: one from a large station to
+     * another, by way of one of the company's bases, or from or to it (the rulebook's section
+     * 4.5.2).
      */
     const isRoute = ({ stops }, companyCode) =>
         stops.length > 1 && stops[0].isLarge && stops.at(-1).isLarge &&
         stops.some(station => station.companyCodes.includes(companyCode));
 
-    const addStop = (run, way) => ({ ...run, stops: [...run.stops, way.station], ways: [...run.ways, way] });
+    const addStop = (run, way) => Object.assign(
+        {},
+        run,
+        {
+            stops: run.stops.concat(way.station),
+            ways: run.ways.concat(way)
+        });
 
     /**
-     * Gets the ways a run can go on from its last station, such that it can end up as a route: to no
-     * more stations than the train's number, no more than one on any hex, and not beyond one that's
-     * full of other companies' tokens (the rulebook's sections 4.5.2 to 4.5.4).
+     * Gets the ways a run can go on from its last station, such that it can end up as a route: to
+     * no more stations than the train's number, no more than one on any hex, and not beyond one
+     * that's full of other companies' tokens (the rulebook's sections 4.5.2 to 4.5.4).
      */
     const getNextWays = (plan, run, sidesUsedByOthers) => {
 
         const { stops, size } = run;
         const last = stops.at(-1);
 
-        const isBlocked = last.companyCodes.length >= last.capacity && !last.companyCodes.includes(plan.companyCode);
+        const isBlocked = last.companyCodes.length >= last.capacity &&
+            !last.companyCodes.includes(plan.companyCode);
 
         if (stops.length >= size || (stops.length > 1 && isBlocked)) return [];
 
-        const usedSides = new Set([...sidesUsedByOthers, ...run.ways.flatMap(way => way.sides)]);
+        const usedSides = new Set(sidesUsedByOthers);
+
+        for (const { sides } of run.ways) {
+
+            for (const side of sides) {
+                usedSides.add(side);
+            }
+        }
 
         return getWaysFrom(plan.railways, last, usedSides)
             .filter(way => !stops.some(stop => stop.hexKey === way.station.hexKey))
@@ -5708,11 +6402,13 @@
 
                 const station = stops.at(-1);
 
-                if (!waysByStation.has(station)) waysByStation.set(station, ways.slice(run.ways.length));
+                if (!waysByStation.has(station)) {
+                    waysByStation.set(station, ways.slice(run.ways.length));
+                }
             }
         }
 
-        return [...waysByStation].map(([station, ways]) => ({ station, ways }));
+        return Array.from(waysByStation, ([station, ways]) => ({ station, ways }));
     };
 
     const canBecomeRoute = (plan, run, sidesUsedByOthers) =>
@@ -5728,16 +6424,16 @@
     const getRouteColour = (index) => ROUTE_COLOURS[index % ROUTE_COLOURS.length];
 
     // The routes the operating company's trains are being run on, as they're chosen, or null while
-    // none are: its railways, once they've been worked out, and a run for each train, with the stations
-    // it stops at, in order, and the ways between them, of which one is selected.  The stations that
-    // can be chosen next for that, each with the ways there (see getStationsAhead), or none for its
-    // first, are its choices, and the ways it could have gone to its last station
+    // none are: its railways, once they've been worked out, and a run for each train, with the
+    // stations it stops at, in order, and the ways between them, of which one is selected.  The
+    // stations that can be chosen next for that, each with the ways there (see getStationsAhead),
+    // or none for its first, are its choices, and the ways it could have gone to its last station
     // are its lastWays.  They're not saved with the game, only what they earn.
     let routePlan = null;
 
     /**
-     * Works out what can be chosen next in the route plan, and has it shown, on the board and in the
-     * company's turn.
+     * Works out what can be chosen next in the route plan, and has it shown, on the board and in
+     * the company's turn.
      */
     const showRoutePlan = () => {
 
@@ -5759,7 +6455,13 @@
 
                     routePlan.choices = railways.stations
                         .filter(station => station.isLarge &&
-                            canBecomeRoute(routePlan, { ...run, stops: [station] }, sidesUsedByOthers))
+                            canBecomeRoute(
+                                routePlan,
+                                {
+                                    ...run,
+                                    stops: [station]
+                                },
+                                sidesUsedByOthers))
                         .map(station => ({ station, ways: [] }));
                 }
                 else {
@@ -5768,7 +6470,11 @@
 
                     if (run.ways.length) {
 
-                        const previous = { ...run, stops: run.stops.slice(0, -1), ways: run.ways.slice(0, -1) };
+                        const previous = {
+                            ...run,
+                            stops: run.stops.slice(0, -1),
+                            ways: run.ways.slice(0, -1)
+                        };
 
                         routePlan.lastWays = getNextWays(routePlan, previous, sidesUsedByOthers)
                             .filter(way => way.station === run.stops.at(-1));
@@ -5780,14 +6486,24 @@
         Ren.Messages.Requests.trainRoutesChanged.notify(routePlan);
     };
 
-    const createRun = (trainNumber) => ({ trainNumbers: [trainNumber], size: trainNumber, stops: [], ways: [] });
+    const createRun =
+        (trainNumber) => ({ trainNumbers: [trainNumber], size: trainNumber, stops: [], ways: [] });
 
     /**
-     * Starts choosing routes for the company's trains, once the board and the trains are on the page.
+     * Starts choosing routes for the company's trains, once the board and the trains are on the
+     * page.
      */
     const startRoutePlan = async (companyCode) => {
 
-        const plan = { companyCode, isChoosing: true, railways: null, runs: [], selectedIndex: 0, choices: [], lastWays: [] };
+        const plan = {
+            companyCode,
+            isChoosing: true,
+            railways: null,
+            runs: [],
+            selectedIndex: 0,
+            choices: [],
+            lastWays: []
+        };
 
         routePlan = plan;
         showRoutePlan();
@@ -5816,8 +6532,9 @@
     };
 
     /**
-     * Keeps the route plan to the state the game is in: it's started as the company's trains are to be
-     * run, its routes still show while the dividend is decided on and paid, and then they're gone.
+     * Keeps the route plan to the state the game is in: it's started as the company's trains are to
+     * be run, its routes still show while the dividend is decided on and paid, and then they're
+     * gone.
      */
     const updateRoutePlan = ({ turnPart, companyCode }) => {
 
@@ -5827,7 +6544,8 @@
 
             if (!isSameCompany || !routePlan.isChoosing) startRoutePlan(companyCode);
         }
-        else if (isSameCompany && [TURN_PARTS.DecideDividend, TURN_PARTS.PayDividend].includes(turnPart)) {
+        else if (isSameCompany &&
+            [TURN_PARTS.DecideDividend, TURN_PARTS.PayDividend].includes(turnPart)) {
 
             if (!routePlan.isChoosing) return;
 
@@ -5848,9 +6566,9 @@
     };
 
     /**
-     * Chooses the station for the selected train: its first, or one to go on to, with any stops on the
-     * way.  If it's already its last, the train goes there another way, if there is one, and if it's an
-     * earlier one, its route is taken back to there.
+     * Chooses the station for the selected train: its first, or one to go on to, with any stops on
+     * the way.  If it's already its last, the train goes there another way, if there is one, and if
+     * it's an earlier one, its route is taken back to there.
      */
     const chooseStation = (station) => {
 
@@ -5862,13 +6580,20 @@
 
             const choice = choices.find(candidate => candidate.station === station);
 
-            if (choice) changeSelectedRun(run.stops.length ? choice.ways.reduce(addStop, run) : { stops: [station] });
+            if (choice) {
+
+                changeSelectedRun(run.stops.length
+                    ? choice.ways.reduce(addStop, run)
+                    : { stops: [station] });
+            }
+
             return;
         }
 
         if (stopIndex < run.stops.length - 1) {
 
-            changeSelectedRun({ stops: run.stops.slice(0, stopIndex + 1), ways: run.ways.slice(0, stopIndex) });
+            changeSelectedRun(
+                { stops: run.stops.slice(0, stopIndex + 1), ways: run.ways.slice(0, stopIndex) });
             return;
         }
 
@@ -5877,7 +6602,9 @@
         const getSides = way => way.sides.join(" ");
         const wayIndex = lastWays.findIndex(way => getSides(way) === getSides(run.ways.at(-1)));
 
-        changeSelectedRun({ ways: [...run.ways.slice(0, -1), lastWays[(wayIndex + 1) % lastWays.length]] });
+        const nextWay = lastWays[(wayIndex + 1) % lastWays.length];
+
+        changeSelectedRun({ ways: run.ways.slice(0, -1).concat(nextWay) });
     };
 
     const isSingle2Train = (run) => run.size === 2;
@@ -5905,28 +6632,33 @@
     };
 
     /**
-     * Draws the trains' routes on the board, in the element for them, and, in the one over the tokens,
-     * the stations that can be clicked: those on the selected train's route, ringed in its colour, and
-     * those it can go to next, whose rings are dashed.
+     * Draws the trains' routes on the board, in the element for them, and, in the one over the
+     * tokens, the stations that can be clicked: those on the selected train's route, ringed in its
+     * colour, and those it can go to next, whose rings are dashed.
      */
     const drawRoutes = (routesElement, stationsElement, plan) => {
 
-        routesElement.replaceChildren(...(plan?.runs ?? []).flatMap((run, index) => {
+        replaceChildren(routesElement, (plan?.runs ?? []).flatMap((run, index) => {
 
             if (!run.ways.length) return [];
 
-            const points = run.ways.flatMap(way => way.points).map(point => point.x + "," + point.y).join(" ");
+            const points = run.ways.flatMap(way => way.points)
+                .map(point => point.x + "," + point.y)
+                .join(" ");
 
             // Edged in white.
-            return [["#fff", TRACK_WIDTH + 4], [getRouteColour(index), TRACK_WIDTH - 1]].map(([stroke, width]) =>
-                createSvgElement("polyline", {
-                    points,
-                    fill: "none",
-                    stroke,
-                    "stroke-width": width,
-                    "stroke-linecap": "round",
-                    "stroke-linejoin": "round"
-                }));
+            return [["#fff", TRACK_WIDTH + 4], [getRouteColour(index), TRACK_WIDTH - 1]]
+                .map(([stroke, width]) =>
+                    createSvgElement(
+                        "polyline",
+                        {
+                            points,
+                            fill: "none",
+                            stroke,
+                            "stroke-width": width,
+                            "stroke-linecap": "round",
+                            "stroke-linejoin": "round"
+                        }));
         }));
 
         const run = plan?.isChoosing ? plan.runs[plan.selectedIndex] : null;
@@ -5939,41 +6671,57 @@
 
         const choices = new Set(plan.choices.map(choice => choice.station));
 
-        stationsElement.replaceChildren(...[...run.stops, ...choices].map(station => {
+        replaceChildren(
+            stationsElement,
+            run.stops.concat(Array.from(choices)).map(station => {
 
-            const { x, y, radius, value } = station;
-            const isChoice = choices.has(station);
+                const { x, y, radius, value } = station;
+                const isChoice = choices.has(station);
 
-            const group = createSvgElement("g", {
-                class: "board-game-1825__route-station" + (isChoice ? " board-game-1825__route-station--choice" : "")
-            });
+                const group = createSvgElement(
+                    "g",
+                    {
+                        class: "board-game-1825__route-station" +
+                            (isChoice ? " board-game-1825__route-station--choice" : "")
+                    });
 
-            const title = createSvgElement("title", {});
-            title.textContent = formatPounds(value);
+                const title = createSvgElement("title", {});
+                title.textContent = formatPounds(value);
 
-            const ring = createSvgElement("circle", {
-                cx: x,
-                cy: y,
-                r: radius + 2,
-                fill: "none",
-                stroke: getRouteColour(plan.selectedIndex),
-                "stroke-width": 5
-            });
+                const ring = createSvgElement(
+                    "circle",
+                    {
+                        cx: x,
+                        cy: y,
+                        r: radius + 2,
+                        fill: "none",
+                        stroke: getRouteColour(plan.selectedIndex),
+                        "stroke-width": 5
+                    });
 
-            if (isChoice) ring.setAttribute("stroke-dasharray", "9 5");
+                if (isChoice) ring.setAttribute("stroke-dasharray", "9 5");
 
-            group.append(
-                title,
-                createSvgElement("circle", { cx: x, cy: y, r: radius + 2, fill: "transparent", stroke: "#fff", "stroke-width": 8 }),
-                ring
-            );
+                group.append(
+                    title,
+                    createSvgElement(
+                        "circle",
+                        {
+                            cx: x,
+                            cy: y,
+                            r: radius + 2,
+                            fill: "transparent",
+                            stroke: "#fff",
+                            "stroke-width": 8
+                        }),
+                    ring
+                );
 
-            // Not the board's drag, which would take the click.
-            group.addEventListener("pointerdown", event => event.stopPropagation());
-            group.addEventListener("click", () => chooseStation(station));
+                // Not the board's drag, which would take the click.
+                group.addEventListener("pointerdown", event => event.stopPropagation());
+                group.addEventListener("click", () => chooseStation(station));
 
-            return group;
-        }));
+                return group;
+            }));
     };
 
     /**
@@ -5988,7 +6736,8 @@
 
             if (choices.length) return "Click the station " + train + " starts from.";
 
-            return "There's no " + (runs.some(other => other.stops.length) ? "other " : "") + "route for " + train + ".";
+            return "There's no " + (runs.some(other => other.stops.length) ? "other " : "") +
+                "route for " + train + ".";
         }
 
         // Only offered stations it can make a route by, so one that can't go on is one.
@@ -6000,19 +6749,21 @@
     };
 
     /**
-     * Creates the company's turn, shown in a small popup window (isPopup), which is dragged by it: the
-     * company that's operating, on a band of its colour, with its director's name, the parts of its
-     * turn, with the one it's at marked, and what's to be done in that, with a button or two that go on
-     * to the next.  While it's to run its trains, they're on its band, each with what its route earns,
-     * to select the one to choose a route for (see routePlan).  It's hidden, with its window, except
-     * while a company is operating.
+     * Creates the company's turn, shown in a small popup window (isPopup), which is dragged by it:
+     * the company that's operating, on a band of its colour, with its director's name, the parts of
+     * its turn, with the one it's at marked, and what's to be done in that, with a button or two
+     * that go on to the next. While it's to run its trains, they're on its band, each with what its
+     * route earns, to select the one to choose a route for (see routePlan).  It's hidden, with its
+     * window, except while a company is operating.
      */
     const createCompanyTurn = (_tabularData, visualisation) => {
 
         visualisation.element?.classList.add("board-game-1825-company-turn-popup");
 
         const element = document.createElement("div");
-        element.classList.add("board-game-1825-company-turn", "board-game-1825-company-turn--hidden");
+        element.classList.add(
+            "board-game-1825-company-turn",
+            "board-game-1825-company-turn--hidden");
 
         const company = document.createElement("div");
         company.classList.add("board-game-1825-company-turn__company");
@@ -6038,7 +6789,7 @@
             return item;
         });
 
-        parts.append(...partItems);
+        replaceChildren(parts, partItems);
 
         const actions = document.createElement("div");
         actions.classList.add("board-game-1825-company-turn__actions");
@@ -6047,7 +6798,9 @@
 
         element.addEventListener("mousedown", event => {
 
-            if (event.button === 0 && !event.target.closest("button")) dragPopupWindow(element, event);
+            if (event.button === 0 && !event.target.closest("button")) {
+                dragPopupWindow(element, event);
+            }
         });
 
         /**
@@ -6060,7 +6813,7 @@
             promptElement.classList.add("board-game-1825-company-turn__prompt");
             promptElement.textContent = prompt;
 
-            actions.replaceChildren(promptElement, ...buttons.map(({ text, onClick, isDisabled = false }) => {
+            const buttonElements = buttons.map(({ text, onClick, isDisabled = false }) => {
 
                 const button = document.createElement("button");
                 button.type = "button";
@@ -6070,48 +6823,55 @@
                 button.addEventListener("click", onClick);
 
                 return button;
-            }));
-        };
-
-        const showTrains = (plan) => trains.replaceChildren(...(plan?.runs ?? []).map((run, index) => {
-
-            const name = run.trainNumbers.join("+");
-            const earnings = getRunEarnings(run, plan.companyCode);
-            const isSelected = plan.isChoosing && index === plan.selectedIndex;
-
-            const train = document.createElement("button");
-            train.type = "button";
-            train.classList.add("board-game-1825-company-turn__train");
-            train.classList.toggle("board-game-1825-company-turn__train--selected", isSelected);
-            train.style.setProperty("--route-colour", getRouteColour(index));
-            train.textContent = name + (earnings ? ": " + formatPounds(earnings) : "");
-            train.title = "Choose the " + name + " train's route";
-            train.disabled = !plan.isChoosing;
-
-            train.addEventListener("click", () => {
-
-                plan.selectedIndex = index;
-                showRoutePlan();
             });
 
-            return train;
-        }));
+            replaceChildren(actions, [promptElement].concat(buttonElements));
+        };
+
+        const showTrains = (plan) =>
+            replaceChildren(trains, (plan?.runs ?? []).map((run, index) => {
+
+                const name = run.trainNumbers.join("+");
+                const earnings = getRunEarnings(run, plan.companyCode);
+                const isSelected = plan.isChoosing && index === plan.selectedIndex;
+
+                const train = document.createElement("button");
+                train.type = "button";
+                train.classList.add("board-game-1825-company-turn__train");
+                train.classList.toggle("board-game-1825-company-turn__train--selected", isSelected);
+                train.style.setProperty("--route-colour", getRouteColour(index));
+                train.textContent = name + (earnings ? ": " + formatPounds(earnings) : "");
+                train.title = "Choose the " + name + " train's route";
+                train.disabled = !plan.isChoosing;
+
+                train.addEventListener("click", () => {
+
+                    plan.selectedIndex = index;
+                    showRoutePlan();
+                });
+
+                return train;
+            }));
 
         /**
-         * Shows what's to be done to run the trains: choose the selected one's route, and then go on,
-         * once every route that's been started is a whole one.  A train needn't be run.  Without any
-         * earnings, there's no dividend to decide on.
+         * Shows what's to be done to run the trains: choose the selected one's route, and then go
+         * on, once every route that's been started is a whole one.  A train needn't be run. Without
+         * any earnings, there's no dividend to decide on.
          */
         const showRunningActions = (plan) => {
 
             const skipButton = {
                 text: "Skip",
-                onClick: () => Ren.Messages.Requests.companyTurnPartFinished.notify(TURN_PARTS.RunTrains, TURN_PARTS.BuyTrains)
+                onClick: () => Ren.Messages.Requests.companyTurnPartFinished.notify(
+                    TURN_PARTS.RunTrains,
+                    TURN_PARTS.BuyTrains)
             };
 
             if (!plan.runs.length) {
 
-                showActions(plan.railways ? "It has no trains to run." : "Looking at the railways.", [skipButton]);
+                showActions(
+                    plan.railways ? "It has no trains to run." : "Looking at the railways.",
+                    [skipButton]);
                 return;
             }
 
@@ -6123,15 +6883,22 @@
 
                 buttons.push({
                     text: "Undo",
-                    onClick: () => changeSelectedRun({ stops: run.stops.slice(0, -1), ways: run.ways.slice(0, -1) })
+                    onClick: () => changeSelectedRun(
+                        { stops: run.stops.slice(0, -1), ways: run.ways.slice(0, -1) })
                 });
             }
 
-            if (run.trainNumbers.length > 1) buttons.push({ text: "Split", onClick: splitSelectedTrain });
-            else if (isSingle2Train(run) && runs.filter(isSingle2Train).length > 1) buttons.push({ text: "Join 2+2", onClick: joinSelectedTrain });
+            if (run.trainNumbers.length > 1) {
+                buttons.push({ text: "Split", onClick: splitSelectedTrain });
+            }
+            else if (isSingle2Train(run) && runs.filter(isSingle2Train).length > 1) {
+                buttons.push({ text: "Join 2+2", onClick: joinSelectedTrain });
+            }
 
             const startedRuns = runs.filter(candidate => candidate.stops.length);
-            const earnings = runs.reduce((total, candidate) => total + getRunEarnings(candidate, companyCode), 0);
+            const earnings = runs.reduce(
+                (total, candidate) => total + getRunEarnings(candidate, companyCode),
+                0);
 
             buttons.push(!startedRuns.length ? skipButton : {
                 text: "Done" + (earnings ? ": " + formatPounds(earnings) : ""),
@@ -6139,7 +6906,9 @@
                 onClick: () => {
 
                     Ren.Messages.Requests.trainsRun.notify(earnings);
-                    Ren.Messages.Requests.companyTurnPartFinished.notify(TURN_PARTS.RunTrains, TURN_PARTS.DecideDividend);
+                    Ren.Messages.Requests.companyTurnPartFinished.notify(
+                        TURN_PARTS.RunTrains,
+                        TURN_PARTS.DecideDividend);
                 }
             });
 
@@ -6156,46 +6925,61 @@
             if (plan?.isChoosing) showRunningActions(plan);
         });
 
-        Ren.Messages.Requests.gameStateChanged.handle(({ stage, turnPart, companyCode, playerNumber, companyEarnings }) => {
+        Ren.Messages.Requests.gameStateChanged.handle(
+            ({ stage, turnPart, companyCode, playerNumber, companyEarnings }) => {
 
-            updateRoutePlan({ turnPart, companyCode });
+                updateRoutePlan({ turnPart, companyCode });
 
-            const partIndex = COMPANY_TURN_PARTS.indexOf(turnPart);
-            const isOperating = stage === GAME_STAGES.RailwayOperation && partIndex >= 0 && Boolean(companyCode);
+                const partIndex = COMPANY_TURN_PARTS.indexOf(turnPart);
+                const isOperating = stage === GAME_STAGES.RailwayOperation && partIndex >= 0 &&
+                    Boolean(companyCode);
 
-            element.classList.toggle("board-game-1825-company-turn--hidden", !isOperating);
+                element.classList.toggle("board-game-1825-company-turn--hidden", !isOperating);
 
-            if (!isOperating) return;
+                if (!isOperating) return;
 
-            const { tokenColour, tokenTextColour } = SHARE_COMPANIES.find(candidate => candidate.code === companyCode);
+                const { tokenColour, tokenTextColour } = SHARE_COMPANIES.find(candidate =>
+                    candidate.code === companyCode);
 
-            company.style.background = tokenColour;
-            company.style.color = tokenTextColour ?? "#fff";
-            companyName.textContent = companyCode;
-            director.textContent = playerNumber ? getPlayerName(playerNumber) : "";
+                company.style.background = tokenColour;
+                company.style.color = tokenTextColour ?? "#fff";
+                companyName.textContent = companyCode;
+                director.textContent = playerNumber ? getPlayerName(playerNumber) : "";
 
-            partItems.forEach((item, index) => {
+                partItems.forEach((item, index) => {
 
-                item.classList.toggle("board-game-1825-company-turn__part--past", index < partIndex);
-                item.classList.toggle("board-game-1825-company-turn__part--current", index === partIndex);
+                    item.classList.toggle(
+                        "board-game-1825-company-turn__part--past",
+                        index < partIndex);
+                    item.classList.toggle(
+                        "board-game-1825-company-turn__part--current",
+                        index === partIndex);
 
-                if (index === partIndex) item.setAttribute("aria-current", "step");
-                else item.removeAttribute("aria-current");
+                    if (index === partIndex) {
+                        item.setAttribute("aria-current", "step");
+                    }
+                    else {
+                        item.removeAttribute("aria-current");
+                    }
+                });
+
+                if (turnPart === TURN_PARTS.RunTrains) {
+
+                    showRunningActions(routePlan);
+                    return;
+                }
+
+                const { prompt, buttons } =
+                    getCompanyTurnPart(turnPart, companyCode, companyEarnings);
+
+                showActions(
+                    prompt,
+                    buttons.map(({ text, next }) => ({
+                        text,
+                        onClick: () =>
+                            Ren.Messages.Requests.companyTurnPartFinished.notify(turnPart, next)
+                    })));
             });
-
-            if (turnPart === TURN_PARTS.RunTrains) {
-
-                showRunningActions(routePlan);
-                return;
-            }
-
-            const { prompt, buttons } = getCompanyTurnPart(turnPart, companyCode, companyEarnings);
-
-            showActions(prompt, buttons.map(({ text, next }) => ({
-                text,
-                onClick: () => Ren.Messages.Requests.companyTurnPartFinished.notify(turnPart, next)
-            })));
-        });
 
         // The game state, if it was created first, may already have said what it is.
         refreshGameState?.();
@@ -6211,7 +6995,7 @@
     /**
      * Positions the token's element by where it is: on the board, with its centre at boardX and
      * boardY, in the board's units; on the share price index, with its centre at spiX and spiY, in
-     * the index's units; or in the token tray, at trayX and trayY, in pixels from its top left.  One
+     * the index's units; or in the token tray, at trayX and trayY, in pixels from its top left. One
      * given to a player is placed with what they hold (see arrangePlayer).
      */
     const applyTokenPosition = (visualisation) => {
@@ -6224,15 +7008,22 @@
         element.classList.toggle("board-game-1825-token--on-board", onBoard);
         element.classList.toggle("board-game-1825-token--on-index", onIndex);
         element.classList.toggle("board-game-1825-token--with-player", isWithPlayer);
-        element.classList.toggle("board-game-1825-token--in-tray", !onBoard && !onIndex && !isWithPlayer);
+        element.classList.toggle(
+            "board-game-1825-token--in-tray",
+            !onBoard && !onIndex && !isWithPlayer);
 
         if (isWithPlayer) {
+
             arrangePlayers();
             return;
         }
 
-        element.style.setProperty("--token-x", String(onBoard ? boardX : onIndex ? spiX : trayX ?? 0));
-        element.style.setProperty("--token-y", String(onBoard ? boardY : onIndex ? spiY : trayY ?? 0));
+        element.style.setProperty(
+            "--token-x",
+            String(onBoard ? boardX : onIndex ? spiX : trayX ?? 0));
+        element.style.setProperty(
+            "--token-y",
+            String(onBoard ? boardY : onIndex ? spiY : trayY ?? 0));
     };
 
     /**
@@ -6309,7 +7100,7 @@
     /**
      * Drops the token, dragged to where its top left corner is at the given point on the screen: on
      * the board, where it goes onto a station it's near, on the share price index, in the token
-     * tray, or on its company's director's panel (see giveTokenToPlayer).  Dropped anywhere else, it
+     * tray, or on its company's director's panel (see giveTokenToPlayer). Dropped anywhere else, it
      * stays where it was.
      */
     const dropToken = (visualisation, left, top, width, height) => {
@@ -6379,40 +7170,47 @@
      */
     const createTokenDrawing = (visualisation) => {
 
-        const company = SHARE_COMPANIES.find(candidate => candidate.code === visualisation.companyCode);
+        const company = SHARE_COMPANIES.find(
+            candidate => candidate.code === visualisation.companyCode);
 
         const drawing = document.createElement("div");
         drawing.classList.add("board-game-1825-token__drawing");
 
-        const svg = createSvgElement("svg", {
-            viewBox: "0 0 100 100",
-            class: "board-game-1825-token__disc",
-            role: "img",
-            "aria-label": (company ? company.code + " " : "") + "token"
-        });
+        const svg = createSvgElement(
+            "svg",
+            {
+                viewBox: "0 0 100 100",
+                class: "board-game-1825-token__disc",
+                role: "img",
+                "aria-label": (company ? company.code + " " : "") + "token"
+            });
 
-        svg.appendChild(createSvgElement("circle", {
-            cx: 50,
-            cy: 50,
-            r: 48,
-            fill: company?.tokenColour ?? "#888",
-            stroke: "rgba(0, 0, 0, 0.45)",
-            "stroke-width": 3
-        }));
+        svg.appendChild(createSvgElement(
+            "circle",
+            {
+                cx: 50,
+                cy: 50,
+                r: 48,
+                fill: company?.tokenColour ?? "#888",
+                stroke: "rgba(0, 0, 0, 0.45)",
+                "stroke-width": 3
+            }));
 
         if (company) {
 
-            const initials = createSvgElement("text", {
-                x: 50,
-                y: 60,
-                fill: company.tokenTextColour ?? "#fff",
-                "font-family": SHARE_CERTIFICATE_FONT,
-                "font-weight": "bold",
-                "font-size": 28,
-                "text-anchor": "middle",
-                textLength: company.code.length > 3 ? 78 : 66,
-                lengthAdjust: "spacingAndGlyphs"
-            });
+            const initials = createSvgElement(
+                "text",
+                {
+                    x: 50,
+                    y: 60,
+                    fill: company.tokenTextColour ?? "#fff",
+                    "font-family": SHARE_CERTIFICATE_FONT,
+                    "font-weight": "bold",
+                    "font-size": 28,
+                    "text-anchor": "middle",
+                    textLength: company.code.length > 3 ? 78 : 66,
+                    lengthAdjust: "spacingAndGlyphs"
+                });
 
             initials.textContent = company.code;
             svg.appendChild(initials);
@@ -6428,15 +7226,17 @@
 
     /**
      * Creates a token, of the company with its companyCode, which is dragged with the main mouse
-     * button between the token tray, the board, the share price index and the players, and contained
-     * by whichever it's on, so moves with it (see applyTokenPosition).  Its position is set on it,
-     * so Ctrl+S saves it in the report's settings.
+     * button between the token tray, the board, the share price index and the players, and
+     * contained by whichever it's on, so moves with it (see applyTokenPosition).  Its position is
+     * set on it, so Ctrl+S saves it in the report's settings.
      */
     const createToken = (_tabularData, visualisation) => {
 
         const element = visualisation.element;
 
-        element.classList.add("board-game-1825-token", Ren.ContextMenuRegistry.SUPPRESSED_CLASS_NAME);
+        element.classList.add(
+            "board-game-1825-token",
+            Ren.ContextMenuRegistry.SUPPRESSED_CLASS_NAME);
         element.style.setProperty("--token-tray-size", String(TOKEN_TRAY_SIZE));
         element.style.setProperty("--token-board-size", String(TOKEN_BOARD_SIZE));
         element.style.setProperty("--token-spi-size", String(TOKEN_SPI_SIZE));
@@ -6446,8 +7246,14 @@
 
             tokenElementsSetUp.add(element);
 
-            element.addEventListener("pointerdown", downEvent =>
-                dragPiece(visualisation, downEvent, () => createTokenDrawing(visualisation), dropToken));
+            element.addEventListener(
+                "pointerdown",
+                downEvent =>
+                    dragPiece(
+                        visualisation,
+                        downEvent,
+                        () => createTokenDrawing(visualisation),
+                        dropToken));
 
             // No menu, as for a tile, rather than the browser's.
             element.addEventListener("contextmenu", event => event.preventDefault());
@@ -6496,20 +7302,26 @@
     // How far the border round the operating company's certificates is outside them.
     const HELD_BORDER_GAP = 4;
 
-    const isPlayers = (visualisation) => visualisation?.visualisationTypeName === "BoardGame1825Players";
-    const isShare = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825ShareCertificate";
-    const isPrivateCompany = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825PrivateCompany";
-    const isTrain = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825TrainCard";
+    const isPlayers = (visualisation) =>
+        visualisation?.visualisationTypeName === "BoardGame1825Players";
+    const isShare = (visualisation) =>
+        visualisation.visualisationTypeName === "BoardGame1825ShareCertificate";
+    const isPrivateCompany = (visualisation) =>
+        visualisation.visualisationTypeName === "BoardGame1825PrivateCompany";
+    const isTrain = (visualisation) =>
+        visualisation.visualisationTypeName === "BoardGame1825TrainCard";
     const isToken = (visualisation) => visualisation.visualisationTypeName === "BoardGame1825Token";
 
     /**
-     * Gets a value indicating whether the piece is in the players' section: a certificate or private
-     * company a player holds, a train a company owns, or a token given to its company's director.
+     * Gets a value indicating whether the piece is in the players' section: a certificate or
+     * private company a player holds, a train a company owns, or a token given to its company's
+     * director.
      */
     const isHeld = (visualisation) =>
         isToken(visualisation) ? isPlayers(Ren.VisualisationContainers.getContainer(visualisation))
             : isTrain(visualisation) ? Boolean(visualisation.ownerCompanyCode)
-            : (isShare(visualisation) || isPrivateCompany(visualisation)) && Number.isFinite(visualisation.playerNumber);
+            : (isShare(visualisation) || isPrivateCompany(visualisation)) &&
+                Number.isFinite(visualisation.playerNumber);
 
     const getHeldPieces = () => Ren.VisualisationCollection.getVisualisations().filter(isHeld);
 
@@ -6524,7 +7336,8 @@
      * certificate, or undefined for none.
      */
     const getDirectorNumber = (companyCode, pieces = getHeldPieces()) => pieces
-        .find(piece => isShare(piece) && piece.isDirector === true && piece.companyCode === companyCode)
+        .find(piece => isShare(piece) && piece.isDirector === true &&
+            piece.companyCode === companyCode)
         ?.playerNumber;
 
     // The players' section, as it was last created: its visualisation, its element, and where each
@@ -6545,10 +7358,12 @@
      * Gets the element showing the player's money, or null for none.
      */
     const getPlayerMoneyElement = (playerNumber) => playersElement?.querySelector(
-        ".board-game-1825-player[data-player-number='" + playerNumber + "'] .board-game-1825-player__money") ?? null;
+        ".board-game-1825-player[data-player-number='" + playerNumber +
+            "'] .board-game-1825-player__money") ?? null;
 
     /**
-     * Gets the element showing the company's credits, with what its director holds, or null for none.
+     * Gets the element showing the company's credits, with what its director holds, or null for
+     * none.
      */
     const getCompanyCreditsElement = (companyCode) => playersElement?.querySelector(
         ".board-game-1825-player__credits[data-company-code='" + companyCode + "']") ?? null;
@@ -6561,11 +7376,12 @@
 
     const companyPlacesByPlayer = new Map();
 
-    // The number of the player who has the Priority Deal, whose panel shows its card, or null for none.
+    // The number of the player who has the Priority Deal, whose panel shows its card, or null for
+    // none.
     let priorityDealPlayerNumber = null;
 
-    // The Priority Deal card's size, in its drawing's units, and its width in millimetres, which is a
-    // share certificate's.
+    // The Priority Deal card's size, in its drawing's units, and its width in millimetres, which is
+    // a share certificate's.
     const PRIORITY_DEAL_WIDTH = 366;
     const PRIORITY_DEAL_HEIGHT = 226;
     const PRIORITY_DEAL_MILLIMETRES = 64;
@@ -6576,22 +7392,27 @@
      */
     const createPriorityDealCard = () => {
 
-        const svg = createSvgElement("svg", {
-            viewBox: "0 0 " + PRIORITY_DEAL_WIDTH + " " + PRIORITY_DEAL_HEIGHT,
-            class: "board-game-1825-priority-deal",
-            role: "img",
-            "aria-label": "Priority Deal: the bearer is hereby authorised to deal first in the next share dealing round"
-        });
+        const svg = createSvgElement(
+            "svg",
+            {
+                viewBox: "0 0 " + PRIORITY_DEAL_WIDTH + " " + PRIORITY_DEAL_HEIGHT,
+                class: "board-game-1825-priority-deal",
+                role: "img",
+                "aria-label": "Priority Deal: the bearer is hereby authorised to deal first in " +
+                    "the next share dealing round"
+            });
 
-        const addBorder = (inset, strokeWidth) => svg.appendChild(createSvgElement("rect", {
-            x: inset,
-            y: inset,
-            width: PRIORITY_DEAL_WIDTH - 2 * inset,
-            height: PRIORITY_DEAL_HEIGHT - 2 * inset,
-            fill: "none",
-            stroke: PRIORITY_DEAL_COLOUR,
-            "stroke-width": strokeWidth
-        }));
+        const addBorder = (inset, strokeWidth) => svg.appendChild(createSvgElement(
+            "rect",
+            {
+                x: inset,
+                y: inset,
+                width: PRIORITY_DEAL_WIDTH - 2 * inset,
+                height: PRIORITY_DEAL_HEIGHT - 2 * inset,
+                fill: "none",
+                stroke: PRIORITY_DEAL_COLOUR,
+                "stroke-width": strokeWidth
+            }));
 
         addBorder(13, 6);
         addBorder(23, 2);
@@ -6599,15 +7420,17 @@
         // Each line is fitted to its width on the card, whichever of its fonts there is.
         const addLine = (text, x, y, width, fontSize, fontFamily) => {
 
-            const line = createSvgElement("text", {
-                x,
-                y,
-                textLength: width,
-                lengthAdjust: "spacingAndGlyphs",
-                fill: PRIORITY_DEAL_COLOUR,
-                "font-size": fontSize,
-                "font-family": fontFamily
-            });
+            const line = createSvgElement(
+                "text",
+                {
+                    x,
+                    y,
+                    textLength: width,
+                    lengthAdjust: "spacingAndGlyphs",
+                    fill: PRIORITY_DEAL_COLOUR,
+                    "font-size": fontSize,
+                    "font-family": fontFamily
+                });
 
             line.textContent = text;
             svg.appendChild(line);
@@ -6654,7 +7477,8 @@
             panel.classList.toggle("board-game-1825-player--drop-target", panel === target));
     };
 
-    const getCardWindow = (visualisation) => visualisation.element?.closest(".ren-report-popup-window");
+    const getCardWindow = (visualisation) =>
+        visualisation.element?.closest(".ren-report-popup-window");
 
     /**
      * Sets the width of the card's popup window, without its borders, and its height to match.
@@ -6671,20 +7495,29 @@
 
     /**
      * Gets a player's holdings in the groups they're shown in, from left to right: the private
-     * companies, and then each company the player has shares in, or runs, in the order the companies
-     * operate, with its trains and tokens, if the player has those, and whether its credits are shown
-     * there, as they are with its director once it's been formed.
+     * companies, and then each company the player has shares in, or runs, in the order the
+     * companies operate, with its trains and tokens, if the player has those, and whether its
+     * credits are shown there, as they are with its director once it's been formed.
      */
     const getHoldingGroups = (playerNumber, pieces) => {
 
         const theirs = pieces.filter(piece => piece.playerNumber === playerNumber);
         const groups = [];
 
-        const getPrice = piece => PRIVATE_COMPANIES.find(company => company.code === piece.companyCode)?.price ?? 0;
-        const privateCompanies = theirs.filter(isPrivateCompany).sort((first, second) => getPrice(first) - getPrice(second));
+        const getPrice = piece =>
+            PRIVATE_COMPANIES.find(company => company.code === piece.companyCode)?.price ?? 0;
+        const privateCompanies = theirs.filter(isPrivateCompany)
+            .sort((first, second) => getPrice(first) - getPrice(second));
 
         if (privateCompanies.length) {
-            groups.push({ label: "Private", isPrivate: true, certificates: privateCompanies, trains: [], tokens: [] });
+
+            groups.push({
+                label: "Private",
+                isPrivate: true,
+                certificates: privateCompanies,
+                trains: [],
+                tokens: []
+            });
         }
 
         for (const company of SHARE_COMPANIES) {
@@ -6692,21 +7525,33 @@
             // The director's certificate first, at the left of the fan.
             const certificates = theirs
                 .filter(piece => isShare(piece) && piece.companyCode === company.code)
-                .sort((first, second) => Number(second.isDirector === true) - Number(first.isDirector === true));
+                .sort((first, second) =>
+                    Number(second.isDirector === true) - Number(first.isDirector === true));
 
             const trains = theirs
                 .filter(piece => isTrain(piece) && piece.ownerCompanyCode === company.code)
                 .sort((first, second) => first.trainNumber - second.trainNumber);
 
-            const tokens = theirs.filter(piece => isToken(piece) && piece.companyCode === company.code);
+            const tokens = theirs.filter(piece => isToken(piece) &&
+                piece.companyCode === company.code);
 
             if (!certificates.length && !trains.length && !tokens.length) continue;
 
-            const shares = certificates.reduce((total, piece) => total + (piece.isDirector === true ? 2 : 1), 0);
+            const shares = certificates.reduce(
+                (total, piece) => total + (piece.isDirector === true ? 2 : 1),
+                0);
 
-            const hasCredits = Boolean(getFormedCompany(company.code)) && getDirectorNumber(company.code, pieces) === playerNumber;
+            const hasCredits = Boolean(getFormedCompany(company.code)) &&
+                getDirectorNumber(company.code, pieces) === playerNumber;
 
-            groups.push({ company, label: company.code + " " + shares * 10 + "%", hasCredits, certificates, trains, tokens });
+            groups.push({
+                company,
+                label: company.code + " " + shares * 10 + "%",
+                hasCredits,
+                certificates,
+                trains,
+                tokens
+            });
         }
 
         return groups;
@@ -6714,7 +7559,9 @@
 
     const getFanWidth = (count, size, step) => count ? size + (count - 1) * step : 0;
 
-    const getCertificateStep = (group) => group.isPrivate ? HELD_PRIVATE_COMPANY_STEP : HELD_CERTIFICATE_STEP;
+    const getCertificateStep = (group) => group.isPrivate
+        ? HELD_PRIVATE_COMPANY_STEP
+        : HELD_CERTIFICATE_STEP;
 
     /**
      * Gets the width, in pixels, of the group of a player's holdings, with its cards at the given
@@ -6722,8 +7569,14 @@
      */
     const getGroupWidth = (group, scale) => Math.max(
         group.hasCredits ? HELD_LABEL_WITH_CREDITS_MIN_WIDTH : HELD_LABEL_MIN_WIDTH,
-        getFanWidth(group.certificates.length, CARD_MILLIMETRES.BoardGame1825ShareCertificate * scale, getCertificateStep(group) * scale),
-        getFanWidth(group.trains.length, CARD_MILLIMETRES.BoardGame1825TrainCard * scale, HELD_TRAIN_STEP * scale),
+        getFanWidth(
+            group.certificates.length,
+            CARD_MILLIMETRES.BoardGame1825ShareCertificate * scale,
+            getCertificateStep(group) * scale),
+        getFanWidth(
+            group.trains.length,
+            CARD_MILLIMETRES.BoardGame1825TrainCard * scale,
+            HELD_TRAIN_STEP * scale),
         getFanWidth(group.tokens.length, HELD_TOKEN_SIZE, HELD_TOKEN_STEP)
     );
 
@@ -6737,27 +7590,33 @@
         const playerNumber = Number(panel.dataset.playerNumber);
         const groups = getHoldingGroups(playerNumber, pieces);
 
-        const certificateCount = groups.reduce((total, group) => total + group.certificates.length, 0);
+        const certificateCount =
+            groups.reduce((total, group) => total + group.certificates.length, 0);
         const limit = CERTIFICATE_LIMITS[playersVisualisation.players.length];
         const count = panel.querySelector(".board-game-1825-player__certificates");
 
         count.textContent = certificateCount + "/" + limit + " certificates";
-        count.classList.toggle("board-game-1825-player__certificates--over-limit", certificateCount > limit);
+        count.classList.toggle(
+            "board-game-1825-player__certificates--over-limit",
+            certificateCount > limit);
 
         const holdings = panel.querySelector(".board-game-1825-player__holdings");
         const rect = holdings.getBoundingClientRect();
-        const tokensRect = playersElement.querySelector(".board-game-1825-players__tokens").getBoundingClientRect();
+        const tokensRect = playersElement.querySelector(".board-game-1825-players__tokens")
+            .getBoundingClientRect();
 
         holdings.replaceChildren();
 
-        // As large as fits: three rows, of certificates, trains and tokens, whether or not the player
-        // has them all, so cards are the same size in each panel until one's too full, across its width.
+        // As large as fits: three rows, of certificates, trains and tokens, whether or not the
+        // player has them all, so cards are the same size in each panel until one's too full,
+        // across its width.
         const certificateHeight = 41;
         const trainHeight = 38;
 
         let scale = Math.min(
             HELD_PIXELS_PER_MILLIMETRE,
-            (rect.height - HELD_LABEL_HEIGHT - HELD_TOKEN_SIZE - 3 * HELD_GAP) / (certificateHeight + trainHeight)
+            (rect.height - HELD_LABEL_HEIGHT - HELD_TOKEN_SIZE - 3 * HELD_GAP) /
+                (certificateHeight + trainHeight)
         );
 
         // In the bottom right, under any cards or tokens that reach it.
@@ -6768,10 +7627,13 @@
             holdings.appendChild(card);
         }
 
-        const getWidth = () => groups.reduce((total, group) => total + getGroupWidth(group, scale), 0) +
+        const getWidth = () =>
+            groups.reduce((total, group) => total + getGroupWidth(group, scale), 0) +
             (groups.length - 1) * HELD_GROUP_GAP;
 
-        while (scale > HELD_MIN_PIXELS_PER_MILLIMETRE && getWidth() > rect.width) scale -= 0.02;
+        while (scale > HELD_MIN_PIXELS_PER_MILLIMETRE && getWidth() > rect.width) {
+            scale -= 0.02;
+        }
 
         const trainTop = HELD_LABEL_HEIGHT + certificateHeight * scale + HELD_GAP;
         const tokenTop = trainTop + trainHeight * scale + HELD_GAP;
@@ -6784,9 +7646,13 @@
 
                 const popupWindow = getCardWindow(card);
 
-                setCardWidth(card, popupWindow, CARD_MILLIMETRES[card.visualisationTypeName] * scale);
+                setCardWidth(
+                    card,
+                    popupWindow,
+                    CARD_MILLIMETRES[card.visualisationTypeName] * scale);
 
-                card.popup.setLeftPos(Math.round(rect.left + window.scrollX + left + index * step * scale));
+                card.popup.setLeftPos(
+                    Math.round(rect.left + window.scrollX + left + index * step * scale));
                 card.popup.setTopPos(Math.round(rect.top + window.scrollY + top));
 
                 popupWindow.classList.add("board-game-1825-held-card");
@@ -6808,6 +7674,7 @@
             label.style.width = width + "px";
 
             if (group.company) {
+
                 label.style.background = group.company.tokenColour;
                 label.style.color = group.company.tokenTextColour ?? "#fff";
                 places.push({ companyCode: group.company.code, centreX: left + width / 2 });
@@ -6827,14 +7694,16 @@
 
             // Round the certificates of the company whose turn it is, with its label, in its
             // director's panel.
-            if (group.company && group.company.code === operatingCompanyCode && getDirectorNumber(operatingCompanyCode, pieces) === playerNumber) {
+            if (group.company && group.company.code === operatingCompanyCode &&
+                getDirectorNumber(operatingCompanyCode, pieces) === playerNumber) {
 
                 const border = document.createElement("div");
                 border.classList.add("board-game-1825-player__operating-company");
                 border.style.left = left - HELD_BORDER_GAP + "px";
                 border.style.top = -HELD_BORDER_GAP + "px";
                 border.style.width = width + 2 * HELD_BORDER_GAP + "px";
-                border.style.height = HELD_LABEL_HEIGHT + certificateHeight * scale + 2 * HELD_BORDER_GAP + "px";
+                border.style.height = HELD_LABEL_HEIGHT + certificateHeight * scale +
+                    2 * HELD_BORDER_GAP + "px";
                 holdings.appendChild(border);
             }
 
@@ -6843,8 +7712,12 @@
 
             group.tokens.forEach((token, index) => {
 
-                token.element.style.setProperty("--token-x", String(rect.left - tokensRect.left + left + index * HELD_TOKEN_STEP));
-                token.element.style.setProperty("--token-y", String(rect.top - tokensRect.top + tokenTop));
+                token.element.style.setProperty(
+                    "--token-x",
+                    String(rect.left - tokensRect.left + left + index * HELD_TOKEN_STEP));
+                token.element.style.setProperty(
+                    "--token-y",
+                    String(rect.top - tokensRect.top + tokenTop));
             });
 
             left += width + HELD_GROUP_GAP;
@@ -6873,7 +7746,10 @@
 
         // As the page loads, some of the cards' windows may not have been set up yet.
         const isReady = playersElement.offsetWidth > 0 && pieces.every(piece =>
-            isToken(piece) ? piece.element : piece.popup?.setLeftPos && getCardWindow(piece)?.querySelector(".board-game-1825-card"));
+            isToken(piece)
+                ? piece.element
+                : piece.popup?.setLeftPos &&
+                    getCardWindow(piece)?.querySelector(".board-game-1825-card"));
 
         if (!isReady) {
 
@@ -6888,11 +7764,14 @@
         for (const piece of pieces) {
 
             if (isTrain(piece) || isToken(piece)) {
-                piece.playerNumber = getDirectorNumber(getOwnerCode(piece), pieces) ?? piece.playerNumber;
+
+                piece.playerNumber = getDirectorNumber(getOwnerCode(piece), pieces) ??
+                    piece.playerNumber;
             }
         }
 
-        playersElement.querySelectorAll(".board-game-1825-player").forEach(panel => arrangePlayer(panel, pieces));
+        playersElement.querySelectorAll(".board-game-1825-player")
+            .forEach(panel => arrangePlayer(panel, pieces));
 
         updatePlayerButtons(pieces);
     };
@@ -6915,9 +7794,17 @@
 
         if (!isForSale) {
 
+            const getFullName = (cardForSale) => {
+
+                const name = getCardName(cardForSale);
+
+                if (!isShare(cardForSale)) return name;
+
+                return name + (cardForSale.isDirector === true ? " certificate" : " share");
+            };
+
             return "That isn't for sale yet. What's for sale is: " +
-                cardsForSale.map(cardForSale => getCardName(cardForSale) +
-                    (isShare(cardForSale) ? cardForSale.isDirector === true ? " certificate" : " share" : "")).join(" or ") + ".";
+                cardsForSale.map(getFullName).join(" or ") + ".";
         }
 
         const name = getPlayerName(playerNumber);
@@ -6925,25 +7812,32 @@
         const cash = playersVisualisation.cash?.[playerNumber - 1] ?? 0;
 
         if (cash < price) {
-            return "It costs " + formatPounds(price) + ", and " + name + " has only " + formatPounds(cash) + ".";
+
+            return "It costs " + formatPounds(price) + ", and " + name + " has only " +
+                formatPounds(cash) + ".";
         }
 
         const limit = CERTIFICATE_LIMITS[playersVisualisation.players.length];
 
         const certificateCount = getHeldPieces().filter(piece =>
-            (isShare(piece) || isPrivateCompany(piece)) && piece.playerNumber === playerNumber).length;
+            (isShare(piece) || isPrivateCompany(piece)) &&
+                piece.playerNumber === playerNumber).length;
 
-        return certificateCount >= limit ? name + " already has " + limit + " certificates, the most allowed." : null;
+        return certificateCount >= limit
+            ? name + " already has " + limit + " certificates, the most allowed."
+            : null;
     };
 
     /**
-     * Makes the player the company's director if they now have more of its shares than its director:
-     * they're given the director's certificate, in exchange for two ordinary shares (the rulebook's
-     * section 5.3).  The company's trains and tokens go with it, as the players are arranged.
+     * Makes the player the company's director if they now have more of its shares than its
+     * director: they're given the director's certificate, in exchange for two ordinary shares (the
+     * rulebook's section 5.3).  The company's trains and tokens go with it, as the players are
+     * arranged.
      */
     const takeOverCompany = (companyCode, playerNumber) => {
 
-        const shares = getHeldPieces().filter(piece => isShare(piece) && piece.companyCode === companyCode);
+        const shares = getHeldPieces()
+            .filter(piece => isShare(piece) && piece.companyCode === companyCode);
         const directorsShare = shares.find(share => share.isDirector === true);
         const oldDirectorNumber = directorsShare?.playerNumber;
 
@@ -6963,10 +7857,13 @@
 
         directorsShare.playerNumber = playerNumber;
 
-        [directorsShare, ...exchanged].forEach(share => Ren.VisualisationSettingsSynchroniser.commitChange(share));
+        [directorsShare]
+            .concat(exchanged)
+            .forEach(share => Ren.VisualisationSettingsSynchroniser.commitChange(share));
 
         Ren.PopupSuccessMessage(
-            Ren.HtmlUtils.escapeHtml(getPlayerName(playerNumber)) + " is now " + companyCode + "'s director",
+            Ren.HtmlUtils.escapeHtml(getPlayerName(playerNumber)) + " is now " + companyCode +
+                "'s director",
             { centredYOffset: "-4rem" }
         );
     };
@@ -7003,7 +7900,7 @@
         Ren.PopupErrorMessage(Ren.HtmlUtils.escapeHtml(reason), { title });
     };
 
-    // How many trains a company may own in each phase (the rulebook's section 4.7).  One that has as
+    // How many trains a company may own in each phase (the rulebook's section 4.7). One that has as
     // many can't buy another, not even the first 5 train, though that makes its 2 trains obsolete
     // (section 4.6.4).
     const TRAIN_LIMITS = Object.freeze({
@@ -7012,9 +7909,9 @@
         [GAME_PHASES.Three]: 3
     });
 
-    // The smallest of the trains that are new in each phase, as the trains are sold in order of size,
-    // and one of a new size starts the phase (except for the 4 trains), so any smaller one the bank
-    // has must have been given back to it (the rulebook's sections 4.6 and 4.7).
+    // The smallest of the trains that are new in each phase, as the trains are sold in order of
+    // size, and one of a new size starts the phase (except for the 4 trains), so any smaller one
+    // the bank has must have been given back to it (the rulebook's sections 4.6 and 4.7).
     const FIRST_NEW_TRAINS = Object.freeze({
         [GAME_PHASES.One]: 2,
         [GAME_PHASES.Two]: 3,
@@ -7025,7 +7922,8 @@
 
     const getTrainNumber = (card) => Number(card.trainNumber);
 
-    const getTrainPrice = (card) => TRAINS.find(train => train.number === getTrainNumber(card))?.price ?? 0;
+    const getTrainPrice = (card) =>
+        TRAINS.find(train => train.number === getTrainNumber(card))?.price ?? 0;
 
     const getCompanyTrains = (companyCode) => Ren.VisualisationCollection.getVisualisations()
         .filter(piece => isTrain(piece) && piece.ownerCompanyCode === companyCode);
@@ -7036,7 +7934,8 @@
      * bank's by then, as they'd all been bought before any 3 train could be.
      */
     const isTrainOutOfGame = (card) =>
-        isTrain(card) && getTrainNumber(card) === 2 && !isHeld(card) && getPhase() === GAME_PHASES.Three;
+        isTrain(card) && getTrainNumber(card) === 2 && !isHeld(card) &&
+            getPhase() === GAME_PHASES.Three;
 
     /**
      * Gets the bank's trains that can be bought: all of the smallest size it has of those that are
@@ -7050,54 +7949,69 @@
         const banks = Ren.VisualisationCollection.getVisualisations()
             .filter(piece => isTrain(piece) && !isHeld(piece) && !isTrainOutOfGame(piece));
 
-        const nextNew = Math.min(...banks.map(getTrainNumber).filter(number => number >= firstNew));
+        const nextNew = Ren.ArrayUtils.minValue(
+            banks.map(getTrainNumber).filter(number => number >= firstNew));
 
-        return banks.filter(card => getTrainNumber(card) < firstNew || getTrainNumber(card) === nextNew);
+        return banks.filter(card => getTrainNumber(card) < firstNew ||
+            getTrainNumber(card) === nextNew);
     };
 
     /**
      * Describes the trains as the sizes of them there are, with their prices, as "a 3 train (£300)
      * or a 5 train (£550)", for example.
      */
-    const describeTrains = (cards) => [...new Set(cards.map(getTrainNumber))]
+    const describeTrains = (cards) => Array.from(new Set(cards.map(getTrainNumber)))
         .sort((first, second) => first - second)
-        .map(number => "a " + number + " train (" + formatPounds(getTrainPrice({ trainNumber: number })) + ")")
+        .map(number =>
+            "a " + number + " train (" + formatPounds(getTrainPrice({ trainNumber: number })) + ")")
         .join(" or ");
 
     /**
-     * Gets why the company can't buy the bank's train now, or null if it can.  It can only buy at the
-     * end of its turn, a train that's for sale, if it has fewer than its limit and the credits for it
-     * (the rulebook's section 4.6).
+     * Gets why the company can't buy the bank's train now, or null if it can.  It can only buy at
+     * the end of its turn, a train that's for sale, if it has fewer than its limit and the credits
+     * for it (the rulebook's section 4.6).
      */
     const getReasonNotToBuyTrain = (card, companyCode) => {
 
         const state = currentGameState;
 
-        if (state?.stage !== GAME_STAGES.RailwayOperation || state.turnPart !== TURN_PARTS.BuyTrains) {
-            return "Trains are only bought at the end of a company's turn, after it's run its trains.";
+        if (state?.stage !== GAME_STAGES.RailwayOperation ||
+            state.turnPart !== TURN_PARTS.BuyTrains) {
+
+            return "Trains are only bought at the end of a company's turn, after it's run its " +
+                "trains.";
         }
 
-        if (companyCode !== state.companyCode) return "It's " + state.companyCode + "'s turn to buy trains.";
+        if (companyCode !== state.companyCode) {
+            return "It's " + state.companyCode + "'s turn to buy trains.";
+        }
 
         const trainsForSale = getTrainsForSale();
 
         if (!trainsForSale.includes(card)) {
 
             return trainsForSale.length
-                ? "That isn't for sale yet. What's for sale is " + describeTrains(trainsForSale) + "."
+                ? "That isn't for sale yet. What's for sale is " + describeTrains(trainsForSale) +
+                    "."
                 : "There are no trains left to buy.";
         }
 
         const limit = TRAIN_LIMITS[getPhase()];
 
         if (getCompanyTrains(companyCode).length >= limit) {
-            return companyCode + " has " + limit + " trains already, which is as many as a company can have now.";
+
+            return companyCode + " has " + limit +
+                " trains already, which is as many as a company can have now.";
         }
 
         const price = getTrainPrice(card);
         const credits = getFormedCompany(companyCode)?.credits ?? 0;
 
-        if (credits < price) return "It costs " + formatPounds(price) + ", and " + companyCode + " has only " + formatPounds(credits) + ".";
+        if (credits < price) {
+
+            return "It costs " + formatPounds(price) + ", and " + companyCode + " has only " +
+                formatPounds(credits) + ".";
+        }
 
         return null;
     };
@@ -7112,22 +8026,27 @@
 
         if (!trainsForSale.length) return "There are no trains left to buy.";
 
-        if (getCompanyTrains(companyCode).length >= TRAIN_LIMITS[getPhase()]) return "It has as many trains as it can have.";
+        if (getCompanyTrains(companyCode).length >= TRAIN_LIMITS[getPhase()]) {
+            return "It has as many trains as it can have.";
+        }
 
-        return "To buy " + describeTrains(trainsForSale) + ", drag it onto " + companyCode + ", which has " + credits + ".";
+        return "To buy " + describeTrains(trainsForSale) + ", drag it onto " + companyCode +
+            ", which has " + credits + ".";
     };
 
     /**
-     * Puts the train back with the bank's, on top of one of the same size, or of any other, a little to
-     * the right and down, at the size it was there.
+     * Puts the train back with the bank's, on top of one of the same size, or of any other, a
+     * little to the right and down, at the size it was there.
      */
     const returnTrainToBank = (card) => {
 
         const popupWindow = getCardWindow(card);
         const others = Ren.VisualisationCollection.getVisualisations()
-            .filter(piece => piece !== card && isTrain(piece) && !isHeld(piece) && !isTrainOutOfGame(piece));
+            .filter(piece => piece !== card && isTrain(piece) && !isHeld(piece) &&
+                !isTrainOutOfGame(piece));
 
-        const other = others.find(piece => getTrainNumber(piece) === getTrainNumber(card)) ?? others[0];
+        const other = others.find(piece => getTrainNumber(piece) === getTrainNumber(card)) ??
+            others[0];
 
         delete card.ownerCompanyCode;
         delete card.playerNumber;
@@ -7162,7 +8081,8 @@
     const startPhaseOf = (card) => {
 
         const phases = Object.values(GAME_PHASES);
-        const phase = getTrainNumber(card) >= FIRST_NEW_TRAINS[GAME_PHASES.Three] ? GAME_PHASES.Three
+        const phase = getTrainNumber(card) >= FIRST_NEW_TRAINS[GAME_PHASES.Three]
+            ? GAME_PHASES.Three
             : getTrainNumber(card) >= FIRST_NEW_TRAINS[GAME_PHASES.Two] ? GAME_PHASES.Two
             : GAME_PHASES.One;
 
@@ -7172,7 +8092,8 @@
 
         const news = ["Phase " + phase + " has started: " + (phase === GAME_PHASES.Two
             ? "green tiles can be laid now."
-            : "russet tiles can be laid now, and the 2 trains are obsolete, so they're out of the game.")];
+            : "russet tiles can be laid now, and the 2 trains are obsolete, so they're out of " +
+                "the game.")];
 
         if (phase === GAME_PHASES.Three) {
 
@@ -7197,8 +8118,10 @@
                 surplus.forEach(returnTrainToBank);
 
                 if (surplus.length) {
+
                     news.push(code + " had more than " + limit + " trains, so it's given " +
-                        surplus.map(train => "a " + getTrainNumber(train) + " train").join(" and ") + " back to the bank.");
+                        surplus.map(train => "a " + getTrainNumber(train) + " train")
+                            .join(" and ") + " back to the bank.");
                 }
             }
         }
@@ -7208,8 +8131,8 @@
 
     /**
      * Has the company buy the bank's train, whose director is the given player: it's the company's,
-     * and it pays the bank for it in company credits, at once, while that's shown, and any phase that
-     * buying it starts starts.
+     * and it pays the bank for it in company credits, at once, while that's shown, and any phase
+     * that buying it starts starts.
      */
     const buyTrain = (card, companyCode, playerNumber) => {
 
@@ -7228,8 +8151,8 @@
     };
 
     /**
-     * Gets the company whose place, on the player's panel, is nearest the given point on the screen,
-     * of those they're the director of, or null if they're none's.
+     * Gets the company whose place, on the player's panel, is nearest the given point on the
+     * screen, of those they're the director of, or null if they're none's.
      */
     const getDirectedCompanyAt = (playerNumber, x, y) => {
 
@@ -7241,18 +8164,19 @@
 
         const [place] = (companyPlacesByPlayer.get(playerNumber) ?? [])
             .filter(({ companyCode }) => getDirectorNumber(companyCode) === playerNumber)
-            .sort((first, second) => Math.abs(first.centreX - holdingsX) - Math.abs(second.centreX - holdingsX));
+            .sort((first, second) =>
+                Math.abs(first.centreX - holdingsX) - Math.abs(second.centreX - holdingsX));
 
         return place?.companyCode ?? null;
     };
 
     /**
      * Deals with a train dropped on the player's panel, or elsewhere, for null, with its centre at
-     * the given point on the screen.  One of the bank's dropped on the panel is bought by the company
-     * there that they're the director of, the nearest if there are several, if it can buy it (see
-     * getReasonNotToBuyTrain), or else goes back to where it was.  Dropped elsewhere, it stays there.
-     * A company's goes back to it, as companies' trading trains between them isn't in the game yet,
-     * and they can't give them back to the bank.
+     * the given point on the screen.  One of the bank's dropped on the panel is bought by the
+     * company there that they're the director of, the nearest if there are several, if it can buy
+     * it (see getReasonNotToBuyTrain), or else goes back to where it was.  Dropped elsewhere, it
+     * stays there.  A company's goes back to it, as companies' trading trains between them isn't in
+     * the game yet, and they can't give them back to the bank.
      */
     const dropTrain = (card, playerNumber, x, y, startLeft, startTop) => {
 
@@ -7264,9 +8188,11 @@
 
             if (companyCode === card.ownerCompanyCode) return;
 
-            showReason(companyCode
-                ? "Companies can't sell trains to each other yet."
-                : "A company can't give its trains back to the bank.", "Can't be moved");
+            showReason(
+                companyCode
+                    ? "Companies can't sell trains to each other yet."
+                    : "A company can't give its trains back to the bank.",
+                "Can't be moved");
 
             return;
         }
@@ -7292,10 +8218,11 @@
     };
 
     /**
-     * Deals with a private company or share certificate dropped on the player's panel, or elsewhere,
-     * for null, while shares are being dealt in.  One of the bank's is bought by the player whose
-     * panel it is, if they can buy it, or else goes back to where it was, as does a player's dropped
-     * anywhere but on their own panel, as they can't deal with each other, and can't sell yet.
+     * Deals with a private company or share certificate dropped on the player's panel, or
+     * elsewhere, for null, while shares are being dealt in.  One of the bank's is bought by the
+     * player whose panel it is, if they can buy it, or else goes back to where it was, as does a
+     * player's dropped anywhere but on their own panel, as they can't deal with each other, and
+     * can't sell yet.
      */
     const dropCardInShareDealing = (card, playerNumber, startLeft, startTop) => {
 
@@ -7307,7 +8234,8 @@
 
             showReason(
                 playerNumber !== null ? "Players can't deal with each other, only with the bank."
-                    : currentGameState.roundNumber === 1 ? "Nothing can be sold in the first share dealing round."
+                    : currentGameState.roundNumber === 1
+                        ? "Nothing can be sold in the first share dealing round."
                     : "Selling isn't in the game yet.",
                 "Can't be sold"
             );
@@ -7328,10 +8256,12 @@
         card.popup.setLeftPos(startLeft);
         card.popup.setTopPos(startTop);
 
-        // Back under its company's director's certificate, if that's still there, which being dragged
-        // brought it over.
-        const directorsShare = isShare(card) && Ren.VisualisationCollection.getVisualisations().find(piece =>
-            isShare(piece) && piece.isDirector === true && piece.companyCode === card.companyCode && !isHeld(piece));
+        // Back under its company's director's certificate, if that's still there, which being
+        // dragged brought it over.
+        const directorsShare = isShare(card) &&
+            Ren.VisualisationCollection.getVisualisations().find(piece =>
+                isShare(piece) && piece.isDirector === true &&
+                    piece.companyCode === card.companyCode && !isHeld(piece));
 
         if (directorsShare) Ren.PopupWindowOrder.bringToFront(getCardWindow(directorsShare));
 
@@ -7341,8 +8271,8 @@
     /**
      * Puts a card dragged within or out of the players' section, or into it, where it was dropped:
      * a share certificate or private company dropped on a player's panel is theirs.  A card dropped
-     * anywhere else is no one's, stays there, and is the size it was before it was held.  While shares
-     * are being dealt in, certificates and private companies are bought instead (see
+     * anywhere else is no one's, stays there, and is the size it was before it was held.  While
+     * shares are being dealt in, certificates and private companies are bought instead (see
      * dropCardInShareDealing), and trains are only ever bought (see dropTrain).
      */
     const dropCard = (visualisation, popupWindow, startLeft, startTop) => {
@@ -7353,7 +8283,8 @@
         const playerNumber = getPlayerNumberAt(centreX, centreY);
         const wasHeld = isHeld(visualisation);
 
-        if (currentGameState?.stage === GAME_STAGES.ShareDealing && (isShare(visualisation) || isPrivateCompany(visualisation))) {
+        if (currentGameState?.stage === GAME_STAGES.ShareDealing &&
+            (isShare(visualisation) || isPrivateCompany(visualisation))) {
 
             dropCardInShareDealing(visualisation, playerNumber, startLeft, startTop);
             return;
@@ -7380,8 +8311,10 @@
 
                 const newRect = popupWindow.getBoundingClientRect();
 
-                visualisation.popup.setLeftPos(Math.round(centreX - newRect.width / 2 + window.scrollX));
-                visualisation.popup.setTopPos(Math.round(centreY - newRect.height / 2 + window.scrollY));
+                visualisation.popup.setLeftPos(
+                    Math.round(centreX - newRect.width / 2 + window.scrollX));
+                visualisation.popup.setTopPos(
+                    Math.round(centreY - newRect.height / 2 + window.scrollY));
             }
 
             delete visualisation.bankWidth;
@@ -7424,57 +8357,75 @@
     // dragPopupWindow), so what they're dropped on is found once it has finished.
     let isWindowBeingDragged = false;
 
-    document.addEventListener("mousedown", event => {
+    document.addEventListener(
+        "mousedown",
+        event => {
 
-        // A press on a card is handed to its window's title bar, as another press, which is ignored.
-        if (event.button !== 0 || isWindowBeingDragged || !(event.target instanceof Element)) return;
+            // A press on a card is handed to its window's title bar, as another press, which is
+            // ignored.
+            if (event.button !== 0 || isWindowBeingDragged || !(event.target instanceof Element)) {
+                return;
+            }
 
-        const popupWindow = event.target.closest(".ren-report-popup-window");
-        const { visualisation } = cardsByElement.get(popupWindow?.querySelector(".board-game-1825-card")) ?? {};
+            const popupWindow = event.target.closest(".ren-report-popup-window");
+            const { visualisation } =
+                cardsByElement.get(popupWindow?.querySelector(".board-game-1825-card")) ?? {};
 
-        if (!visualisation && !popupWindow?.querySelector(".board-game-1825-players")) return;
-        if (event.target.closest(".ren-report-popup-window__resize-handle, .ren-report-popup-window__window-buttons")) return;
+            if (!visualisation && !popupWindow?.querySelector(".board-game-1825-players")) return;
 
-        const startRect = popupWindow.getBoundingClientRect();
-        const startLeft = startRect.left + window.scrollX;
-        const startTop = startRect.top + window.scrollY;
+            if (event.target.closest(
+                ".ren-report-popup-window__resize-handle, " +
+                ".ren-report-popup-window__window-buttons")) {
 
-        isWindowBeingDragged = true;
+                return;
+            }
 
-        const onMouseMove = () => {
+            const startRect = popupWindow.getBoundingClientRect();
+            const startLeft = startRect.left + window.scrollX;
+            const startTop = startRect.top + window.scrollY;
 
-            if (!visualisation) return;
+            isWindowBeingDragged = true;
 
-            const rect = popupWindow.getBoundingClientRect();
+            const onMouseMove = () => {
 
-            highlightPlayerPanelAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        };
-
-        const onMouseUp = () => {
-
-            document.removeEventListener("mousemove", onMouseMove);
-            document.removeEventListener("mouseup", onMouseUp, true);
-
-            window.setTimeout(() => {
-
-                isWindowBeingDragged = false;
-                highlightPlayerPanelAt();
+                if (!visualisation) return;
 
                 const rect = popupWindow.getBoundingClientRect();
 
-                const hasMoved = Math.hypot(rect.left + window.scrollX - startLeft, rect.top + window.scrollY - startTop) >=
-                    PIECE_DRAG_THRESHOLD;
+                highlightPlayerPanelAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            };
 
-                // Pressed but not moved, a held card has been brought to the front of its fan, so is
-                // put back in it.
-                if (visualisation && hasMoved) dropCard(visualisation, popupWindow, startLeft, startTop);
-                else arrangePlayers();
-            });
-        };
+            const onMouseUp = () => {
 
-        document.addEventListener("mousemove", onMouseMove);
-        document.addEventListener("mouseup", onMouseUp, true);
-    }, true);
+                document.removeEventListener("mousemove", onMouseMove);
+                document.removeEventListener("mouseup", onMouseUp, true);
+
+                window.setTimeout(() => {
+
+                    isWindowBeingDragged = false;
+                    highlightPlayerPanelAt();
+
+                    const rect = popupWindow.getBoundingClientRect();
+
+                    const dx = rect.left + window.scrollX - startLeft;
+                    const dy = rect.top + window.scrollY - startTop;
+                    const hasMoved = Math.hypot(dx, dy) >= PIECE_DRAG_THRESHOLD;
+
+                    // Pressed but not moved, a held card has been brought to the front of its fan,
+                    // so is put back in it.
+                    if (visualisation && hasMoved) {
+                        dropCard(visualisation, popupWindow, startLeft, startTop);
+                    }
+                    else {
+                        arrangePlayers();
+                    }
+                });
+            };
+
+            document.addEventListener("mousemove", onMouseMove);
+            document.addEventListener("mouseup", onMouseUp, true);
+        },
+        true);
 
     // The cards go with the players' window as it's resized.
     Ren.Messages.Events.popupManuallyResized.handle(popupWindow => {
@@ -7490,12 +8441,14 @@
     const updatePlayerButtons = (pieces) => {
 
         const { players } = playersVisualisation;
-        const removeButton = playersElement.querySelector(".board-game-1825-players__button--remove");
+        const removeButton =
+            playersElement.querySelector(".board-game-1825-players__button--remove");
         const addButton = playersElement.querySelector(".board-game-1825-players__button--add");
         const hasHoldings = pieces.some(piece => piece.playerNumber === players.length);
 
         addButton.disabled = playerMoney.isGiven() || players.length >= MAX_PLAYERS;
-        removeButton.disabled = playerMoney.isGiven() || players.length <= MIN_PLAYERS || hasHoldings;
+        removeButton.disabled = playerMoney.isGiven() || players.length <= MIN_PLAYERS ||
+            hasHoldings;
         removeButton.title = hasHoldings
             ? "The last player can't be removed while holding anything"
             : "Remove the last player";
@@ -7563,9 +8516,9 @@
      * Creates the players' section, shown in a popup window (isPopup), which is dragged by its
      * background: a panel for each of the players, two to five of them, side by side, always all
      * showing, so anything can be dragged to any of them at any time.  The players, each with their
-     * name and whether it's their turn (isTheirTurn), their money (cash), who has the Priority Deal,
-     * and the companies that have been formed, in that order, each with its code and its credits
-     * (companies), are set on the visualisation, so are saved with the game.
+     * name and whether it's their turn (isTheirTurn), their money (cash), who has the Priority
+     * Deal, and the companies that have been formed, in that order, each with its code and its
+     * credits (companies), are set on the visualisation, so are saved with the game.
      */
     const createPlayers = (_tabularData, visualisation) => {
 
@@ -7590,14 +8543,17 @@
         tokens.classList.add("board-game-1825-players__tokens");
 
         // None until they're given what they start with.
-        const getCashToShow = (playerNumber) => getMoneyToShow(playerNumber, visualisation.cash?.[playerNumber - 1] ?? 0);
+        const getCashToShow = (playerNumber) =>
+            getMoneyToShow(playerNumber, visualisation.cash?.[playerNumber - 1] ?? 0);
 
         const showPanels = () => {
 
             const { players } = visualisation;
 
-            panels.replaceChildren(...players.map((player, index) =>
-                createPlayerPanel(visualisation, player, index + 1, getCashToShow(index + 1))));
+            replaceChildren(
+                panels,
+                players.map((player, index) =>
+                    createPlayerPanel(visualisation, player, index + 1, getCashToShow(index + 1))));
 
             arrangePlayers();
         };
@@ -7606,7 +8562,9 @@
 
             const button = document.createElement("button");
             button.type = "button";
-            button.classList.add("board-game-1825-players__button", "board-game-1825-players__button--" + modifier);
+            button.classList.add(
+                "board-game-1825-players__button",
+                "board-game-1825-players__button--" + modifier);
             button.textContent = text;
             button.title = title;
 
@@ -7621,14 +8579,23 @@
             buttons.appendChild(button);
         };
 
-        addButton("add", "+", "Add a player", players => players.push({ name: "Player " + (players.length + 1) }));
+        addButton(
+            "add",
+            "+",
+            "Add a player",
+            players =>
+                players.push({ name: "Player " + (players.length + 1) }));
         addButton("remove", "\u2212", "Remove the last player", players => players.pop());
 
         element.append(panels, buttons, tokens);
 
         element.addEventListener("mousedown", event => {
 
-            if (event.button === 0 && !event.target.closest("input, button, .board-game-1825-token")) dragPopupWindow(element, event);
+            if (event.button === 0 &&
+                !event.target.closest("input, button, .board-game-1825-token")) {
+
+                dragPopupWindow(element, event);
+            }
         });
 
         playersVisualisation = visualisation;
@@ -7658,8 +8625,12 @@
 
         const addMoney = (payerOrPayee, amount) => {
 
-            if (isPlayerNumber(payerOrPayee)) visualisation.cash[payerOrPayee - 1] += amount;
-            else if (isCompanyCode(payerOrPayee)) getFormedCompany(payerOrPayee).credits += amount;
+            if (isPlayerNumber(payerOrPayee)) {
+                visualisation.cash[payerOrPayee - 1] += amount;
+            }
+            else if (isCompanyCode(payerOrPayee)) {
+                getFormedCompany(payerOrPayee).credits += amount;
+            }
         };
 
         Ren.Messages.Requests.moneySent.handle(({ payer, payee, amount }) => {
@@ -7711,7 +8682,8 @@
                 visualisation.cash = players.map(() => STARTING_MONEY[players.length]);
                 showPanels();
 
-                Ren.Messages.Requests.bankMoneyGiven.notify(visualisation.cash.reduce((total, cash) => total + cash, 0));
+                Ren.Messages.Requests.bankMoneyGiven.notify(
+                    visualisation.cash.reduce((total, cash) => total + cash, 0));
             }
         };
 
@@ -7759,8 +8731,10 @@
             low = Math.imul(low ^ code, 1597334677);
         }
 
-        high = Math.imul(high ^ (high >>> 16), 2246822507) ^ Math.imul(low ^ (low >>> 13), 3266489909);
-        low = Math.imul(low ^ (low >>> 16), 2246822507) ^ Math.imul(high ^ (high >>> 13), 3266489909);
+        high =
+            Math.imul(high ^ (high >>> 16), 2246822507) ^ Math.imul(low ^ (low >>> 13), 3266489909);
+        low =
+            Math.imul(low ^ (low >>> 16), 2246822507) ^ Math.imul(high ^ (high >>> 13), 3266489909);
 
         return 4294967296 * (2097151 & low) + (high >>> 0);
     };
@@ -7779,21 +8753,29 @@
                         .map(key => [key, getSorted(value[key])]))
                 : value;
 
-        return getHash(JSON.stringify(getSorted(Object.fromEntries(visualisations.map(visualisation =>
-            [visualisation.visualisationId, Object.fromEntries(GAME_KEYS.map(key => [key, visualisation[key]]))])))));
+        return getHash(
+            JSON.stringify(getSorted(Object.fromEntries(visualisations.map(visualisation =>
+                [
+                    visualisation.visualisationId,
+                    Object.fromEntries(GAME_KEYS.map(key => [key, visualisation[key]]))
+                ])))));
     };
 
     const getCurrentHash = () => getGameHash(Ren.VisualisationsTransformer.transform(false));
 
-    // The hash of the game as it was last saved: to begin with, as it is in the settings the page came with.
+    // The hash of the game as it was last saved: to begin with, as it is in the settings the page
+    // came with.
     let savedHash = null;
 
     try {
-        const settings = JSON.parse(document.querySelector("script.js-ren-report-settings").textContent);
+        const settings =
+            JSON.parse(document.querySelector("script.js-ren-report-settings").textContent);
         savedHash = getGameHash(settings.visualisations);
     }
     catch (error) {
-        console.warn("The game's settings couldn't be read, so it's taken to have unsaved changes.", error);
+        console.warn(
+            "The game's settings couldn't be read, so it's taken to have unsaved changes.",
+            error);
     }
 
     const hasUnsavedChanges = () => getCurrentHash() !== savedHash;
@@ -7807,11 +8789,15 @@
         try {
             const hash = getCurrentHash();
 
-            const response = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ serializedReportSettings: Ren.ReportSerializer.serializeReportSettings() })
-            });
+            const response = await fetch(
+                url,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        serializedReportSettings: Ren.ReportSerializer.serializeReportSettings()
+                    })
+                });
 
             if (response.ok) savedHash = hash;
 
@@ -7828,9 +8814,9 @@
     };
 
     /**
-     * Creates a dialog with a list of the saved games, over the page, and buttons, the last of which
-     * cancels it.  Ren's questions are popup windows, which it's under, so it isn't a dialog element,
-     * as those go over everything.
+     * Creates a dialog with a list of the saved games, over the page, and buttons, the last of
+     * which cancels it.  Ren's questions are popup windows, which it's under, so it isn't a dialog
+     * element, as those go over everything.
      */
     const createGamesDialog = (titleText) => {
 
@@ -7882,7 +8868,9 @@
     const deleteGame = async (name) => {
 
         try {
-            const response = await fetch(SAVED_GAMES_URL + "/delete?name=" + encodeURIComponent(name), { method: "POST" });
+            const response = await fetch(
+                SAVED_GAMES_URL + "/delete?name=" + encodeURIComponent(name),
+                { method: "POST" });
 
             if (!response.ok) throw new Error("Deleting the saved game failed: " + response.status);
         }
@@ -7906,8 +8894,8 @@
     };
 
     /**
-     * Creates the button that deletes a saved game, at the right of its row in a dialog's list, with
-     * a drawing of a bin.  Ren asks first.
+     * Creates the button that deletes a saved game, at the right of its row in a dialog's list,
+     * with a drawing of a bin.  Ren asks first.
      */
     const createDeleteButton = (name, onDeleted) => {
 
@@ -7917,17 +8905,26 @@
         button.title = "Delete this game";
         button.setAttribute("aria-label", "Delete " + name);
 
-        const icon = createSvgElement("svg", { viewBox: "0 0 16 16", width: 16, height: 16, "aria-hidden": "true" });
+        const icon = createSvgElement(
+            "svg",
+            {
+                viewBox: "0 0 16 16",
+                width: 16,
+                height: 16,
+                "aria-hidden": "true"
+            });
 
         // The lid and its handle, the bin, and the lines down it.
-        icon.appendChild(createSvgElement("path", {
-            d: "M2.5 4h11M6 4V2.5h4V4M3.8 4l.7 9.5h7l.7-9.5M6.6 6.5v4.5M9.4 6.5v4.5",
-            fill: "none",
-            stroke: "currentColor",
-            "stroke-width": 1.3,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round"
-        }));
+        icon.appendChild(createSvgElement(
+            "path",
+            {
+                d: "M2.5 4h11M6 4V2.5h4V4M3.8 4l.7 9.5h7l.7-9.5M6.6 6.5v4.5M9.4 6.5v4.5",
+                fill: "none",
+                stroke: "currentColor",
+                "stroke-width": 1.3,
+                "stroke-linecap": "round",
+                "stroke-linejoin": "round"
+            }));
 
         button.appendChild(icon);
 
@@ -7945,8 +8942,12 @@
 
                     button.disabled = true;
 
-                    if (await deleteGame(name)) onDeleted();
-                    else button.disabled = false;
+                    if (await deleteGame(name)) {
+                        onDeleted();
+                    }
+                    else {
+                        button.disabled = false;
+                    }
                 }
             );
         });
@@ -7973,33 +8974,39 @@
 
             const names = getNames(await response.json());
 
-            list.replaceChildren(...names.map(name => {
+            replaceChildren(
+                list,
+                names.map(name => {
 
-                const button = document.createElement("button");
-                button.type = "button";
-                button.classList.add("board-game-1825-games-dialog__item");
-                button.classList.toggle("board-game-1825-games-dialog__item--initial-setup", isInitialSetup(name));
-                button.textContent = name;
-                button.addEventListener("click", () => onChoose(name));
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.classList.add("board-game-1825-games-dialog__item");
+                    button.classList.toggle(
+                        "board-game-1825-games-dialog__item--initial-setup",
+                        isInitialSetup(name));
+                    button.textContent = name;
+                    button.addEventListener("click", () => onChoose(name));
 
-                const row = document.createElement("div");
-                row.classList.add("board-game-1825-games-dialog__row");
-                row.appendChild(button);
+                    const row = document.createElement("div");
+                    row.classList.add("board-game-1825-games-dialog__row");
+                    row.appendChild(button);
 
-                if (!isInitialSetup(name)) {
+                    if (!isInitialSetup(name)) {
 
-                    row.appendChild(createDeleteButton(name, () => {
+                        row.appendChild(createDeleteButton(name, () => {
 
-                        row.remove();
-                        showIfEmpty();
+                            row.remove();
+                            showIfEmpty();
 
-                        // So that the dialog still has the keyboard, for Escape.
-                        list.closest("form")?.querySelector("input, .board-game-1825-new-game__button")?.focus();
-                    }));
-                }
+                            // So that the dialog still has the keyboard, for Escape.
+                            list.closest("form")
+                                ?.querySelector("input, .board-game-1825-new-game__button")
+                                ?.focus();
+                        }));
+                    }
 
-                return row;
-            }));
+                    return row;
+                }));
 
             showIfEmpty();
         }
@@ -8035,14 +9042,21 @@
         // It's already asking.
         if (document.querySelector(".ren-popup-message")) return;
 
-        Ren.PopupConfirm("Anything in this game that hasn't been saved will be lost. " + question, title, leave);
+        Ren.PopupConfirm(
+            "Anything in this game that hasn't been saved will be lost. " + question,
+            title,
+            leave);
     };
 
     /**
      * Goes from the game that's open to the initial setup, for a new one.
      */
     const startAfresh = (isPlaying) =>
-        leaveGame(window.location.pathname, isPlaying, "Do you want to go to a new game?", "New game");
+        leaveGame(
+            window.location.pathname,
+            isPlaying,
+            "Do you want to go to a new game?",
+            "New game");
 
     /**
      * Shows the dialog that loads a saved game, which opens the one that's clicked.  If a game is
@@ -8055,14 +9069,21 @@
         document.body.appendChild(overlay);
         cancelButton.focus();
 
-        return listGames(list, games => games.names, name =>
-            leaveGame(getGameUrl(name), isPlaying, "Do you want to load \u201c" + name + "\u201d?", "Load game"));
+        return listGames(
+            list,
+            games => games.names,
+            name =>
+                leaveGame(
+                    getGameUrl(name),
+                    isPlaying,
+                    "Do you want to load \u201c" + name + "\u201d?",
+                    "Load game"));
     };
 
     /**
-     * Shows the dialog that saves the game: the saved games' names, to choose one to save over, and a
-     * box for the name, which can be a new one.  A developer can also choose the initial setup.  Ren
-     * asks before anything is overwritten.
+     * Shows the dialog that saves the game: the saved games' names, to choose one to save over, and
+     * a box for the name, which can be a new one.  A developer can also choose the initial setup.
+     * Ren asks before anything is overwritten.
      */
     const showSaveDialog = async () => {
 
@@ -8088,7 +9109,9 @@
         label.append(labelText, nameInput);
 
         const saveButton = document.createElement("button");
-        saveButton.classList.add("board-game-1825-new-game__button", "board-game-1825-new-game__button--start");
+        saveButton.classList.add(
+            "board-game-1825-new-game__button",
+            "board-game-1825-new-game__button--start");
         saveButton.textContent = "Save";
 
         buttons.before(label);
@@ -8101,7 +9124,9 @@
             const chosen = nameInput.value.trim().toLowerCase();
 
             list.querySelectorAll(".board-game-1825-games-dialog__item").forEach(button =>
-                button.setAttribute("aria-pressed", String(button.textContent.toLowerCase() === chosen)));
+                button.setAttribute(
+                    "aria-pressed",
+                    String(button.textContent.toLowerCase() === chosen)));
         };
 
         const showResult = ({ ok, error }, name) => {
@@ -8119,12 +9144,15 @@
 
             // So that reloading the page, or coming back to its address, opens the saved game.
             if (!isInitialSetup(name)) {
+
                 window.history.replaceState(null, "", getGameUrl(name));
                 refreshGameState?.();
             }
 
             Ren.PopupSuccessMessage(
-                isInitialSetup(name) ? "Initial setup saved" : "Game saved as " + Ren.HtmlUtils.escapeHtml(name),
+                isInitialSetup(name)
+                    ? "Initial setup saved"
+                    : "Game saved as " + Ren.HtmlUtils.escapeHtml(name),
                 { centredYOffset: "-4rem" }
             );
         };
@@ -8142,7 +9170,8 @@
             if (result.status === 409 && !overwrite) {
 
                 Ren.PopupConfirm(
-                    "There's already a saved game called \u201c" + name + "\u201d. Do you want to overwrite it?",
+                    "There's already a saved game called \u201c" + name +
+                        "\u201d. Do you want to overwrite it?",
                     "Overwrite game",
                     () => saveGame(name, true)
                 );
@@ -8159,7 +9188,9 @@
             const name = nameInput.value.trim();
 
             // Not while Ren's question is being asked, either.
-            if (!name || saveButton.disabled || document.querySelector(".ren-popup-message")) return;
+            if (!name || saveButton.disabled || document.querySelector(".ren-popup-message")) {
+                return;
+            }
 
             if (!isInitialSetup(name) || !canSaveInitialSetup) {
 
@@ -8168,7 +9199,8 @@
             }
 
             Ren.PopupConfirm(
-                "This overwrites the initial setup, which every new game starts from, with everything as it is now, " +
+                "This overwrites the initial setup, which every new game starts from, with " +
+                "everything as it is now, " +
                     "including the players and what they hold. Do you want to overwrite it?",
                 "Overwrite initial setup",
                 async () => showResult(await postGame(SAVE_INITIAL_SETUP_URL), name)
@@ -8187,7 +9219,7 @@
 
                 canSaveInitialSetup = games.canSaveInitialSetup;
 
-                return canSaveInitialSetup ? [INITIAL_SETUP_NAME, ...games.names] : games.names;
+                return canSaveInitialSetup ? [INITIAL_SETUP_NAME].concat(games.names) : games.names;
             },
             name => {
 
@@ -8199,17 +9231,28 @@
         markChosen();
     };
 
-    // Ctrl+S saves the game, by name, rather than the report's settings, as Ren would, or the page, as
-    // the browser would.  It's caught before Ren gets it.
-    window.addEventListener("keydown", event => {
+    // Ctrl+S saves the game, by name, rather than the report's settings, as Ren would, or the page,
+    // as the browser would.  It's caught before Ren gets it.
+    window.addEventListener(
+        "keydown",
+        event => {
 
-        if (event.key?.toLowerCase() !== "s" || !event.ctrlKey || event.altKey || event.shiftKey) return;
+            if (event.key?.toLowerCase() !== "s" || !event.ctrlKey || event.altKey ||
+                event.shiftKey) {
 
-        event.preventDefault();
-        event.stopImmediatePropagation();
+                return;
+            }
 
-        if (!event.repeat && !isStartingGame && !document.querySelector(".board-game-1825-games-dialog")) showSaveDialog();
-    }, true);
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            if (!event.repeat && !isStartingGame &&
+                !document.querySelector(".board-game-1825-games-dialog")) {
+
+                showSaveDialog();
+            }
+        },
+        true);
 
     Ren.Extensions.registerVisualisationType(
         {

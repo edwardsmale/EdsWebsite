@@ -1,6 +1,6 @@
-/* The 1825 page sits on dark green, 90% of the window's height, with a small margin of its own
-   and none of the site's padding round it, so the board below the page's content takes the height
-   left (the page names its modifier: see Reports/1825.cshtml).  The body contains the page's margin,
+/* The 1825 page sits on dark green, 90% of the window's height, with a small margin of its own and
+   none of the site's padding round it, so the board below the page's content takes the height left
+   (the page names its modifier: see Reports/1825.cshtml).  The body contains the page's margin,
    which would otherwise push the body, as high as the window, down, and give it a scrollbar. */
 .site-body--board-game-1825 {
     display: flow-root;
@@ -111,8 +111,10 @@
 /* A hex on the board: the element Ren puts the hex's visualisation in (see createHex). */
 .board-game-1825__hex {
     position: absolute;
-    left: calc((var(--hex-x) - var(--hex-width) / 2 - var(--board-left)) / var(--board-width) * 100%);
-    top: calc((var(--hex-y) - var(--hex-height) / 2 - var(--board-top)) / var(--board-height) * 100%);
+    left: calc(
+        (var(--hex-x) - var(--hex-width) / 2 - var(--board-left)) / var(--board-width) * 100%);
+    top: calc(
+        (var(--hex-y) - var(--hex-height) / 2 - var(--board-top)) / var(--board-height) * 100%);
     width: calc(var(--hex-width) / var(--board-width) * 100%);
     height: calc(var(--hex-height) / var(--board-height) * 100%);
     z-index: 1;
@@ -202,12 +204,30 @@
    light lines along their bottoms and their title bars'.  The windows and their title bars are
    Ren's, without classes of the page's, so are found by their content, and the title bar's line is
    Ren's popped-in window's title bar's, which this must be as specific as. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-pass-popup, .board-game-1825-company-turn-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) {
+.ren-report-popup-window--popped-in:has(
+    .board-game-1825-tile-tray-popup,
+    .board-game-1825-token-tray-popup,
+    .board-game-1825-bank-popup,
+    .board-game-1825-game-state-popup,
+    .board-game-1825-pass-popup,
+    .board-game-1825-company-turn-popup,
+    .board-game-1825-players-popup,
+    .board-game-1825-card-popup
+) {
     border-color: transparent;
     box-shadow: none;
 }
 
-.ren-report-popup-window--popped-in:has(.board-game-1825-tile-tray-popup, .board-game-1825-token-tray-popup, .board-game-1825-bank-popup, .board-game-1825-game-state-popup, .board-game-1825-pass-popup, .board-game-1825-company-turn-popup, .board-game-1825-players-popup, .board-game-1825-card-popup) .ren-report-popup-window__title-bar {
+.ren-report-popup-window--popped-in:has(
+    .board-game-1825-tile-tray-popup,
+    .board-game-1825-token-tray-popup,
+    .board-game-1825-bank-popup,
+    .board-game-1825-game-state-popup,
+    .board-game-1825-pass-popup,
+    .board-game-1825-company-turn-popup,
+    .board-game-1825-players-popup,
+    .board-game-1825-card-popup
+) .ren-report-popup-window__title-bar {
     border-bottom-color: transparent;
 }
 
@@ -547,10 +567,10 @@
     background: #27a349;
 }
 
-/* What the dialogs that save and load games (see createGamesDialog) are in the centre of, dimming the
-   page: over all the popup windows, as Ren stacks any that have been dragged, such as the tile tray,
-   from 5555555 upward, and over a billion during it.  They look as the one that asks who's playing
-   does. */
+/* What the dialogs that save and load games (see createGamesDialog) are in the centre of, dimming
+   the page: over all the popup windows, as Ren stacks any that have been dragged, such as the tile
+   tray, from 5555555 upward, and over a billion during it.  They look as the one that asks who's
+   playing does. */
 .board-game-1825-games-dialog {
     position: fixed;
     inset: 0;
@@ -821,7 +841,8 @@
     box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* A company's initials and the player's share of it, over the certificates, in its token's colour. */
+/* A company's initials and the player's share of it, over the certificates, in its token's
+   colour. */
 .board-game-1825-player__label {
     position: absolute;
     top: 0;
@@ -838,8 +859,8 @@
     white-space: nowrap;
 }
 
-/* Round the certificates of the company whose turn it is to operate, in its director's panel, in the
-   colour of the part its turn is at (see createCompanyTurn). */
+/* Round the certificates of the company whose turn it is to operate, in its director's panel, in
+   the colour of the part its turn is at (see createCompanyTurn). */
 .board-game-1825-player__operating-company {
     position: absolute;
     box-sizing: border-box;
@@ -960,11 +981,13 @@
     color: #fff;
 }
 
-.board-game-1825-tile-tray__tab--spi:not(.ren-tabbed-module__tab--selected) > .board-game-1825-tile-tray__tab-header {
+.board-game-1825-tile-tray__tab--spi:not(.ren-tabbed-module__tab--selected) >
+    .board-game-1825-tile-tray__tab-header {
     filter: brightness(0.8);
 }
 
-.board-game-1825-tile-tray__tab--spi:not(.ren-tabbed-module__tab--selected) > .board-game-1825-tile-tray__tab-header:hover {
+.board-game-1825-tile-tray__tab--spi:not(.ren-tabbed-module__tab--selected) >
+    .board-game-1825-tile-tray__tab-header:hover {
     filter: brightness(0.95);
 }
 
@@ -1153,8 +1176,8 @@
     }
 }
 
-/* The operating company's turn (see createCompanyTurn), in a small popup window, which is dragged by
-   it, hidden as the pass button is. */
+/* The operating company's turn (see createCompanyTurn), in a small popup window, which is dragged
+   by it, hidden as the pass button is. */
 .board-game-1825-company-turn-popup {
     padding: 0;
     background-color: #22271e;
@@ -1316,6 +1339,9 @@
 
 /* A share certificate's window, and a train card's, also has a thin shadow all round, so each shows
    in a stack of them. */
-.ren-report-popup-window--popped-in:has(.board-game-1825-share-certificate, .board-game-1825-train-card) {
+.ren-report-popup-window--popped-in:has(
+    .board-game-1825-share-certificate,
+    .board-game-1825-train-card
+) {
     box-shadow: 3px 2px 2px 1px rgb(24, 24, 24, 0.34)
 }

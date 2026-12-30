@@ -41,7 +41,11 @@
 
         if (visualisation.elementCssClass) {
 
-            visualisation.element.classList.add(...visualisation.elementCssClass.split(/\s+/).filter(Boolean));
+            const classNames = visualisation.elementCssClass.split(/\s+/).filter(Boolean);
+
+            for (const className of classNames) {
+                visualisation.element.classList.add(className);
+            }
         }
 
         return {

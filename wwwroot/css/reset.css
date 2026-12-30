@@ -1,6 +1,6 @@
 /*
-    A modern CSS reset, loaded before Ren's styles and the site's own, so that both build on the same
-    consistent defaults across browsers.
+    A modern CSS reset, loaded before Ren's styles and the site's own, so that both build on the
+    same consistent defaults across browsers.
 */
 
 *, *::before, *::after {

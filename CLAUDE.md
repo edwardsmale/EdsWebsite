@@ -50,3 +50,45 @@ for (const value of values) {
     total += value;
 }
 ```
+
+### Function calls
+
+When a call is spread over several lines, each argument goes on a line of its own, and so does each
+property of an object declared among them:
+
+```js
+segments.push(
+    ramp,
+    {
+        startTime: to,
+        rate,
+        endTime: Infinity
+    });
+```
+
+- An object with only one property can stay on one line, such as `{ passive: true }`.
+- A function that's the last argument can start on the call's line, if the other arguments are on
+  that line too:
+
+```js
+button.addEventListener("click", (event) => {
+
+    event.stopPropagation();
+    onClick(event);
+});
+```
+
+### Comments
+
+There's no blank line before a comment between an object's properties:
+
+```js
+const deck = {
+    stopTime: Infinity,
+    // The beat index the clicks have been scheduled up to.
+    clickedUpTo: -1
+};
+```
+
+Put two spaces after a full stop.  The one exception is a line that's just too long for its last
+word: use a single space in it if that keeps the word from wrapping onto the next line.

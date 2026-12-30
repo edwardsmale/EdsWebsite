@@ -11,7 +11,7 @@ public class ReportFiles(IWebHostEnvironment environment, IConfiguration configu
 {
     /// <summary>
     /// The folder of the reports' .json settings files: Reports:SettingsFolder in appsettings, or
-    /// else the app's own Reports folder.  The live site uses the project's folder, so that settings
+    /// else the app's own Reports folder. The live site uses the project's folder, so that settings
     /// saved there can be committed, and aren't overwritten by the next publish.
     /// </summary>
     public string SettingsFolder =>
@@ -19,24 +19,30 @@ public class ReportFiles(IWebHostEnvironment environment, IConfiguration configu
             ? folder
             : Path.Combine(environment.ContentRootPath, "Reports");
 
-    public string GetSettingsPath(string reportName) => Path.Combine(this.SettingsFolder, reportName + ".json");
+    public string GetSettingsPath(string reportName) =>
+        Path.Combine(this.SettingsFolder, reportName + ".json");
 
     /// <summary>
     /// Writes a settings file, over any that's there.  It's written to a temporary file first, so a
     /// failed write can't leave the settings half-saved.
     /// </summary>
-    public static void WriteSettings(string settingsPath, JsonObject settings, JsonSerializerOptions options)
+    public static void WriteSettings(
+        string settingsPath,
+        JsonObject settings,
+        JsonSerializerOptions options)
     {
         var temporaryPath = settingsPath + ".saving";
 
-        File.WriteAllText(temporaryPath, SettingsJsonFormatter.Format(settings, options) + Environment.NewLine);
+        File.WriteAllText(
+            temporaryPath,
+            SettingsJsonFormatter.Format(settings, options) + Environment.NewLine);
         File.Move(temporaryPath, settingsPath, overwrite: true);
     }
 
     /// <summary>
-    /// Gets a value indicating whether the request may save report settings: from this machine, or from an address listed
-    /// in Reports:SaveAllowedFrom in appsettings.  There are no user accounts, so anyone else could
-    /// otherwise overwrite the site's pages.
+    /// Gets a value indicating whether the request may save report settings: from this machine, or
+    /// from an address listed in Reports:SaveAllowedFrom in appsettings.  There are no user
+    /// accounts, so anyone else could otherwise overwrite the site's pages.
     /// </summary>
     public bool CanSave(HttpContext httpContext)
     {
@@ -50,12 +56,16 @@ public class ReportFiles(IWebHostEnvironment environment, IConfiguration configu
         // the server itself uses.
         var localAddress = httpContext.Connection.LocalIpAddress;
 
-        if (localAddress is not null && localAddress.IsIPv4MappedToIPv6) localAddress = localAddress.MapToIPv4();
+        if (localAddress is not null && localAddress.IsIPv4MappedToIPv6)
+        {
+            localAddress = localAddress.MapToIPv4();
+        }
 
         if (IPAddress.IsLoopback(address) || address.Equals(localAddress)) return true;
 
         var allowed = configuration.GetSection("Reports:SaveAllowedFrom").Get<string[]>() ?? [];
 
-        return allowed.Any(entry => IPAddress.TryParse(entry, out var allowedAddress) && allowedAddress.Equals(address));
+        return allowed.Any(entry =>
+            IPAddress.TryParse(entry, out var allowedAddress) && allowedAddress.Equals(address));
     }
 }

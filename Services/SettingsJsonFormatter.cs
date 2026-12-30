@@ -22,7 +22,11 @@ public static class SettingsJsonFormatter
         return builder.ToString();
     }
 
-    private static void Write(StringBuilder builder, JsonNode? node, JsonSerializerOptions options, int depth)
+    private static void Write(
+        StringBuilder builder,
+        JsonNode? node,
+        JsonSerializerOptions options,
+        int depth)
     {
         switch (node)
         {
@@ -45,7 +49,8 @@ public static class SettingsJsonFormatter
                 builder.Append('}');
                 break;
 
-            case JsonArray jsonArray when jsonArray.Count > 0 && !IsNumberListOrListOfThem(jsonArray):
+            case JsonArray jsonArray
+                when jsonArray.Count > 0 && !IsNumberListOrListOfThem(jsonArray):
                 builder.Append('[');
 
                 for (var i = 0; i < jsonArray.Count; i++)
@@ -72,10 +77,16 @@ public static class SettingsJsonFormatter
 
     private static void AppendIndent(StringBuilder builder, int depth)
     {
-        for (var i = 0; i < depth; i++) builder.Append(Indent);
+        for (var i = 0; i < depth; i++)
+        {
+            builder.Append(Indent);
+        }
     }
 
-    private static void WriteOnOneLine(StringBuilder builder, JsonNode? node, JsonSerializerOptions options)
+    private static void WriteOnOneLine(
+        StringBuilder builder,
+        JsonNode? node,
+        JsonSerializerOptions options)
     {
         if (node is not JsonArray jsonArray)
         {
@@ -96,7 +107,8 @@ public static class SettingsJsonFormatter
     }
 
     /// <summary>
-    /// Gets a value indicating whether the list holds only numbers, or only non-empty lists of only numbers.
+    /// Gets a value indicating whether the list holds only numbers, or only non-empty lists of only
+    /// numbers.
     /// </summary>
     private static bool IsNumberListOrListOfThem(JsonArray jsonArray) =>
         jsonArray.All(IsNumber) ||
